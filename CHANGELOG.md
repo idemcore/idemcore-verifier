@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (samples, 2026-11-22)
+
+* `samples/` adds format v2 logs from an AMD Instinct MI350X (ROCm 7.0.2,
+  measured 2026-11-22): Qwen2.5-0.5B 8-bit W3260, Qwen2.5-7B 4-bit (g) W512
+  and batched W128 (B = 1–64), Qwen2.5-7B 4-bit (h) W64 and batched B = 8–128,
+  and Idemcore 27B and 35B (MoE) short, eval and dec test sets. 27B matches
+  the shared A100, H200, 3090 and 5090 set; 35B matches A100. Self-check:
+  149 logs, 927,556 rows, 154 pairs. No code change.
+
 ## Unreleased (samples, 2026-11-21)
 
 * `samples/` adds 6 format v2 logs: gpt-oss-20b x86-64 CPU W512 (same `CHAIN`

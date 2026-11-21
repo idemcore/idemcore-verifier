@@ -139,5 +139,23 @@ the verifier reads them directly.
 | qwen2.5-7b-int4-g/windows_arm64_adreno_x1_85_first128.log | single | Qwen2.5-7B 4-bit (g) | W128 | Windows 11 ARM64 laptop (Snapdragon X Plus), Adreno X1-85 GPU | 1 | - | 128 |
 | qwen2.5-0.5b-int8/android_fold5_hexagon_npu_sub240.log | single | Qwen2.5-0.5B 8-bit | W240 | Galaxy Z Fold5, Hexagon NPU, 4 threads | 1 | - | 240 |
 | qwen2.5-0.5b-int8/android_fold5_hexagon_npu.log | single | Qwen2.5-0.5B 8-bit | W3260 | Galaxy Z Fold5, Hexagon NPU, 4 threads | 1 | - | 3260 |
+| qwen2.5-0.5b-int8/amd_mi350x.log | single | Qwen2.5-0.5B 8-bit | W3260 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 3260 |
+| qwen2.5-7b-int4-g/amd_mi350x.log | single | Qwen2.5-7B 4-bit g | W512 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 512 |
+| qwen2.5-7b-4bit-h/amd_mi350x.log | single | Qwen2.5-7B 4-bit h | W64 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 64 |
+| batched/qwen2.5-7b-4bit-h/amd_mi350x/s64_b8.log.gz | batch | Qwen2.5-7B 4-bit (h) | W64xB | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 8 | in order | 512 |
+| batched/qwen2.5-7b-4bit-h/amd_mi350x/s64_b32.log.gz | batch | Qwen2.5-7B 4-bit (h) | W64xB | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 32 | in order | 2048 |
+| batched/qwen2.5-7b-4bit-h/amd_mi350x/s64_b64.log.gz | batch | Qwen2.5-7B 4-bit (h) | W64xB | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 64 | in order | 4096 |
+| batched/qwen2.5-7b-4bit-h/amd_mi350x/s64_b128.log.gz | batch | Qwen2.5-7B 4-bit (h) | W64xB | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 128 | in order | 8192 |
+| batched/qwen2.5-7b-int4-g/amd_mi350x/w128_b1.log.gz | batch | Qwen2.5-7B 4-bit (g) | W128 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | in order | 128 |
+| batched/qwen2.5-7b-int4-g/amd_mi350x/w128_b8.log.gz | batch | Qwen2.5-7B 4-bit (g) | W128 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 8 | in order | 1024 |
+| batched/qwen2.5-7b-int4-g/amd_mi350x/w128_b16.log.gz | batch | Qwen2.5-7B 4-bit (g) | W128 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 16 | in order | 2048 |
+| batched/qwen2.5-7b-int4-g/amd_mi350x/w128_b32.log.gz | batch | Qwen2.5-7B 4-bit (g) | W128 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 32 | in order | 4096 |
+| batched/qwen2.5-7b-int4-g/amd_mi350x/w128_b64.log.gz | batch | Qwen2.5-7B 4-bit (g) | W128 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 64 | in order | 8192 |
+| idemcore-27b/amd_mi350x_short.log | single | Idemcore 27B | S4x128 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 512 |
+| idemcore-35b-moe/amd_mi350x_short.log | single | Idemcore 35B (MoE) | S4x128 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 512 |
+| idemcore-27b/amd_mi350x_eval.log | single | Idemcore 27B | E4x128+1x2048 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 2560 |
+| idemcore-35b-moe/amd_mi350x_eval.log | single | Idemcore 35B (MoE) | E4x128+1x2048 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 2560 |
+| idemcore-27b/amd_mi350x_dec.log | single | Idemcore 27B | D32x64 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 2048 |
+| idemcore-35b-moe/amd_mi350x_dec.log | single | Idemcore 35B (MoE) | D32x64 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 2048 |
 
-131 logs, 883144 rows.
+149 logs, 927556 rows. AMD Instinct MI350X logs measured 2026-11-22.

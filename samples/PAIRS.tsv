@@ -117,3 +117,39 @@ qwen2.5-7b-int4-g/x86_64.log	qwen2.5-7b-int4-g/windows_arm64_adreno_x1_85_first1
 gpt-oss-120b/nvidia_h100.log	gpt-oss-120b/x86_64.log	exact	gpt-oss-120b (MoE), x86-64 CPU vs NVIDIA H100, 512 positions
 qwen2.5-0.5b-int8/x86_64_sub240.log	qwen2.5-0.5b-int8/android_fold5_hexagon_npu_sub240.log	exact	Qwen2.5-0.5B 8-bit, x86 vs Galaxy Z Fold5 Hexagon NPU, 240 positions
 qwen2.5-0.5b-int8/x86_64.log	qwen2.5-0.5b-int8/android_fold5_hexagon_npu.log	exact	Qwen2.5-0.5B 8-bit, x86 vs Galaxy Z Fold5 Hexagon NPU, 3260 positions
+qwen2.5-0.5b-int8/x86_64.log	qwen2.5-0.5b-int8/amd_mi350x.log	exact	Qwen2.5-0.5B int8, x86-64 CPU vs AMD Instinct MI350X, 3260 positions
+qwen2.5-0.5b-int8/nvidia_t4.log	qwen2.5-0.5b-int8/amd_mi350x.log	exact	Qwen2.5-0.5B int8, NVIDIA T4 vs AMD Instinct MI350X, 3260 positions
+qwen2.5-0.5b-int8/android_fold5.log	qwen2.5-0.5b-int8/amd_mi350x.log	exact	Qwen2.5-0.5B int8, Galaxy Z Fold5 vs AMD Instinct MI350X, 3260 positions
+qwen2.5-0.5b-int8/android_fold5_hexagon_npu.log	qwen2.5-0.5b-int8/amd_mi350x.log	exact	Qwen2.5-0.5B int8, Galaxy Z Fold5 Hexagon NPU vs AMD Instinct MI350X, 3260 positions
+qwen2.5-0.5b-int8/windows_arm64_adreno_x1_85.log	qwen2.5-0.5b-int8/amd_mi350x.log	exact	Qwen2.5-0.5B int8, Snapdragon X laptop Adreno X1-85 vs AMD Instinct MI350X, 3260 positions
+qwen2.5-0.5b-int8/amd_mi350x.log	qwen2.5-0.5b-int8/windows_arm64_cpu_sub240.log	subset	Qwen2.5-0.5B int8 W240, Snapdragon X laptop CPU contained in AMD Instinct MI350X W3260
+qwen2.5-7b-int4-g/x86_64.log	qwen2.5-7b-int4-g/amd_mi350x.log	exact	Qwen2.5-7B 4-bit (variant g), x86 vs AMD Instinct MI350X, 512 positions
+qwen2.5-7b-int4-g/nvidia_a10.log	qwen2.5-7b-int4-g/amd_mi350x.log	exact	Qwen2.5-7B 4-bit (variant g), NVIDIA A10 vs AMD Instinct MI350X, 512 positions
+qwen2.5-7b-int4-g/amd_mi350x.log	qwen2.5-7b-int4-g/android_fold5_first128.log	subset	Qwen2.5-7B 4-bit (g) W128, Galaxy Z Fold5 contained in AMD Instinct MI350X W512
+qwen2.5-7b-int4-g/amd_mi350x.log	qwen2.5-7b-int4-g/windows_arm64_adreno_x1_85_first128.log	subset	Qwen2.5-7B 4-bit (g) W128, Snapdragon X laptop Adreno X1-85 contained in AMD Instinct MI350X W512
+qwen2.5-7b-4bit-h/nvidia_h100.log	qwen2.5-7b-4bit-h/amd_mi350x.log	exact	Qwen2.5-7B 4-bit (h), NVIDIA H100 vs AMD Instinct MI350X, 64 positions
+qwen2.5-7b-4bit-h/x86_64.log	qwen2.5-7b-4bit-h/amd_mi350x.log	exact	Qwen2.5-7B 4-bit (h), x86 vs AMD Instinct MI350X, 64 positions
+qwen2.5-7b-4bit-h/nvidia_h100.log	batched/qwen2.5-7b-4bit-h/amd_mi350x/s64_b8.log.gz	batch	Qwen2.5-7B 4-bit (h), AMD Instinct MI350X, W64, B=8, in order: every row of every stream vs single-stream H100
+qwen2.5-7b-4bit-h/nvidia_h100.log	batched/qwen2.5-7b-4bit-h/amd_mi350x/s64_b32.log.gz	batch	Qwen2.5-7B 4-bit (h), AMD Instinct MI350X, W64, B=32, in order: every row of every stream vs single-stream H100
+qwen2.5-7b-4bit-h/nvidia_h100.log	batched/qwen2.5-7b-4bit-h/amd_mi350x/s64_b64.log.gz	batch	Qwen2.5-7B 4-bit (h), AMD Instinct MI350X, W64, B=64, in order: every row of every stream vs single-stream H100
+qwen2.5-7b-4bit-h/nvidia_h100.log	batched/qwen2.5-7b-4bit-h/amd_mi350x/s64_b128.log.gz	batch	Qwen2.5-7B 4-bit (h), AMD Instinct MI350X, W64, B=128, in order: every row of every stream vs single-stream H100
+qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/amd_mi350x/w128_b1.log.gz	batch	Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W128, B=1, in order: every row of every stream vs single-stream x86
+qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/amd_mi350x/w128_b8.log.gz	batch	Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W128, B=8, in order: every row of every stream vs single-stream x86
+qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/amd_mi350x/w128_b16.log.gz	batch	Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W128, B=16, in order: every row of every stream vs single-stream x86
+qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/amd_mi350x/w128_b32.log.gz	batch	Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W128, B=32, in order: every row of every stream vs single-stream x86
+qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/amd_mi350x/w128_b64.log.gz	batch	Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W128, B=64, in order: every row of every stream vs single-stream x86
+idemcore-27b/nvidia_a100_short.log	idemcore-27b/amd_mi350x_short.log	exact	Idemcore 27B, S4x128, NVIDIA A100 vs AMD Instinct MI350X, 512 positions
+idemcore-27b/nvidia_h200_short.log	idemcore-27b/amd_mi350x_short.log	exact	Idemcore 27B, S4x128, NVIDIA H200 141GB vs AMD Instinct MI350X, 512 positions
+idemcore-27b/nvidia_rtx_3090_short.log	idemcore-27b/amd_mi350x_short.log	exact	Idemcore 27B, S4x128, NVIDIA GeForce RTX 3090 24GB vs AMD Instinct MI350X, 512 positions
+idemcore-27b/nvidia_rtx_5090_short.log	idemcore-27b/amd_mi350x_short.log	exact	Idemcore 27B, S4x128, NVIDIA GeForce RTX 5090 32GB vs AMD Instinct MI350X, 512 positions
+idemcore-35b-moe/nvidia_a100_short.log	idemcore-35b-moe/amd_mi350x_short.log	exact	Idemcore 35B (MoE), S4x128, NVIDIA A100 vs AMD Instinct MI350X, 512 positions
+idemcore-27b/nvidia_a100_eval.log	idemcore-27b/amd_mi350x_eval.log	exact	Idemcore 27B, E4x128+1x2048, NVIDIA A100 vs AMD Instinct MI350X, 2560 positions
+idemcore-27b/nvidia_h200_eval.log	idemcore-27b/amd_mi350x_eval.log	exact	Idemcore 27B, E4x128+1x2048, NVIDIA H200 141GB vs AMD Instinct MI350X, 2560 positions
+idemcore-27b/nvidia_rtx_3090_eval.log	idemcore-27b/amd_mi350x_eval.log	exact	Idemcore 27B, E4x128+1x2048, NVIDIA GeForce RTX 3090 24GB vs AMD Instinct MI350X, 2560 positions
+idemcore-27b/nvidia_rtx_5090_eval.log	idemcore-27b/amd_mi350x_eval.log	exact	Idemcore 27B, E4x128+1x2048, NVIDIA GeForce RTX 5090 32GB vs AMD Instinct MI350X, 2560 positions
+idemcore-35b-moe/nvidia_a100_eval.log	idemcore-35b-moe/amd_mi350x_eval.log	exact	Idemcore 35B (MoE), E4x128+1x2048, NVIDIA A100 vs AMD Instinct MI350X, 2560 positions
+idemcore-27b/nvidia_a100_dec.log	idemcore-27b/amd_mi350x_dec.log	exact	Idemcore 27B, D32x64, NVIDIA A100 vs AMD Instinct MI350X, 2048 positions
+idemcore-27b/nvidia_h200_dec.log	idemcore-27b/amd_mi350x_dec.log	exact	Idemcore 27B, D32x64, NVIDIA H200 141GB vs AMD Instinct MI350X, 2048 positions
+idemcore-27b/nvidia_rtx_3090_dec.log	idemcore-27b/amd_mi350x_dec.log	exact	Idemcore 27B, D32x64, NVIDIA GeForce RTX 3090 24GB vs AMD Instinct MI350X, 2048 positions
+idemcore-27b/nvidia_rtx_5090_dec.log	idemcore-27b/amd_mi350x_dec.log	exact	Idemcore 27B, D32x64, NVIDIA GeForce RTX 5090 32GB vs AMD Instinct MI350X, 2048 positions
+idemcore-35b-moe/nvidia_a100_dec.log	idemcore-35b-moe/amd_mi350x_dec.log	exact	Idemcore 35B (MoE), D32x64, NVIDIA A100 vs AMD Instinct MI350X, 2048 positions

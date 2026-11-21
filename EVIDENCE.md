@@ -58,7 +58,7 @@ the previously published one.
 | Qwen2.5-7B 4-bit (h), batched B = 8–128 | NVIDIA H100, H200, A100, B200, L4, RTX PRO 6000, GeForce RTX 4090, RTX 5090 | 29 | every row of every stream matches the x86-64 CPU log |
 | Qwen2.5-7B 4-bit (h), 256 generations | NVIDIA A10, L40S, A100, H100, H200, RTX PRO 6000, L4, B200 | 8 | one `CHAIN` for all eight |
 | Idemcore 27B, 3 test sets | NVIDIA A100, H200, GeForce RTX 3090, RTX 5090 | 12 | one `CHAIN` per test set, equal on all four GPUs |
-| Idemcore 35B (MoE), 3 test sets | NVIDIA A100 | 3 | published; no second device in format v2 yet |
+| Idemcore 35B (MoE), 3 test sets | NVIDIA A100 and AMD Instinct MI350X (ROCm 7.0.2, measured 2026-11-22) | 6 | published; MI350X matches A100 |
 | gpt-oss-20b (MoE), W512 | x86-64 CPU, NVIDIA L40S | 2 | published; same `CHAIN` on both |
 | gpt-oss-120b (MoE), W512 | x86-64 CPU, NVIDIA H100 | 2 | published; same `CHAIN` on both |
 
@@ -73,6 +73,11 @@ Adreno 740) and of the 0.5B run on NVIDIA A100, H100, L4 and RTX PRO 6000.
 | gpt-oss-20b (MoE) W512, x86-64 CPU, 8 threads | [x86_64.log](samples/gpt-oss-20b/x86_64.log) | published; same `CHAIN` as NVIDIA L40S |
 | gpt-oss-120b (MoE) W512, x86-64 CPU, 16 cores | [x86_64.log](samples/gpt-oss-120b/x86_64.log) | published; same `CHAIN` as NVIDIA H100, all 512 positions |
 | Qwen2.5-0.5B 8-bit, Galaxy Z Fold5 Hexagon NPU, W240 and W3260 | [W240](samples/qwen2.5-0.5b-int8/android_fold5_hexagon_npu_sub240.log), [W3260](samples/qwen2.5-0.5b-int8/android_fold5_hexagon_npu.log) | published; same `CHAIN` as x86-64 CPU (`224cc35a…0027`, `7fee20db…f065`) |
+| Qwen2.5-0.5B 8-bit, AMD Instinct MI350X, W3260 | [W3260](samples/qwen2.5-0.5b-int8/amd_mi350x.log) | published; ROCm 7.0.2, measured 2026-11-22; same `CHAIN` as x86-64 CPU (`7fee20db…f065`) |
+| Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W512 and batched W128 | [W512](samples/qwen2.5-7b-int4-g/amd_mi350x.log), [batched](samples/batched/qwen2.5-7b-int4-g/amd_mi350x/) | published; ROCm 7.0.2, measured 2026-11-22; same `CHAIN` as x86-64 / A10 (`cf10ae9c…c22d` W512; `9320ecc5…7d01` W128) |
+| Qwen2.5-7B 4-bit (h), AMD Instinct MI350X, W64 and batched B = 8–128 | [W64](samples/qwen2.5-7b-4bit-h/amd_mi350x.log), [batched](samples/batched/qwen2.5-7b-4bit-h/amd_mi350x/) | published; ROCm 7.0.2, measured 2026-11-22; same `CHAIN` as H100 (`084adba3…4a5e`) |
+| Idemcore 27B, AMD Instinct MI350X, 3 test sets | [short](samples/idemcore-27b/amd_mi350x_short.log), [eval](samples/idemcore-27b/amd_mi350x_eval.log), [dec](samples/idemcore-27b/amd_mi350x_dec.log) | published; ROCm 7.0.2, measured 2026-11-22; matches A100, H200, 3090 and 5090 |
+| Idemcore 35B (MoE), AMD Instinct MI350X, 3 test sets | [short](samples/idemcore-35b-moe/amd_mi350x_short.log), [eval](samples/idemcore-35b-moe/amd_mi350x_eval.log), [dec](samples/idemcore-35b-moe/amd_mi350x_dec.log) | published; ROCm 7.0.2, measured 2026-11-22; matches A100 |
 | Qwen2.5-7B 8-bit, Galaxy Z Fold5 CPU, first 64 | [android_fold5_first64.log](samples/qwen2.5-7b-int8/android_fold5_first64.log) | published |
 | Windows 11 ARM64 laptop (Snapdragon X Plus): CPU 0.5B W240; Adreno X1-85 GPU 0.5B W240 and W3260, 7B 4-bit (g) first 128 | [CPU W240](samples/qwen2.5-0.5b-int8/windows_arm64_cpu_sub240.log), [GPU W240](samples/qwen2.5-0.5b-int8/windows_arm64_adreno_x1_85_sub240.log), [GPU W3260](samples/qwen2.5-0.5b-int8/windows_arm64_adreno_x1_85.log), [GPU 7B first 128](samples/qwen2.5-7b-int4-g/windows_arm64_adreno_x1_85_first128.log) | published; written by the fixed logger with LF line endings. The earlier files with Windows line endings fail the check and are not published or edited |
 

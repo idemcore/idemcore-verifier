@@ -22,15 +22,15 @@ identical at every compared position. Format v2 logs available now: see
 
 | Model | Devices with identical hashes | Positions compared |
 |---|---|---|
-| Qwen2.5-0.5B-Instruct, 8-bit | x86-64 CPU, NVIDIA T4, Windows 11 ARM64 (Snapdragon X Plus), Android (Galaxy Z Fold5, Snapdragon 8 Gen 2), Galaxy Z Fold5 Hexagon NPU | 3260 (T4, Fold5; format v2 logs published); 240 and 3260 (Fold5 Hexagon NPU, format v2 logs published); 240 (Windows ARM64 CPU) and 240 and 3260 (Windows ARM64 Adreno X1-85 GPU), format v2 logs published; the earlier 3260-position laptop CPU run is a written record only, no raw log |
+| Qwen2.5-0.5B-Instruct, 8-bit | x86-64 CPU, NVIDIA T4, Windows 11 ARM64 (Snapdragon X Plus), Android (Galaxy Z Fold5, Snapdragon 8 Gen 2), Galaxy Z Fold5 Hexagon NPU, AMD Instinct MI350X (ROCm 7.0.2, measured 2026-11-22) | 3260 (T4, Fold5, MI350X; format v2 logs published); 240 and 3260 (Fold5 Hexagon NPU, format v2 logs published); 240 (Windows ARM64 CPU) and 240 and 3260 (Windows ARM64 Adreno X1-85 GPU), format v2 logs published; the earlier 3260-position laptop CPU run is a written record only, no raw log |
 | Qwen2.5-7B-Instruct, 8-bit | x86-64 CPU, NVIDIA A10, Galaxy Z Fold5 | 512 (A10), 64 (Fold5; format v2 log published) |
-| Qwen2.5-7B-Instruct, 4-bit (g) | x86-64 CPU, NVIDIA A10, Galaxy Z Fold5 | 512 (A10), 128 (Fold5) |
+| Qwen2.5-7B-Instruct, 4-bit (g) | x86-64 CPU, NVIDIA A10, Galaxy Z Fold5, AMD Instinct MI350X (ROCm 7.0.2, measured 2026-11-22) | 512 (A10, MI350X), 128 (Fold5); MI350X also batched W128 B = 1–64 |
 | gpt-oss-20b (MoE) | x86-64 CPU, NVIDIA L40S | 512 |
 | gpt-oss-120b (MoE) | x86-64 CPU, NVIDIA H100 | 512 |
-| Qwen2.5-7B-Instruct, 4-bit (h) | NVIDIA H100, H200, A100, B200, L4, RTX PRO 6000, GeForce RTX 3090, RTX 4090, RTX 5090 | 64 per GPU; batched B = 8–128 (stream chain digests equal across GPUs) |
+| Qwen2.5-7B-Instruct, 4-bit (h) | NVIDIA H100, H200, A100, B200, L4, RTX PRO 6000, GeForce RTX 3090, RTX 4090, RTX 5090, AMD Instinct MI350X (ROCm 7.0.2, measured 2026-11-22) | 64 per GPU; batched B = 8–128 (stream chain digests equal across GPUs, including MI350X) |
 | Qwen2.5-7B-Instruct, 4-bit (h), 256 generations (temperature 0.7, top-k 50, top-p 0.90, 128 new positions) | NVIDIA A10, L40S, A100, H100, H200, RTX PRO 6000, L4, B200 | 37,800 rows per GPU (prompt positions and 128 new positions); every log has the same chain digest |
-| Idemcore 27B | NVIDIA A100, H200, GeForce RTX 3090, RTX 5090 (format v2 logs published) | 5120 per GPU (3 test sets) |
-| Idemcore 35B (MoE) | NVIDIA A100 (format v2 logs published; no second device in format v2 yet) | 5120 (3 test sets) |
+| Idemcore 27B | NVIDIA A100, H200, GeForce RTX 3090, RTX 5090, and AMD Instinct MI350X (ROCm 7.0.2, measured 2026-11-22; format v2 logs published) | 5120 per GPU (3 test sets); MI350X matches the shared A100, H200, 3090 and 5090 set |
+| Idemcore 35B (MoE) | NVIDIA A100 and AMD Instinct MI350X (ROCm 7.0.2, measured 2026-11-22; format v2 logs published) | 5120 (3 test sets); MI350X matches A100 |
 
 Qwen2.5-7B 4-bit (g) on the Fold5 matches the x86 log on the first 128
 positions (format v2 reference for these 128 positions: `CHAIN 9320ecc5…7d01`).
