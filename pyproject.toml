@@ -30,6 +30,9 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+receipt = ["cryptography>=41"]
+
 [project.urls]
 Homepage = "https://idemcore.net"
 Paper = "https://doi.org/10.5281/zenodo.23851128"
