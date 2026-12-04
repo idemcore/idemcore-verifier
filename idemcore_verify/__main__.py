@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Command line: python -m idemcore_verify {check,compare,check-batch,compare-batch,samples} ..."""
+"""Command line: python -m idemcore_verify {check,compare,check-batch,compare-batch,samples,receipt} ..."""
 from __future__ import annotations
 
 import argparse
@@ -11,6 +11,7 @@ import sys
 from .core import (check_batch_log, check_log, compare_batch, compare_logs, parse_batch_log, parse_log)
 from . import __version__
 from .samples import run_samples
+from .receipt_r6 import check_receipt, load_receipt_and_log
 
 
 def _print_check(path, res, as_json):
@@ -48,7 +49,35 @@ def main(argv=None) -> int:
                         "samples/HASHES.tsv and re-check every pair in samples/PAIRS.tsv")
     sm.add_argument("--dir", default=None, help="samples directory (default: ./samples)")
     sm.add_argument("-v", "--verbose", action="store_true", help="print one line per file and pair")
+    rc = sub.add_parser("receipt", help="check an r6-draft receipt against its format v2 log (log_chain, positions; "
+                        "signature too with --key and the cryptography package)")
+    rc.add_argument("receipt", help="receipt JSON, or an API/share JSON response that has receipt and log_text")
+    rc.add_argument("log", nargs="?", help="format v2 log file (omit when the JSON has log_text)")
+    rc.add_argument("--key", help="public key JWK (or JWKS) file for the signature check")
+    rc.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+
+    if a.cmd == "receipt":
+        try:
+            receipt, log_text = load_receipt_and_log(a.receipt, a.log)
+            jwk = None
+            if a.key:
+                with open(a.key, encoding="utf-8") as f:
+                    k = json.load(f)
+                keys = k.get("keys", [k]) if isinstance(k, dict) else k
+                jwk = next((x for x in keys if isinstance(receipt, dict) and x.get("kid") == receipt.get("key_id")), keys[0])
+        except (OSError, ValueError) as e:
+            print(f"FAIL {a.receipt}: {e}")
+            return 1
+        res = check_receipt(receipt, log_text, jwk)
+        if a.json:
+            print(json.dumps({"file": a.receipt, **dataclasses.asdict(res)}))
+        else:
+            print(f"{'OK  ' if res.ok else 'FAIL'} {a.receipt}: receipt {res.receipt_version}, log_chain {res.log_chain} "
+                  f"(log CHAIN recomputed {res.chain_recomputed}), {res.positions} positions, signature {res.signature}")
+            for e in res.errors[:20]:
+                print(f"     - {e}")
+        return 0 if res.ok else 1
 
     if a.cmd == "samples":
         d = a.dir or ("samples" if os.path.isdir("samples") else

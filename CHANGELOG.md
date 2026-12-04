@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (branch, not released)
+
+* New `receipt` command: checks an `r6-draft` receipt against its format v2 log
+  (receipt fields, `log_chain` equals the recomputed `CHAIN`, position count;
+  Ed25519 signature with `--key` when `cryptography` is installed). Accepts an API
+  log response or a public share response as one JSON file. Standard library only
+  otherwise. The r6 receipt spec is a draft; its rules are isolated in
+  `idemcore_verify/receipt_r6.py` (`R6_DRAFT`). Synthetic test vector in
+  `tests/vectors/r6_draft_*`.
+
 ## Unreleased (samples, 2026-11-22)
 
 * `samples/` adds format v2 logs from an AMD Instinct MI350X (ROCm 7.0.2,
