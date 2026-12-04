@@ -148,3 +148,10 @@ idemcore-27b/amd_mi350x_eval.log	single	Idemcore 27B	E4x128+1x2048	AMD Instinct 
 idemcore-35b-moe/amd_mi350x_eval.log	single	Idemcore 35B (MoE)	E4x128+1x2048	AMD Instinct MI350X, ROCm 7.0.2	1	-	2560	94586ef15025737b64d1f1714f97c20784fbf6deb26d60e1989ddb2abb180aa0	-
 idemcore-27b/amd_mi350x_dec.log	single	Idemcore 27B	D32x64	AMD Instinct MI350X, ROCm 7.0.2	1	-	2048	39fe3d0471075924941087dc56ab558ba41770a6ece2eafba5505bf0ebb30c79	-
 idemcore-35b-moe/amd_mi350x_dec.log	single	Idemcore 35B (MoE)	D32x64	AMD Instinct MI350X, ROCm 7.0.2	1	-	2048	4f1a51dd57b3baad620b2e5c09f3fbfd6ee299f9d33a1b4dd6f34636346ba706	-
+n1-v1.0-qwen3.8-27b/nvidia_h100.log	single	Qwen3.8-27B (N1 v1.0)	n1-27b-424	NVIDIA H100 80GB	1	-	424	17fd53cafd8abc56486bdb243ed65c7f4a9b89b772954e86621efc5c3ce023c8	-
+n1-v1.0-qwen3.8-27b/nvidia_h200.log	single	Qwen3.8-27B (N1 v1.0)	n1-27b-424	NVIDIA H200 141GB	1	-	424	17fd53cafd8abc56486bdb243ed65c7f4a9b89b772954e86621efc5c3ce023c8	-
+n1-v1.0-qwen3.8-27b/nvidia_a100.log	single	Qwen3.8-27B (N1 v1.0)	n1-27b-424	NVIDIA A100 80GB	1	-	424	17fd53cafd8abc56486bdb243ed65c7f4a9b89b772954e86621efc5c3ce023c8	-
+n1-v1.0-qwen3.8-27b/nvidia_rtx_pro_6000.log	single	Qwen3.8-27B (N1 v1.0)	n1-27b-424	NVIDIA RTX PRO 6000 Blackwell 96GB	1	-	424	17fd53cafd8abc56486bdb243ed65c7f4a9b89b772954e86621efc5c3ce023c8	-
+n1-v1.0-qwen3.8-27b/nvidia_rtx_5090.log	single	Qwen3.8-27B (N1 v1.0)	n1-27b-424	NVIDIA GeForce RTX 5090 32GB	1	-	424	17fd53cafd8abc56486bdb243ed65c7f4a9b89b772954e86621efc5c3ce023c8	-
+n1-v1.0-qwen3.8-27b/nvidia_b200.log	single	Qwen3.8-27B (N1 v1.0)	n1-27b-424	NVIDIA B200 180GB	1	-	424	17fd53cafd8abc56486bdb243ed65c7f4a9b89b772954e86621efc5c3ce023c8	-
+n1-v1.0-qwen3.8-27b/nvidia_l40s.log	single	Qwen3.8-27B (N1 v1.0)	n1-27b-424	NVIDIA L40S 48GB	1	-	424	17fd53cafd8abc56486bdb243ed65c7f4a9b89b772954e86621efc5c3ce023c8	-

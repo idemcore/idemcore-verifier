@@ -153,3 +153,9 @@ idemcore-27b/nvidia_h200_dec.log	idemcore-27b/amd_mi350x_dec.log	exact	Idemcore 
 idemcore-27b/nvidia_rtx_3090_dec.log	idemcore-27b/amd_mi350x_dec.log	exact	Idemcore 27B, D32x64, NVIDIA GeForce RTX 3090 24GB vs AMD Instinct MI350X, 2048 positions
 idemcore-27b/nvidia_rtx_5090_dec.log	idemcore-27b/amd_mi350x_dec.log	exact	Idemcore 27B, D32x64, NVIDIA GeForce RTX 5090 32GB vs AMD Instinct MI350X, 2048 positions
 idemcore-35b-moe/nvidia_a100_dec.log	idemcore-35b-moe/amd_mi350x_dec.log	exact	Idemcore 35B (MoE), D32x64, NVIDIA A100 vs AMD Instinct MI350X, 2048 positions
+n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/nvidia_h200.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-424, NVIDIA H100 80GB vs NVIDIA H200 141GB, 424 positions
+n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/nvidia_a100.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-424, NVIDIA H100 80GB vs NVIDIA A100 80GB, 424 positions
+n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/nvidia_rtx_pro_6000.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-424, NVIDIA H100 80GB vs NVIDIA RTX PRO 6000 Blackwell 96GB, 424 positions
+n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/nvidia_rtx_5090.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-424, NVIDIA H100 80GB vs NVIDIA GeForce RTX 5090 32GB, 424 positions
+n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/nvidia_b200.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-424, NVIDIA H100 80GB vs NVIDIA B200 180GB, 424 positions
+n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/nvidia_l40s.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-424, NVIDIA H100 80GB vs NVIDIA L40S 48GB, 424 positions

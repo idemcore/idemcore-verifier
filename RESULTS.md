@@ -31,6 +31,7 @@ identical at every compared position. Format v2 logs available now: see
 | Qwen2.5-7B-Instruct, 4-bit (h), 256 generations (temperature 0.7, top-k 50, top-p 0.90, 128 new positions) | NVIDIA A10, L40S, A100, H100, H200, RTX PRO 6000, L4, B200 | 37,800 rows per GPU (prompt positions and 128 new positions); every log has the same chain digest |
 | Idemcore 27B | NVIDIA A100, H200, GeForce RTX 3090, RTX 5090, and AMD Instinct MI350X (ROCm 7.0.2, measured 2026-11-22; format v2 logs published) | 5120 per GPU (3 test sets); MI350X matches the shared A100, H200, 3090 and 5090 set |
 | Idemcore 35B (MoE) | NVIDIA A100 and AMD Instinct MI350X (ROCm 7.0.2, measured 2026-11-22; format v2 logs published) | 5120 (3 test sets); MI350X matches A100 |
+| Qwen3.8-27B, N1 v1.0 engine (measured 2026-12-04) | NVIDIA H100, H200, A100, RTX PRO 6000 Blackwell, GeForce RTX 5090, B200, L40S (format v2 logs published) | 424 per GPU (n1-27b-424, 8 payloads); one `CHAIN` for all seven |
 
 Qwen2.5-7B 4-bit (g) on the Fold5 matches the x86 log on the first 128
 positions (format v2 reference for these 128 positions: `CHAIN 9320ecc5…7d01`).

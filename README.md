@@ -50,7 +50,7 @@ python3 -m unittest discover -s tests
 Expected output of step 3:
 
 ```
-checked 149 logs (927556 rows) and 154 pairs
+checked 156 logs (930524 rows) and 160 pairs
 PASS: every published CHAIN recomputes and every pair is bit-identical
 ```
 
@@ -175,6 +175,7 @@ The last column says whether the format v2 log of that result is in
 | Idemcore 27B | NVIDIA A100 | NVIDIA H200, GeForce RTX 3090, RTX 5090 | 3 test sets, 5120 positions per GPU | identical | in `samples/` |
 | Idemcore 27B | NVIDIA A100, H200, GeForce RTX 3090, RTX 5090 | AMD Instinct MI350X, ROCm 7.0.2 (measured 2026-11-22) | 3 test sets, 5120 positions | identical | in `samples/` |
 | Idemcore 35B (MoE) | NVIDIA A100 | AMD Instinct MI350X, ROCm 7.0.2 (measured 2026-11-22) | 3 test sets, 5120 positions | identical | in `samples/` |
+| Qwen3.8-27B, N1 v1.0 engine (measured 2026-12-04) | NVIDIA H100 | NVIDIA H200, A100, RTX PRO 6000 Blackwell, GeForce RTX 5090, B200, L40S | 424 per GPU (n1-27b-424, 8 payloads) | identical | in `samples/` |
 
 Details per file: [samples/MANIFEST.md](samples/MANIFEST.md).
 

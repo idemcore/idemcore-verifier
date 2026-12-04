@@ -157,5 +157,14 @@ the verifier reads them directly.
 | idemcore-35b-moe/amd_mi350x_eval.log | single | Idemcore 35B (MoE) | E4x128+1x2048 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 2560 |
 | idemcore-27b/amd_mi350x_dec.log | single | Idemcore 27B | D32x64 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 2048 |
 | idemcore-35b-moe/amd_mi350x_dec.log | single | Idemcore 35B (MoE) | D32x64 | AMD Instinct MI350X 288GB, ROCm 7.0.2 | 1 | - | 2048 |
+| n1-v1.0-qwen3.8-27b/nvidia_h100.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | NVIDIA H100 80GB | 1 | - | 424 |
+| n1-v1.0-qwen3.8-27b/nvidia_h200.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | NVIDIA H200 141GB | 1 | - | 424 |
+| n1-v1.0-qwen3.8-27b/nvidia_a100.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | NVIDIA A100 80GB | 1 | - | 424 |
+| n1-v1.0-qwen3.8-27b/nvidia_rtx_pro_6000.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | NVIDIA RTX PRO 6000 Blackwell 96GB | 1 | - | 424 |
+| n1-v1.0-qwen3.8-27b/nvidia_rtx_5090.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | NVIDIA GeForce RTX 5090 32GB | 1 | - | 424 |
+| n1-v1.0-qwen3.8-27b/nvidia_b200.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | NVIDIA B200 180GB | 1 | - | 424 |
+| n1-v1.0-qwen3.8-27b/nvidia_l40s.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | NVIDIA L40S 48GB | 1 | - | 424 |
 
-149 logs, 927556 rows. AMD Instinct MI350X logs measured 2026-11-22.
+Workload `n1-27b-424`: a fixed test set of 8 payloads with 424 positions in total (payload `pi` 0–7), used for the Qwen3.8-27B logs of the N1 v1.0 engine. Each file in `n1-v1.0-qwen3.8-27b/` was captured on the GPU it is named for (measured 2026-12-04); all seven are byte-identical and have one `CHAIN`.
+
+156 logs, 930524 rows. AMD Instinct MI350X logs measured 2026-11-22. N1 v1.0 logs measured 2026-12-04.
