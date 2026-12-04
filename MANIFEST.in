@@ -1,1 +1,2 @@
 include tests/vectors/*.log
+include tests/vectors/*.json

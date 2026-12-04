@@ -88,6 +88,26 @@ python3 -m idemcore_verify check answer.log
 python3 -m idemcore_verify compare answer.log your_rerun.log
 ```
 
+#### Check the receipt against its log (r6-draft receipts, draft)
+
+Receipts with `receipt_version: "r6-draft"` commit to the answer's format v2 log:
+`log_format` is `idemcore-log/v2` and `log_chain` is that log's `CHAIN`. The `receipt`
+command checks the receipt's fields, re-checks the log, and confirms that `log_chain`
+equals the recomputed `CHAIN` and that the log covers `prompt_tokens + output_tokens`
+positions. It accepts the API response of `GET /v1/receipts/{id}/log` or a public share
+link response as one file:
+
+```sh
+curl -s "https://api.idemcore.net/v1/receipts/RECEIPT_ID/log" \
+  -H "Authorization: Bearer $IDEMCORE_API_KEY" > answer.json
+python3 -m idemcore_verify receipt answer.json
+# or: python3 -m idemcore_verify receipt receipt.json answer.log
+```
+
+With `--key key.jwk.json` (a public key from `GET /v1/keys`) and the `cryptography`
+package installed, it also checks the Ed25519 signature; otherwise it prints
+`signature not checked`. The r6 receipt format is a draft and may still change.
+
 ### Install as a package
 
 The verifier is published on PyPI as
