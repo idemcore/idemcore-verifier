@@ -50,7 +50,7 @@ def main(argv=None) -> int:
     sm.add_argument("--dir", default=None, help="samples directory (default: ./samples)")
     sm.add_argument("-v", "--verbose", action="store_true", help="print one line per file and pair")
     rc = sub.add_parser("receipt", help="check an r6-draft receipt against its format v2 log (log_chain, positions; "
-                        "signature too with --key and the cryptography package)")
+                        "signature too with --key, which needs the cryptography package)")
     rc.add_argument("receipt", help="receipt JSON, or an API/share JSON response that has receipt and log_text")
     rc.add_argument("log", nargs="?", help="format v2 log file (omit when the JSON has log_text)")
     rc.add_argument("--key", help="public key JWK (or JWKS) file for the signature check")

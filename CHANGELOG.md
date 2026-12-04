@@ -4,11 +4,17 @@
 
 * New `receipt` command: checks an `r6-draft` receipt against its format v2 log
   (receipt fields, `log_chain` equals the recomputed `CHAIN`, position count;
-  Ed25519 signature with `--key` when `cryptography` is installed). Accepts an API
-  log response or a public share response as one JSON file. Standard library only
-  otherwise. The r6 receipt spec is a draft; its rules are isolated in
-  `idemcore_verify/receipt_r6.py` (`R6_DRAFT`). Synthetic test vector in
-  `tests/vectors/r6_draft_*`.
+  Ed25519 signature with `--key`). Accepts an API log response or a public share
+  response as one JSON file. Standard library only otherwise. The r6 receipt spec
+  is a draft; its rules are isolated in `idemcore_verify/receipt_r6.py`
+  (`R6_DRAFT`). Synthetic test vectors in `tests/vectors/r6_draft_*`.
+* `receipt --key` with no `cryptography` package now exits non-zero and never
+  prints `OK` (it used to print `OK` and `signature not checked`). Install the
+  optional extra with `pip install 'idemcore-verify[receipt]'`.
+* Synthetic vectors and tests cover the optional `attachments` and `request_id`
+  fields.
+* README: absolute GitHub URLs so links work on PyPI; grammar on the GPU line;
+  step 3 counts are for a clone of `main` (tag `v0.4.0` differs).
 
 ## Unreleased (samples, 2026-11-22)
 

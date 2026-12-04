@@ -7,18 +7,18 @@
 Project site: <https://idemcore.net>
 
 Idemcore is an inference engine where the same model, prompt, and
-settings give the *same bits* on an x86 laptop, an ARM phone, NVIDIA GPUs, and an AMD Instinct MI350X
-from Turing to Blackwell. At every position it scores or generates, it emits
+settings give the *same bits* on an x86 laptop, an ARM phone, NVIDIA GPUs from Turing to Blackwell,
+and an AMD Instinct MI350X. At every position it scores or generates, it emits
 two digests of its output at that position. A run log is a list of these
 digests plus one chained digest, all SHA-256 (format v2, `CHAIN` line).
 
 This repository is the **open half** of Idemcore:
 
-* the log format and hash protocol ([SPEC.md](SPEC.md)),
+* the log format and hash protocol ([SPEC.md](https://github.com/idemcore/idemcore-verifier/blob/main/SPEC.md)),
 * a small, dependency-free Python verifier (`idemcore_verify/`),
-* the measurement methodology ([METHODOLOGY.md](METHODOLOGY.md)),
+* the measurement methodology ([METHODOLOGY.md](https://github.com/idemcore/idemcore-verifier/blob/main/METHODOLOGY.md)),
 * raw per-position logs in format v2 (`samples/`) and the results table
-  ([RESULTS.md](RESULTS.md)).
+  ([RESULTS.md](https://github.com/idemcore/idemcore-verifier/blob/main/RESULTS.md)).
 
 The inference engine itself is not in this repository and is not open source.
 You do not need it to check a claim: the verifier only needs two logs.
@@ -47,7 +47,8 @@ python3 -m idemcore_verify compare samples/qwen2.5-7b-int4-g/x86_64.log \
 python3 -m unittest discover -s tests
 ```
 
-Expected output of step 3:
+Expected output of step 3 on a clone of `main` (tag `v0.4.0`, which matches
+PyPI 0.4.0, has 122 logs and 109 pairs):
 
 ```
 checked 156 logs (930524 rows) and 160 pairs
@@ -63,8 +64,8 @@ MATCH: 512/512 positions identical (mode exact; only-in-ref 0, only-in-cand 0)
 ```
 
 Step 3 recomputes every published `CHAIN` in
-[samples/HASHES.tsv](samples/HASHES.tsv) from the shipped logs and re-checks
-every pair in [samples/PAIRS.tsv](samples/PAIRS.tsv). To prove the check is not a rubber
+[samples/HASHES.tsv](https://github.com/idemcore/idemcore-verifier/blob/main/samples/HASHES.tsv) from the shipped logs and re-checks
+every pair in [samples/PAIRS.tsv](https://github.com/idemcore/idemcore-verifier/blob/main/samples/PAIRS.tsv). To prove the check is not a rubber
 stamp, edit any hex digit in a log and run it again: the chain breaks.
 
 `idemcore-verify samples` looks for `./samples` in the current directory; run
@@ -104,9 +105,12 @@ python3 -m idemcore_verify receipt answer.json
 # or: python3 -m idemcore_verify receipt receipt.json answer.log
 ```
 
-With `--key key.jwk.json` (a public key from `GET /v1/keys`) and the `cryptography`
-package installed, it also checks the Ed25519 signature; otherwise it prints
-`signature not checked`. The r6 receipt format is a draft and may still change.
+With `--key key.jwk.json` (a public key from `GET /v1/keys`) it also checks the
+Ed25519 signature. That check needs the `cryptography` package
+(`pip install 'idemcore-verify[receipt]'`). If `--key` is given and the package is
+missing, the command prints an error and exits non-zero; it never prints `OK`.
+Without `--key` it prints `signature not checked` and still reports the field and
+log checks. The r6 receipt format is a draft and may still change.
 
 ### Install as a package
 
@@ -121,12 +125,17 @@ idemcore-verify check run.log
 idemcore-verify compare reference.log candidate.log
 ```
 
+To check an r6-draft receipt's Ed25519 signature (`idemcore-verify receipt --key`),
+install the optional extra: `pip install 'idemcore-verify[receipt]'` (adds
+`cryptography`). Checking logs does not need it.
+
 The package contains only the verifier; the sample logs ship with this
 repository.
 
-Every published `CHAIN` and the re-issue status of earlier runs: [EVIDENCE.md](EVIDENCE.md).
+Every published `CHAIN` and the re-issue status of earlier runs: [EVIDENCE.md](https://github.com/idemcore/idemcore-verifier/blob/main/EVIDENCE.md).
 
-Requires Python ≥ 3.9, standard library only.
+Requires Python ≥ 3.9, standard library only (plus the optional `receipt` extra
+to check a signature).
 
 ## What the verifier checks
 
@@ -135,7 +144,7 @@ Requires Python ≥ 3.9, standard library only.
    SHA-256 (64 hex), no duplicate positions, exactly one `CHAIN` line.
 2. **Chain integrity** – it recomputes `CHAIN` from the position lines;
    editing a single line breaks it. `CHAIN` can also be recomputed with
-   `sha256sum` alone (see [SPEC.md](SPEC.md)).
+   `sha256sum` alone (see [SPEC.md](https://github.com/idemcore/idemcore-verifier/blob/main/SPEC.md)).
 3. **Agreement** – it compares a candidate log against a reference log
    position by position, keyed by `(payload, position)`, and prints the first
    divergence (which position, which field). `--subset` allows a short spot check
@@ -157,18 +166,18 @@ recomputed without this tool:
 (printf 'idemcore-log/v2\n'; grep -E '^[0-9]' run.log) | sha256sum
 ```
 
-Example: [tests/vectors/v2_example.log](tests/vectors/v2_example.log)
-(synthetic test vector). Full text: [SPEC.md](SPEC.md).
+Example: [tests/vectors/v2_example.log](https://github.com/idemcore/idemcore-verifier/blob/main/tests/vectors/v2_example.log)
+(synthetic test vector). Full text: [SPEC.md](https://github.com/idemcore/idemcore-verifier/blob/main/SPEC.md).
 
 Logs in the earlier format (no `FORMAT` line, `ALL` chain line) are no
 longer checked by this verifier; it reports them as not format v2. The
 published runs have been re-issued as format v2 logs of the same runs; the
-few that are not yet re-issued are listed in [EVIDENCE.md](EVIDENCE.md).
+few that are not yet re-issued are listed in [EVIDENCE.md](https://github.com/idemcore/idemcore-verifier/blob/main/EVIDENCE.md).
 
 ## Published results
 
 The last column says whether the format v2 log of that result is in
-`samples/` today ([EVIDENCE.md](EVIDENCE.md) has every `CHAIN`).
+`samples/` today ([EVIDENCE.md](https://github.com/idemcore/idemcore-verifier/blob/main/EVIDENCE.md) has every `CHAIN`).
 
 | Model | Reference | Candidate | Positions | Result | Format v2 log |
 |---|---|---|---|---|---|
@@ -197,22 +206,22 @@ The last column says whether the format v2 log of that result is in
 | Idemcore 35B (MoE) | NVIDIA A100 | AMD Instinct MI350X, ROCm 7.0.2 (measured 2026-11-22) | 3 test sets, 5120 positions | identical | in `samples/` |
 | Qwen3.8-27B, N1 v1.0 engine (measured 2026-12-04) | NVIDIA H100 | NVIDIA H200, A100, RTX PRO 6000 Blackwell, GeForce RTX 5090, B200, L40S | 424 per GPU (n1-27b-424, 8 payloads) | identical | in `samples/` |
 
-Details per file: [samples/MANIFEST.md](samples/MANIFEST.md).
+Details per file: [samples/MANIFEST.md](https://github.com/idemcore/idemcore-verifier/blob/main/samples/MANIFEST.md).
 
 **Batched GPU serving.** With batched GPU serving, Qwen2.5-7B 4-bit
 on an NVIDIA A10G serves up to 64 concurrent streams, and every stream's
 per-position hashes match a single-stream x86-64 run at batch sizes 1, 8, 16, 32
 and 64, including shuffled slot order and staggered joins (0 mismatches).
 The same holds on an NVIDIA A10. Details and caveats:
-[RESULTS.md](RESULTS.md#2-phone-runs-and-batched-serving).
+[RESULTS.md](https://github.com/idemcore/idemcore-verifier/blob/main/RESULTS.md#2-phone-runs-and-batched-serving).
 The batched logs are in `samples/batched/` in format v2.
 
 ## Methodology
 
 * How the results were measured (workloads, baselines, quality):
-  [METHODOLOGY.md](METHODOLOGY.md).
-* Results and their caveats: [RESULTS.md](RESULTS.md); every hash, per device,
-  workload and batch size: [EVIDENCE.md](EVIDENCE.md).
+  [METHODOLOGY.md](https://github.com/idemcore/idemcore-verifier/blob/main/METHODOLOGY.md).
+* Results and their caveats: [RESULTS.md](https://github.com/idemcore/idemcore-verifier/blob/main/RESULTS.md); every hash, per device,
+  workload and batch size: [EVIDENCE.md](https://github.com/idemcore/idemcore-verifier/blob/main/EVIDENCE.md).
 
 ## Paper
 
@@ -220,7 +229,7 @@ Don Wick, *Idemcore: Bit-Identical LLM Inference across Phones, Laptops and
 Datacenter GPUs, with Open Verification Logs*, preprint version 1.3, Zenodo,
 2026. DOI: [10.5281/zenodo.24392595](https://doi.org/10.5281/zenodo.24392595)
 (all versions: [10.5281/zenodo.23851128](https://doi.org/10.5281/zenodo.23851128)).
-Citation metadata: [CITATION.cff](CITATION.cff).
+Citation metadata: [CITATION.cff](https://github.com/idemcore/idemcore-verifier/blob/main/CITATION.cff).
 
 ## What this does **not** prove
 
@@ -234,11 +243,11 @@ Citation metadata: [CITATION.cff](CITATION.cff).
 ## License
 
 Apache-2.0 for everything in this repository (verifier, spec, methodology,
-sample logs). See [LICENSE](LICENSE). Idemcore's inference engine and model
+sample logs). See [LICENSE](https://github.com/idemcore/idemcore-verifier/blob/main/LICENSE). Idemcore's inference engine and model
 files are proprietary and are not covered by this license.
 
 Contact: Don Wick — don.wick@idemcore.net · Website: <https://idemcore.net>
-· Security reports: [SECURITY.md](SECURITY.md) · Mismatch reports: open an
+· Security reports: [SECURITY.md](https://github.com/idemcore/idemcore-verifier/blob/main/SECURITY.md) · Mismatch reports: open an
 issue with the "Hash mismatch" template.
 
 Copyright 2026 Don Wick.
