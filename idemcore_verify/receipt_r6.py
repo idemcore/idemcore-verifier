@@ -11,8 +11,10 @@ and ``log_chain`` (that log's ``CHAIN``). This module checks, with the standard 
 2. the log (the usual format v2 checks, ``CHAIN`` recomputed);
 3. ``log_chain`` equals the log's ``CHAIN``, and the log covers ``prompt_tokens + output_tokens``
    positions;
-4. optionally the Ed25519 signature, when the ``cryptography`` package is installed and a public key
-   (JWK) is given. Without it the signature is reported as not checked, never as passed.
+4. optionally the Ed25519 signature, when a public key (JWK) is given. This needs the
+   ``cryptography`` package (``pip install 'idemcore-verify[receipt]'``). If a key is given
+   and the package is missing, the check fails (it is never reported as passed). Without a
+   key the signature is reported as not checked, never as passed.
 """
 from __future__ import annotations
 
@@ -103,6 +105,11 @@ def _b64u(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
+# Printed when a key was supplied but the optional cryptography extra is not installed.
+CRYPTO_REQUIRED = ("cryptography is required to check a signature when a key is given; "
+                   "install it with: pip install 'idemcore-verify[receipt]'")
+
+
 def _signature(r: Mapping[str, Any], jwk: Optional[Mapping[str, Any]]) -> str:
     if jwk is None:
         return "not checked"
@@ -110,7 +117,7 @@ def _signature(r: Mapping[str, Any], jwk: Optional[Mapping[str, Any]]) -> str:
         from cryptography.exceptions import InvalidSignature
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     except ImportError:
-        return "not checked"
+        return "unavailable"
     raw = _b64u(jwk.get("x", ""))
     kid = "ed25519:" + hashlib.sha256(raw).hexdigest()[:16]
     if kid != r.get("key_id"):
@@ -139,6 +146,9 @@ def check_receipt(receipt: Any, log_text: str, jwk: Optional[Mapping[str, Any]] 
     sig = _signature(receipt, jwk)
     if sig == "failed":
         errs.append("signature does not verify with the given key")
+    elif sig == "unavailable":
+        errs.append(CRYPTO_REQUIRED)
+        sig = "not checked"
     return ReceiptCheck(not errs, ver, errs, lg.n_positions, claimed, lg.chain_recomputed, sig)
 
 
