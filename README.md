@@ -51,7 +51,7 @@ Expected output of step 3 on a clone of `main` (tag `v0.4.0`, which matches
 PyPI 0.4.0, has 122 logs and 109 pairs):
 
 ```
-checked 156 logs (930524 rows) and 160 pairs
+checked 197 logs (971167 rows) and 186 pairs
 PASS: every published CHAIN recomputes and every pair is bit-identical
 ```
 
@@ -205,6 +205,16 @@ The last column says whether the format v2 log of that result is in
 | Idemcore 27B | NVIDIA A100, H200, GeForce RTX 3090, RTX 5090 | AMD Instinct MI350X (measured 2026-11-22) | 3 test sets, 5120 positions | identical | in `samples/` |
 | Idemcore 35B (MoE) | NVIDIA A100 | AMD Instinct MI350X (measured 2026-11-22) | 3 test sets, 5120 positions | identical | in `samples/` |
 | Qwen3.8-27B, N1 v1.0 engine (measured 2026-12-04) | NVIDIA H100 | NVIDIA H200, A100, RTX PRO 6000 Blackwell, GeForce RTX 5090, B200, L40S | 424 per GPU (n1-27b-424, 8 payloads) | identical | in `samples/` |
+| Qwen2.5-1.5B (N1) | Galaxy Z Fold5 | Galaxy Z Fold5 and; Windows 11 ARM64 laptop (Snapdragon X Plus): CPU, and | 881 | identical | in `samples/` |
+| Qwen2.5-1.5B (N1) | x86-64 CPU (host reference run) | AWS Trainium (trn1) | 105, 110, 472, 480 | identical | in `samples/` |
+| Qwen2.5-1.5B (N1) | x86-64 CPU (host reference run) | NVIDIA A10G (AWS g5) | 105, 110, 472, 480 | identical | in `samples/` |
+| Qwen2.5-1.5B (N1) | x86-64 CPU (host reference run) | AWS Inferentia2 (inf2), core 0 and core 1 | 2040, 2048 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run) | AWS Trainium (trn1) | 1416, 1464 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run) | AWS Inferentia2 (inf2) | 3024, 3072 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | NVIDIA L4 (AWS g6) | NVIDIA A10G (AWS g5) and NVIDIA L40S (AWS g6e), 3 test sets each | 45, 53, 57 | identical | in `samples/` |
+| Qwen2.5-1.5B and Qwen2.5-7B-Instruct (N1) | pinned CHAIN digests | Google Cloud TPU v6e and v5e (batch up to 256) | per-request digests | identical to the pinned digests | not published (digest-checked) |
+
+N1 on more chips (measured 2026-12-11 to 2026-12-14): The TPU result is checked against pinned digests; no per-position log is published for it. No speed is claimed.
 
 Details per file: [samples/MANIFEST.md](https://github.com/idemcore/idemcore-verifier/blob/main/samples/MANIFEST.md).
 

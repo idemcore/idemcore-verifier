@@ -167,4 +167,6 @@ the verifier reads them directly.
 
 Workload `n1-27b-424`: a fixed test set of 8 payloads with 424 positions in total (payload `pi` 0–7), used for the Qwen3.8-27B logs of the N1 v1.0 engine. Each file in `n1-v1.0-qwen3.8-27b/` was captured on the GPU it is named for (measured 2026-12-04); all seven are byte-identical and have one `CHAIN`.
 
-156 logs, 930524 rows. AMD Instinct MI350X logs measured 2026-11-22. N1 v1.0 logs measured 2026-12-04.
+197 logs, 971167 rows. AMD Instinct MI350X logs measured 2026-11-22. N1 v1.0 logs measured 2026-12-04.
+
+Workload series `n1-chips-2026-12` (N1, measured 2026-12-11 to 2026-12-14): logs of Qwen2.5-1.5B and Qwen2.5-7B-Instruct from AWS Trainium (trn1), AWS Inferentia2 (inf2), NVIDIA A10G, L4 and L40S (AWS), Galaxy Z Fold5 and a Windows 11 ARM64 laptop (Snapdragon X Plus). Reference logs are in `x86-64-host-reference` (an x86-64 CPU run on the host) or named for the device. 41 logs and 26 pairs are added.

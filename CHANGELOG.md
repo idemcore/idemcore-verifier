@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (samples, 2026-12-14)
+
+* `samples/n1-chips-2026-12/` adds 41 format v2 logs and 26 pairs for the N1
+  engine: Qwen2.5-1.5B and Qwen2.5-7B-Instruct on AWS Trainium (trn1), AWS
+  Inferentia2 (inf2), NVIDIA A10G, L4 and L40S (AWS), Galaxy Z Fold5 (CPU,
+ ) and a Windows 11 ARM64 laptop (Snapdragon X Plus).
+  `idemcore-verify samples` now reports 197 logs (971167 rows) and 186 pairs.
+* README and RESULTS list the new rows. Google Cloud TPU results are listed as
+  digest-checked; no per-position log is published for them.
+
 ## Unreleased (branch, not released)
 
 * New `receipt` command: checks an `r6-draft` receipt against its format v2 log

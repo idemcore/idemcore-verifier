@@ -110,3 +110,23 @@ Absolute gpt-oss PPL on this raw-text slice is high for both engines; only the
 relative gap is meaningful. The gpt-oss-120b gap is the main quality item we
 are working on. The slice has only 512 positions; differences under about 1%
 are not significant.
+
+## 5. N1 on more chips (measured 2026-12-11 to 2026-12-14)
+
+Same open verifier, same format v2 logs. The engine is N1. Each row compares
+one log against a reference log from the x86-64 host CPU (or, where stated,
+against another published log).
+
+| Model | Devices | Positions | Result |
+|---|---|---|---|
+| Qwen2.5-1.5B (N1) | Galaxy Z Fold5 (CPU), Windows 11 ARM64 laptop (Snapdragon X Plus; CPU) | 881 | identical |
+| Qwen2.5-1.5B (N1) | AWS Trainium (trn1) | 105, 110, 472, 480 | identical |
+| Qwen2.5-1.5B (N1) | AWS Inferentia2 (inf2), both cores | 2040, 2048 | identical |
+| Qwen2.5-1.5B (N1) | NVIDIA A10G (AWS) | 105, 110, 472, 480 | identical |
+| Qwen2.5-7B-Instruct (N1) | AWS Trainium (trn1) | 1416, 1464 | identical |
+| Qwen2.5-7B-Instruct (N1) | AWS Inferentia2 (inf2) | 3024, 3072 | identical |
+| Qwen2.5-7B-Instruct (N1) | NVIDIA L4, A10G and L40S (AWS), 3 test sets | 45, 53, 57 | identical |
+| Qwen2.5-1.5B and 7B-Instruct (N1) | Google Cloud TPU v6e and v5e | batches up to 256 | identical to the pinned digests (no per-position log published) |
+
+These are bit-exactness
+results only; no speed is claimed.
