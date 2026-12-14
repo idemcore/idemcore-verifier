@@ -28,6 +28,15 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0003-0259-8288"
       affiliation: "MATEIAM COMPANY LIMITED"
   doi: 10.5281/zenodo.23851128
+  version: "1.5"
+  date-released: "2026-12-15"
   year: 2026
+  identifiers:
+    - type: doi
+      value: 10.5281/zenodo.25206867
+      description: "Version DOI of preprint v1.5 (the doi field above is the concept DOI, all versions)"
+    - type: url
+      value: "https://zenodo.org/records/25206867"
+      description: "Zenodo record of preprint v1.5"
   publisher:
     name: Zenodo

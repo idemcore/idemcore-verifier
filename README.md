@@ -2,6 +2,10 @@
 
 [![verify](https://github.com/idemcore/idemcore-verifier/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/idemcore/idemcore-verifier/actions/workflows/verify.yml)
 
+[![GitHub stars](https://img.shields.io/github/stars/idemcore/idemcore-verifier?style=flat)](https://github.com/idemcore/idemcore-verifier/stargazers)
+
+If you find this useful, please star the repo.
+
 **Check, without trusting us, that two machines produced bit-identical LLM inference.**
 
 Project site: <https://idemcore.net>
@@ -226,6 +230,32 @@ The same holds on an NVIDIA A10. Details and caveats:
 [RESULTS.md](https://github.com/idemcore/idemcore-verifier/blob/main/RESULTS.md#2-phone-runs-and-batched-serving).
 The batched logs are in `samples/batched/` in format v2.
 
+## Verified hardware
+
+Chips and devices on which the N1 engine produced output bit-identical to the pinned reference, with the logs in this repository. Bit-exactness only; no speed is claimed. Details, scope and caveats are in each folder's README, in [EVIDENCE.md](EVIDENCE.md) and in the [paper](https://zenodo.org/records/25206867) (section 5.8).
+
+| Vendor | Chip / device | Result | Logs and evidence |
+|---|---|---|---|
+| Intel | Xeon 6767P (Granite Rapids), CPU, 30 of 30 configurations | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/intel-xeon6-6767p-2026-12-15](evidence/intel-xeon6-6767p-2026-12-15) |
+| Apple | M2, CPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m2-cpu-2026-12-14](evidence/apple-m2-cpu-2026-12-14) |
+| Apple | M2, GPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m2-metal-2026-12-15](evidence/apple-m2-metal-2026-12-15) |
+| Google | Tensor G1, G2, G3, G4 (Pixel 6, 7, 8 Pro, 9), CPU | bit-identical | per-position log per phone: [evidence/google-tensor-2026-12-15](evidence/google-tensor-2026-12-15) |
+| Samsung | Exynos phones: Galaxy A25 5G, A54 5G, A56 5G, S23 FE, S24, CPU | bit-identical | per-position log per phone: [evidence/samsung-exynos-2026-12-15](evidence/samsung-exynos-2026-12-15) |
+| MediaTek | MT6891Z (Motorola edge 40), CPU | bit-identical | per-position log: [evidence/mediatek-mt6891z-2026-12-15](evidence/mediatek-mt6891z-2026-12-15) |
+| Qualcomm | Snapdragon 8 Gen 2 (Galaxy Z Fold5): CPU | bit-identical | per-position logs: [samples/n1-chips-2026-12/qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [EVIDENCE.md](EVIDENCE.md) |
+| Qualcomm | Snapdragon X Plus (Windows 11 ARM64): CPU | bit-identical | per-position logs: [samples/n1-chips-2026-12/qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [EVIDENCE.md](EVIDENCE.md) |
+| AMD | Instinct MI350X | bit-identical | per-position logs: [samples/](samples/), [EVIDENCE.md](EVIDENCE.md) |
+| NVIDIA | T4, A10, A10G, L4, L40S, A100, H100, H200, B200, RTX PRO 6000, GeForce RTX 3090, RTX 4090, RTX 5090 (each on the workloads listed in [EVIDENCE.md](EVIDENCE.md)) | bit-identical | per-position logs: [samples/](samples/), [EVIDENCE.md](EVIDENCE.md); AWS A10G, L4, L40S: [samples/n1-chips-2026-12](samples/n1-chips-2026-12) |
+| AWS | Trainium (trn1), Inferentia2 (inf2) | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b) |
+| Google | Cloud TPU v6e and v5e | identical to the pinned digests | checked against pinned digests; no per-position public log (see the [paper](https://zenodo.org/records/25206867), Table 5) |
+| AMD | Instinct MI300X (27B run) and MI350X (N1 v1.0 27B run) | identical to the pinned digests | checked against pinned digests; no per-position public log (see the [paper](https://zenodo.org/records/25206867), Table 5) |
+
+Notes:
+
+* Rows with per-position format v2 logs can be checked with the verifier (`make verify` recomputes everything in [samples/](samples/)). The Apple M2 and Intel Xeon 6 folders hold phase logs, hashes and verdicts, not per-position logs; each folder's README says how to compare them with the pinned values.
+* Scope differs by row: model, workload and number of devices are given in the linked README or in [EVIDENCE.md](EVIDENCE.md). Chips not listed here have not been measured.
+* All product and company names are trademarks of their respective owners. This repository is not affiliated with, endorsed by or sponsored by any of them; names are used to identify the hardware that was tested.
+
 ## Methodology
 
 * How the results were measured (workloads, baselines, quality):
@@ -236,8 +266,8 @@ The batched logs are in `samples/batched/` in format v2.
 ## Paper
 
 Don Wick, *Idemcore: Bit-Identical LLM Inference across Phones, Laptops and
-Datacenter GPUs, with Open Verification Logs*, preprint version 1.3, Zenodo,
-2026. DOI: [10.5281/zenodo.24392595](https://doi.org/10.5281/zenodo.24392595)
+Datacenter GPUs, with Open Verification Logs*, preprint version 1.5, Zenodo,
+2026-12-15. DOI: [10.5281/zenodo.25206867](https://doi.org/10.5281/zenodo.25206867)
 (all versions: [10.5281/zenodo.23851128](https://doi.org/10.5281/zenodo.23851128)).
 Citation metadata: [CITATION.cff](https://github.com/idemcore/idemcore-verifier/blob/main/CITATION.cff).
 
