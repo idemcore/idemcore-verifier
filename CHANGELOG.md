@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (evidence, 2026-12-15)
+
+* `evidence/apple-m2-cpu-2026-12-14/` adds the logs and hashes of N1 on an Apple
+  M2 CPU (macOS 15.8.3, arm64): two small test models, bit-identical to the
+  pinned values. Not format v2 logs, so not part
+  of `samples/`; `idemcore-verify samples` is unchanged. Bit-exactness only,
+  no speed claimed; CPU only.
+
 ## Unreleased (samples, 2026-12-14)
 
 * `samples/n1-chips-2026-12/` adds 41 format v2 logs and 26 pairs for the N1
