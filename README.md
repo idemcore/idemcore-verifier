@@ -218,7 +218,9 @@ The last column says whether the format v2 log of that result is in
 | Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run) | AWS Trainium (trn1) | 1416, 1464 | identical | in `samples/` |
 | Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run) | AWS Inferentia2 (inf2) | 3024, 3072 | identical | in `samples/` |
 | Qwen2.5-7B-Instruct (N1) | NVIDIA L4 (AWS g6) | NVIDIA A10G (AWS g5) and NVIDIA L40S (AWS g6e), 3 test sets each | 45, 53, 57 | identical | in `samples/` |
-| Qwen2.5-1.5B and Qwen2.5-7B-Instruct (N1) | pinned CHAIN digests | Google Cloud TPU v6e and v5e (batch up to 256) | per-request digests | identical to the pinned digests | not published (digest-checked) |
+| Qwen2.5-1.5B (N1) | Galaxy Z Fold5 | Google Cloud TPU v5e (batch 1, 8, 16) and v6e (batch 1, 8, 16, 64) | 881 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run), test set A teacher-forced | Google Cloud TPU v5e (batch 8, 32) and v6e (batch 8 to 256) | 107 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | Google Cloud TPU v5e | Google Cloud TPU v6e, set A greedy 16, batch 8 to 256 | 155 | identical | in `samples/` |
 
 N1 on more chips (measured 2026-12-11 to 2026-12-14): The TPU result is checked against pinned digests; no per-position log is published for it. No speed is claimed.
 
@@ -253,7 +255,7 @@ Chips and devices on which the N1 engine produced output bit-identical to the pi
 | NVIDIA | T4, A10, A10G, L4, L40S, A100, H100, H200, B200, RTX PRO 6000, GeForce RTX 3090, RTX 4090, RTX 5090 (each on the workloads listed in [EVIDENCE.md](EVIDENCE.md)) | bit-identical | per-position logs: [samples/](samples/), [EVIDENCE.md](EVIDENCE.md); AWS A10G, L4, L40S: [samples/n1-chips-2026-12](samples/n1-chips-2026-12) |
 | AWS | Trainium (trn1), Inferentia2 (inf2) | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b) |
 | Google | Cloud TPU v5e | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e) |
-| Google | Cloud TPU v6e | identical to the pinned digests | checked against pinned digests; no per-position public log yet (see the [paper](https://zenodo.org/records/25206867), Table 5) |
+| Google | Cloud TPU v6e | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v6e), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e) |
 | AMD | Instinct MI300X and MI350X (Qwen3.8-27B, N1 v1.0) | bit-identical to the pinned reference | per-position logs: [424-position set](samples/n1-v1.0-qwen3.8-27b) (equal to the NVIDIA H100 log), [qual512 set, 4096 positions](samples/n1-v1.0-qwen3.8-27b-qual512) |
 
 Notes:
