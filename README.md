@@ -220,9 +220,10 @@ The last column says whether the format v2 log of that result is in
 | Qwen2.5-7B-Instruct (N1) | NVIDIA L4 (AWS g6) | NVIDIA A10G (AWS g5) and NVIDIA L40S (AWS g6e), 3 test sets each | 45, 53, 57 | identical | in `samples/` |
 | Qwen2.5-1.5B (N1) | Galaxy Z Fold5 | Google Cloud TPU v5e (batch 1, 8, 16) and v6e (batch 1, 8, 16, 64) | 881 | identical | in `samples/` |
 | Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run), test set A teacher-forced | Google Cloud TPU v5e (batch 8, 32) and v6e (batch 8 to 256) | 107 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run), test set A greedy 16 | Google Cloud TPU v5e (batch 8, 32) and v6e (batch 8 to 256) | 155 | identical | in `samples/` |
 | Qwen2.5-7B-Instruct (N1) | Google Cloud TPU v5e | Google Cloud TPU v6e, set A greedy 16, batch 8 to 256 | 155 | identical | in `samples/` |
 
-N1 on more chips (measured 2026-12-11 to 2026-12-14): The TPU result is checked against pinned digests; no per-position log is published for it. No speed is claimed.
+N1 on more chips (measured 2026-12-11 to 2026-12-14): The TPU results are checked against pinned digests and per-position logs are published for them (see the table above). No speed is claimed.
 
 Details per file: [samples/MANIFEST.md](https://github.com/idemcore/idemcore-verifier/blob/main/samples/MANIFEST.md).
 

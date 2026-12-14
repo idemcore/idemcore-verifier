@@ -233,3 +233,4 @@ n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/T.B32.log	single	Qwen2.5-7B-Ins
 n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/T.B64.log	single	Qwen2.5-7B-Instruct (N1)	T.B64	Google Cloud TPU v6e	1	-	107	d39cc208a23f86a03bb8516b6a0cc3ad17fa479e4c770d01e535459bf337b2b3	-
 n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/T.B128.log	single	Qwen2.5-7B-Instruct (N1)	T.B128	Google Cloud TPU v6e	1	-	107	d39cc208a23f86a03bb8516b6a0cc3ad17fa479e4c770d01e535459bf337b2b3	-
 n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/T.B256.log	single	Qwen2.5-7B-Instruct (N1)	T.B256	Google Cloud TPU v6e	1	-	107	d39cc208a23f86a03bb8516b6a0cc3ad17fa479e4c770d01e535459bf337b2b3	-
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/setA_hostref_cpu.G16.B8.log	single	Qwen2.5-7B-Instruct (N1)	G16.B8	x86-64 CPU (host reference run)	1	-	155	9a27c60a1a64c101f5ac4f76e8393fc36f3a9ad995edcb3be92af7c48a232adf	-

@@ -207,3 +207,4 @@ AMD Radeon (measured 2026-12-15): `../evidence/amd-radeon-2026-12-15/rx7900xtx/q
 | n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/T.B64.log | single | Qwen2.5-7B-Instruct (N1) | T.B64 | Google Cloud TPU v6e | 1 | - | 107 |
 | n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/T.B128.log | single | Qwen2.5-7B-Instruct (N1) | T.B128 | Google Cloud TPU v6e | 1 | - | 107 |
 | n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/T.B256.log | single | Qwen2.5-7B-Instruct (N1) | T.B256 | Google Cloud TPU v6e | 1 | - | 107 |
+| n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/setA_hostref_cpu.G16.B8.log | single | Qwen2.5-7B-Instruct (N1) | G16.B8 | x86-64 CPU (host reference run) | 1 | - | 155 |
