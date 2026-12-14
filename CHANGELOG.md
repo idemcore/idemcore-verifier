@@ -36,6 +36,7 @@
   pinned values. Not format v2 logs, so not part
   of `samples/`; `idemcore-verify samples` is unchanged. Bit-exactness only,
   no speed claimed; CPU only.
+* `samples/HASHES.tsv` and `samples/PAIRS.tsv` now also list the 881-position format v2 logs `evidence/amd-radeon-2026-12-15/rx7900xtx/qwen2.5-1.5b/result.v2.log` and `.../rx9070xt/qwen2.5-1.5b/result.v2.log` (referenced as `../evidence/...`) of Qwen2.5-1.5B (N1) on the same two Radeon GPUs (GPU); their rows are identical to the Galaxy Z Fold5 log, and 2 pairs are added. The evidence folders add `qwen2.5-1.5b/` (result.json, result.sums, one-byte-container control) and a one-character-pin control for the grouped small model. `idemcore-verify samples` now reports 213 logs (990779 rows) and 201 pairs. Bit-exactness only, no speed claimed.
 
 ## Unreleased (samples, 2026-12-14)
 
