@@ -239,6 +239,7 @@ Chips and devices on which the N1 engine produced output bit-identical to the pi
 | Vendor | Chip / device | Result | Logs and evidence |
 |---|---|---|---|
 | Intel | Xeon 6767P (Granite Rapids), CPU, 30 of 30 configurations | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/intel-xeon6-6767p-2026-12-15](evidence/intel-xeon6-6767p-2026-12-15) |
+| AWS | Graviton4 (c8g.xlarge) and Graviton3 (c7g.xlarge), Arm server CPUs, 24 of 24 runs on each | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/aws-graviton-2026-12-15](evidence/aws-graviton-2026-12-15) |
 | Apple | M2, CPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m2-cpu-2026-12-14](evidence/apple-m2-cpu-2026-12-14) |
 | Apple | M2, GPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m2-metal-2026-12-15](evidence/apple-m2-metal-2026-12-15) |
 | Google | Tensor G1, G2, G3, G4 (Pixel 6, 7, 8 Pro, 9), CPU | bit-identical | per-position log per phone: [evidence/google-tensor-2026-12-15](evidence/google-tensor-2026-12-15) |
@@ -254,7 +255,7 @@ Chips and devices on which the N1 engine produced output bit-identical to the pi
 
 Notes:
 
-* Rows with per-position format v2 logs can be checked with the verifier (`make verify` recomputes everything in [samples/](samples/)). The Apple M2 and Intel Xeon 6 folders hold phase logs, hashes and verdicts, not per-position logs; each folder's README says how to compare them with the pinned values.
+* Rows with per-position format v2 logs can be checked with the verifier (`make verify` recomputes everything in [samples/](samples/)). The Apple M2, Intel Xeon 6 and AWS Graviton folders hold phase logs, hashes and verdicts, not per-position logs; each folder's README says how to compare them with the pinned values.
 * Scope differs by row: model, workload and number of devices are given in the linked README or in [EVIDENCE.md](EVIDENCE.md). Chips not listed here have not been measured.
 * All product and company names are trademarks of their respective owners. This repository is not affiliated with, endorsed by or sponsored by any of them; names are used to identify the hardware that was tested.
 

@@ -2,6 +2,10 @@
 
 ## Unreleased (evidence, 2026-12-15)
 
+* `evidence/aws-graviton-2026-12-15/` adds the logs and hashes of N1 on two AWS EC2 Arm
+  server CPUs, Graviton4 (c8g.xlarge) and Graviton3 (c7g.xlarge), 4 vCPUs each, CPU:
+  two small test models, bit-identical to the pinned values in 24 of 24 runs on each chip, with a one-byte-mutant and a changed-pin control.
+  Not format v2 logs, so not part of `samples/`. Bit-exactness only, no speed claimed; CPU only.
 * `evidence/google-tensor-2026-12-15/` adds the logs and hashes of N1 on four Google
   Pixel phones (Pixel 6, 7, 8 Pro and 9; Google Tensor G1 to G4), CPU:
   Qwen2.5-1.5B-Instruct, 8 prompts, all-prompts chain equal to the pin on each, with a
