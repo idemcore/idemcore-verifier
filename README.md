@@ -6,6 +6,8 @@
 
 If you find this useful, please star the repo.
 
+Questions, ideas and reports of your own bit-match runs are welcome in [Discussions](https://github.com/idemcore/idemcore-verifier/discussions). Please report bugs in [Issues](https://github.com/idemcore/idemcore-verifier/issues).
+
 **Check, without trusting us, that two machines produced bit-identical LLM inference.**
 
 Project site: <https://idemcore.net>
