@@ -2,6 +2,14 @@
 
 ## Unreleased (evidence, 2026-12-15)
 
+* `evidence/google-tensor-2026-12-15/` adds the logs and hashes of N1 on four Google
+  Pixel phones (Pixel 6, 7, 8 Pro and 9; Google Tensor G1 to G4), CPU:
+  Qwen2.5-1.5B-Instruct, 8 prompts, all-prompts chain equal to the pin on each, with a
+  per-position format v2 log and a one-byte-mutant control per phone. Bit-exactness
+  only, no speed claimed; one device per model, one run each.
+* `evidence/samsung-exynos-2026-12-15/` adds the same for five Samsung Galaxy phones
+  with Exynos SoCs (A25 5G, A54 5G, A56 5G, S23 FE, S24), CPU. Chip marketing names are
+  given only where Samsung's own page for that model number states them.
 * `evidence/intel-xeon6-6767p-2026-12-15/` adds the logs and hashes of N1 on an
   Intel Xeon 6767P (Granite Rapids) CPU: two small test
   models, bit-identical to the pinned values in 30 of 30 configurations. Not format v2 logs, so not part of `samples/`.
