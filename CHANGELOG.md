@@ -2,6 +2,15 @@
 
 ## Unreleased (evidence, 2026-12-15)
 
+* `evidence/intel-xeon6-6767p-2026-12-15/` adds the logs and hashes of N1 on an
+  Intel Xeon 6767P (Granite Rapids) CPU: two small test
+  models, bit-identical to the pinned values in 30 of 30 configurations. Not format v2 logs, so not part of `samples/`.
+  Bit-exactness only, no speed claimed; CPU only.
+* `evidence/mediatek-mt6891z-2026-12-15/` adds the logs and hashes of N1 on a
+  MediaTek MT6891Z phone (Motorola edge 40, Android 14), CPU: Qwen2.5-1.5B-Instruct,
+  8 prompts, all-prompts chain equal to the pin, plus a per-position format v2 log
+  identical to the published Galaxy Z Fold5 one and a one-byte-mutant control.
+  Bit-exactness only, no speed claimed; one device, one run.
 * `evidence/apple-m2-cpu-2026-12-14/` adds the logs and hashes of N1 on an Apple
   M2 CPU (macOS 15.8.3, arm64): two small test models, bit-identical to the
   pinned values. Not format v2 logs, so not part
