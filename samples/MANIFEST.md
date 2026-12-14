@@ -186,3 +186,10 @@ Workload `n1-27b-424`: a fixed test set of 8 payloads with 424 positions in tota
 Workload series `n1-chips-2026-12` (N1, measured 2026-12-11 to 2026-12-14): logs of Qwen2.5-1.5B and Qwen2.5-7B-Instruct from AWS Trainium (trn1), AWS Inferentia2 (inf2), NVIDIA A10G, L4 and L40S (AWS), Galaxy Z Fold5 and a Windows 11 ARM64 laptop (Snapdragon X Plus). Reference logs are in `x86-64-host-reference` (an x86-64 CPU run on the host) or named for the device. 41 logs and 26 pairs are added.
 
 AMD Radeon (measured 2026-12-15): `../evidence/amd-radeon-2026-12-15/rx7900xtx/qwen2.5-1.5b/result.v2.log` and `../evidence/amd-radeon-2026-12-15/rx9070xt/qwen2.5-1.5b/result.v2.log` are the 881-position logs of Qwen2.5-1.5B (N1) on an AMD Radeon RX 7900 XTX (RDNA3) and an AMD Radeon RX 9070 XT (RDNA4), GPU; both are identical in their rows to the Galaxy Z Fold5 log. 2 logs and 2 pairs are added; the samples now have 213 logs and 201 pairs in total.
+| n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e/G64.B1.log | single | Qwen2.5-1.5B (N1) | G64.B1 | Google Cloud TPU v5e | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e/G64.B8.log | single | Qwen2.5-1.5B (N1) | G64.B8 | Google Cloud TPU v5e | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e/G64.B16.log | single | Qwen2.5-1.5B (N1) | G64.B16 | Google Cloud TPU v5e | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/G16.B8.log | single | Qwen2.5-7B-Instruct (N1) | G16.B8 | Google Cloud TPU v5e | 1 | - | 155 |
+| n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/G16.B32.log | single | Qwen2.5-7B-Instruct (N1) | G16.B32 | Google Cloud TPU v5e | 1 | - | 155 |
+| n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/T.B8.log | single | Qwen2.5-7B-Instruct (N1) | T.B8 | Google Cloud TPU v5e | 1 | - | 107 |
+| n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/T.B32.log | single | Qwen2.5-7B-Instruct (N1) | T.B32 | Google Cloud TPU v5e | 1 | - | 107 |

@@ -1,0 +1,8 @@
+# Qwen2.5-7B-Instruct (N1) on Google Cloud TPU v5e
+
+Per-position format v2 logs (digests only; no timings, no host data) of the three-prompt test set A at 8 and 32 concurrent requests (set A plus duplicates):
+
+* `T.B8.log`, `T.B32.log`: teacher-forced, 107 positions, CHAIN `d39cc208...b2b3`. Both are contained position by position in the x86-64 CPU reference log [../x86-64-host-reference/s9_hostref_cpu.T.log](../x86-64-host-reference/s9_hostref_cpu.T.log).
+* `G16.B8.log`, `G16.B32.log`: greedy 16 tokens, 155 positions, CHAIN `9a27c60a...2adf`. The two logs are equal to each other; the x86-64 reference log in this repository is a different test set, so there is no public CPU log for this one.
+
+One Cloud TPU v5e chip, integer-only device path; a one-bit weight change was detected (negative control). Measured 2026-12-15. Bit-identical to the pinned reference; no speed is claimed.
