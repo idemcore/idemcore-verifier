@@ -164,6 +164,10 @@ the verifier reads them directly.
 | n1-v1.0-qwen3.8-27b/nvidia_rtx_5090.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | NVIDIA GeForce RTX 5090 32GB | 1 | - | 424 |
 | n1-v1.0-qwen3.8-27b/nvidia_b200.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | NVIDIA B200 180GB | 1 | - | 424 |
 | n1-v1.0-qwen3.8-27b/nvidia_l40s.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | NVIDIA L40S 48GB | 1 | - | 424 |
+| n1-v1.0-qwen3.8-27b/amd_mi350x.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | AMD Instinct MI350X | 1 | - | 424 |
+| n1-v1.0-qwen3.8-27b/amd_mi300x.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | AMD Instinct MI300X | 1 | - | 424 |
+| n1-v1.0-qwen3.8-27b-qual512/amd_mi350x.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-qual512 | AMD Instinct MI350X | 1 | - | 4096 |
+| n1-v1.0-qwen3.8-27b-qual512/amd_mi300x.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-qual512 | AMD Instinct MI300X | 1 | - | 4096 |
 
 Workload `n1-27b-424`: a fixed test set of 8 payloads with 424 positions in total (payload `pi` 0–7), used for the Qwen3.8-27B logs of the N1 v1.0 engine. Each file in `n1-v1.0-qwen3.8-27b/` was captured on the GPU it is named for (measured 2026-12-04); all seven are byte-identical and have one `CHAIN`.
 

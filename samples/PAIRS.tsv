@@ -185,3 +185,6 @@ n1-chips-2026-12/qwen2.5-7b/nvidia-l4-aws/g16_r32_h8_p1.log	n1-chips-2026-12/qwe
 n1-chips-2026-12/qwen2.5-7b/nvidia-l4-aws/g16_r32_h8_p1.log	n1-chips-2026-12/qwen2.5-7b/nvidia-l40s-aws/g16_r32_h8_p1.log	exact	NVIDIA L4 24GB (AWS g6) vs NVIDIA L40S 48GB (AWS g6e), Qwen2.5-7B-Instruct (N1), 57 positions
 n1-chips-2026-12/qwen2.5-7b/nvidia-l4-aws/g16_r32_h8_p2.log	n1-chips-2026-12/qwen2.5-7b/nvidia-a10g-aws/g16_r32_h8_p2.log	exact	NVIDIA L4 24GB (AWS g6) vs NVIDIA A10G 24GB (AWS g5), Qwen2.5-7B-Instruct (N1), 53 positions
 n1-chips-2026-12/qwen2.5-7b/nvidia-l4-aws/g16_r32_h8_p2.log	n1-chips-2026-12/qwen2.5-7b/nvidia-l40s-aws/g16_r32_h8_p2.log	exact	NVIDIA L4 24GB (AWS g6) vs NVIDIA L40S 48GB (AWS g6e), Qwen2.5-7B-Instruct (N1), 53 positions
+n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/amd_mi350x.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-424, NVIDIA H100 vs AMD Instinct MI350X, 424 positions
+n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/amd_mi300x.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-424, NVIDIA H100 vs AMD Instinct MI300X, 424 positions
+n1-v1.0-qwen3.8-27b-qual512/amd_mi350x.log	n1-v1.0-qwen3.8-27b-qual512/amd_mi300x.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-qual512, AMD Instinct MI350X vs AMD Instinct MI300X, 4096 positions

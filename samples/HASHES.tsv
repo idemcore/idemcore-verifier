@@ -196,3 +196,7 @@ n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/s9_hostref_cpu.G16.log	single	
 n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/s9_hostref_cpu.T.log	single	Qwen2.5-7B-Instruct (N1)	T	x86-64 CPU (host reference run)	1	-	1416	4c29ae8a88f989cfd9e09a49ce69c89be272eda1d3273fada6703ded953fb7f8	-
 n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/s9b_hostref_1k_cpu.G16.log	single	Qwen2.5-7B-Instruct (N1)	G16	x86-64 CPU (host reference run)	1	-	3072	52914e82a7b0e288410729d49add381d2842bfdf24212dd0f09a8703bae2ef85	-
 n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/s9b_hostref_1k_cpu.T.log	single	Qwen2.5-7B-Instruct (N1)	T	x86-64 CPU (host reference run)	1	-	3024	a598b97435a3febf187eeb80381d2fc23bf232ec9b580bb953289b01e7e181b6	-
+n1-v1.0-qwen3.8-27b/amd_mi350x.log	single	Qwen3.8-27B (N1 v1.0)	n1-27b-424	AMD Instinct MI350X	1	-	424	17fd53cafd8abc56486bdb243ed65c7f4a9b89b772954e86621efc5c3ce023c8	-
+n1-v1.0-qwen3.8-27b/amd_mi300x.log	single	Qwen3.8-27B (N1 v1.0)	n1-27b-424	AMD Instinct MI300X	1	-	424	17fd53cafd8abc56486bdb243ed65c7f4a9b89b772954e86621efc5c3ce023c8	-
+n1-v1.0-qwen3.8-27b-qual512/amd_mi350x.log	single	Qwen3.8-27B (N1 v1.0)	n1-27b-qual512	AMD Instinct MI350X	1	-	4096	2f8c394cceebba2f9112580e5756ed973c3e6a673f8b755faddd0842fe06e0f2	-
+n1-v1.0-qwen3.8-27b-qual512/amd_mi300x.log	single	Qwen3.8-27B (N1 v1.0)	n1-27b-qual512	AMD Instinct MI300X	1	-	4096	2f8c394cceebba2f9112580e5756ed973c3e6a673f8b755faddd0842fe06e0f2	-
