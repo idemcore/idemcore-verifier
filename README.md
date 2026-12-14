@@ -243,6 +243,7 @@ Chips and devices on which the N1 engine produced output bit-identical to the pi
 |---|---|---|---|
 | Intel | Xeon 6767P (Granite Rapids), CPU, 30 of 30 configurations | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/intel-xeon6-6767p-2026-12-15](evidence/intel-xeon6-6767p-2026-12-15) |
 | Intel | Core Ultra 7 258V, CPU, Windows 11, 10 of 10 configurations | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/intel-core-ultra7-258v-2026-12-15](evidence/intel-core-ultra7-258v-2026-12-15) |
+| Intel | Arc 140V GPU (integrated, Windows 11), 4 of 4 GPU runs | bit-identical to the CPU pins | phase logs and hashes, checked against pinned digests: [evidence/intel-arc-140v-gpu-2026-12-15](evidence/intel-arc-140v-gpu-2026-12-15) |
 | AWS | Graviton4 (c8g.xlarge) and Graviton3 (c7g.xlarge), Arm server CPUs, 24 of 24 runs on each | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/aws-graviton-2026-12-15](evidence/aws-graviton-2026-12-15) |
 | Apple | M2, CPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m2-cpu-2026-12-14](evidence/apple-m2-cpu-2026-12-14) |
 | Apple | M2, GPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m2-metal-2026-12-15](evidence/apple-m2-metal-2026-12-15) |
@@ -262,7 +263,7 @@ Chips and devices on which the N1 engine produced output bit-identical to the pi
 
 Notes:
 
-* Rows with per-position format v2 logs can be checked with the verifier (`make verify` recomputes everything in [samples/](samples/)). The Apple M2, Intel Xeon 6, Intel Core Ultra 7 258V and AWS Graviton folders, and the AMD Radeon folders for the two small models, hold phase logs, hashes and verdicts, not per-position logs; each folder's README says how to compare them with the pinned values.
+* Rows with per-position format v2 logs can be checked with the verifier (`make verify` recomputes everything in [samples/](samples/)). The Apple M2, Intel Xeon 6, Intel Core Ultra 7 258V, Intel Arc 140V and AWS Graviton folders, and the AMD Radeon folders for the two small models, hold phase logs, hashes and verdicts, not per-position logs; each folder's README says how to compare them with the pinned values.
 * Scope differs by row: model, workload and number of devices are given in the linked README or in [EVIDENCE.md](EVIDENCE.md). Chips not listed here have not been measured.
 * All product and company names are trademarks of their respective owners. This repository is not affiliated with, endorsed by or sponsored by any of them; names are used to identify the hardware that was tested.
 
