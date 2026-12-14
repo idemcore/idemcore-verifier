@@ -2,6 +2,8 @@
 
 ## Unreleased (evidence, 2026-12-15)
 
+* `samples/HASHES.tsv` and `samples/PAIRS.tsv` now also list the ten per-position format v2 phone logs in `evidence/` (Google Tensor G1 to G4 x4, Samsung Exynos x5, MediaTek MT6891Z x1), referenced as `../evidence/...`, each paired with the Galaxy Z Fold5 log. `idemcore-verify samples` now reports 211 logs (989017 rows) and 199 pairs. The Apple M2, Intel Xeon 6 and AWS Graviton folders hold phase logs, not format v2 logs, and are not part of `samples/`.
+
 * `evidence/aws-graviton-2026-12-15/` adds the logs and hashes of N1 on two AWS EC2 Arm
   server CPUs, Graviton4 (c8g.xlarge) and Graviton3 (c7g.xlarge), 4 vCPUs each, CPU:
   two small test models, bit-identical to the pinned values in 24 of 24 runs on each chip, with a one-byte-mutant and a changed-pin control.

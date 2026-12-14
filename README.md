@@ -57,7 +57,7 @@ Expected output of step 3 on a clone of `main` (tag `v0.4.0`, which matches
 PyPI 0.4.0, has 122 logs and 109 pairs):
 
 ```
-checked 197 logs (971167 rows) and 186 pairs
+checked 211 logs (989017 rows) and 199 pairs
 PASS: every published CHAIN recomputes and every pair is bit-identical
 ```
 
@@ -244,9 +244,9 @@ Chips and devices on which the N1 engine produced output bit-identical to the pi
 | Apple | M2, GPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m2-metal-2026-12-15](evidence/apple-m2-metal-2026-12-15) |
 | AMD | Radeon RX 7900 XTX (RDNA3, gfx1100), GPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/amd-radeon-2026-12-15](evidence/amd-radeon-2026-12-15/rx7900xtx) |
 | AMD | Radeon RX 9070 XT (RDNA4, gfx1201), GPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/amd-radeon-2026-12-15](evidence/amd-radeon-2026-12-15/rx9070xt) |
-| Google | Tensor G1, G2, G3, G4 (Pixel 6, 7, 8 Pro, 9), CPU | bit-identical | per-position log per phone: [evidence/google-tensor-2026-12-15](evidence/google-tensor-2026-12-15) |
-| Samsung | Exynos phones: Galaxy A25 5G, A54 5G, A56 5G, S23 FE, S24, CPU | bit-identical | per-position log per phone: [evidence/samsung-exynos-2026-12-15](evidence/samsung-exynos-2026-12-15) |
-| MediaTek | MT6891Z (Motorola edge 40), CPU | bit-identical | per-position log: [evidence/mediatek-mt6891z-2026-12-15](evidence/mediatek-mt6891z-2026-12-15) |
+| Google | Tensor G1, G2, G3, G4 (Pixel 6, 7, 8 Pro, 9), CPU | bit-identical | per-position log per phone, recomputed by `idemcore-verify samples`: [evidence/google-tensor-2026-12-15](evidence/google-tensor-2026-12-15) |
+| Samsung | Exynos phones: Galaxy A25 5G, A54 5G, A56 5G, S23 FE, S24, CPU | bit-identical | per-position log per phone, recomputed by `idemcore-verify samples`: [evidence/samsung-exynos-2026-12-15](evidence/samsung-exynos-2026-12-15) |
+| MediaTek | MT6891Z (Motorola edge 40), CPU | bit-identical | per-position log, recomputed by `idemcore-verify samples`: [evidence/mediatek-mt6891z-2026-12-15](evidence/mediatek-mt6891z-2026-12-15) |
 | Qualcomm | Snapdragon 8 Gen 2 (Galaxy Z Fold5): CPU | bit-identical | per-position logs: [samples/n1-chips-2026-12/qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [EVIDENCE.md](EVIDENCE.md) |
 | Qualcomm | Snapdragon X Plus (Windows 11 ARM64): CPU | bit-identical | per-position logs: [samples/n1-chips-2026-12/qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [EVIDENCE.md](EVIDENCE.md) |
 | AMD | Instinct MI350X | bit-identical | per-position logs: [samples/](samples/), [EVIDENCE.md](EVIDENCE.md) |

@@ -42,7 +42,7 @@ Every NVIDIA GPU log and the Galaxy Z Fold5 logs published earlier have
 been re-run and re-issued in format v2: 111 logs (37 single-stream GPU logs,
 69 batched GPU logs and 5 Galaxy Z Fold5 logs). Each one's `CHAIN` (and the
 `STREAMS` digest of batched logs) is in [samples/HASHES.tsv](samples/HASHES.tsv);
-[samples/PAIRS.tsv](samples/PAIRS.tsv) lists the 109 pairs that must match.
+[samples/PAIRS.tsv](samples/PAIRS.tsv) lists the pairs that must match (the current counts are in the README).
 For each re-run, the earlier-format chain digest of the same run equals
 the previously published one.
 
