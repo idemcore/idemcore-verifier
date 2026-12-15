@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (docs, 2026-12-15)
+
+* README: the expected output of `idemcore-verify samples` on a clone of `main` is now `checked 235 logs (998935 rows) and 234 pairs`, as printed by the current `main` (the earlier text, 213 logs and 201 pairs, predated later sample additions). No code change.
+
 ## Unreleased (evidence, 2026-12-15, Google TPU)
 
 * `evidence/google-tpu-v5e-2026-12-15/` and `evidence/google-tpu-v6e-2026-12-15/` add the verdicts, pinned values, checksums and a scrubbed result summary for N1 on one Google Cloud TPU v5e chip and one TPU v6e chip: Qwen2.5-1.5B (881 positions, batches of 1 to 64) and Qwen2.5-7B-Instruct (test set A, batches of 8 to 256), every chain equal to its pin, with a flipped-weight-bit negative control. The per-position format v2 logs are the ones already in `samples/n1-chips-2026-12/` (their SHA-256 are in each folder's `LOGS.sha256`); `idemcore-verify samples` is unchanged. Timings, throughput, host, project and zone identifiers were removed. Bit-exactness only, no speed claimed; one chip each.
