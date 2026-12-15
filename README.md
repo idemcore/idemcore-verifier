@@ -249,6 +249,7 @@ Chips and devices on which the N1 engine produced output bit-identical to the pi
 | Apple | M4, CPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m4-cpu-2026-12-15](evidence/apple-m4-cpu-2026-12-15) |
 | Apple | M2, GPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m2-metal-2026-12-15](evidence/apple-m2-metal-2026-12-15) |
 | Apple | M4, GPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m4-gpu-metal-2026-12-15](evidence/apple-m4-gpu-metal-2026-12-15) |
+| Apple | A15 Bionic (iPhone SE 3rd generation) and A18 Pro (iPhone 16 Pro), CPU | bit-identical | device-log verdict lines, checked against pinned digests: [evidence/apple-iphone-a15-a18pro-2026-12-15](evidence/apple-iphone-a15-a18pro-2026-12-15) |
 | AMD | Radeon RX 7900 XTX (RDNA3, gfx1100), GPU | bit-identical | two small models: phase logs and hashes, checked against pinned digests: [evidence/amd-radeon-2026-12-15](evidence/amd-radeon-2026-12-15/rx7900xtx); Qwen2.5-1.5B: per-position log (881 positions), recomputed by the verifier: [evidence/amd-radeon-2026-12-15/rx7900xtx/qwen2.5-1.5b](evidence/amd-radeon-2026-12-15/rx7900xtx/qwen2.5-1.5b) |
 | AMD | Radeon RX 9070 XT (RDNA4, gfx1201), GPU | bit-identical | two small models: phase logs and hashes, checked against pinned digests: [evidence/amd-radeon-2026-12-15](evidence/amd-radeon-2026-12-15/rx9070xt); Qwen2.5-1.5B: per-position log (881 positions), recomputed by the verifier: [evidence/amd-radeon-2026-12-15/rx9070xt/qwen2.5-1.5b](evidence/amd-radeon-2026-12-15/rx9070xt/qwen2.5-1.5b) |
 | Google | Tensor G1, G2, G3, G4 (Pixel 6, 7, 8 Pro, 9), CPU | bit-identical | per-position log per phone, recomputed by `idemcore-verify samples`: [evidence/google-tensor-2026-12-15](evidence/google-tensor-2026-12-15) |
@@ -265,7 +266,7 @@ Chips and devices on which the N1 engine produced output bit-identical to the pi
 
 Notes:
 
-* Rows with per-position format v2 logs can be checked with the verifier (`make verify` recomputes everything in [samples/](samples/)). The Apple M2, Apple M4, Intel Xeon 6, Intel Core Ultra 7 258V, Intel Arc 140V and AWS Graviton folders, and the AMD Radeon folders for the two small models, hold phase logs, hashes and verdicts, not per-position logs; each folder's README says how to compare them with the pinned values.
+* Rows with per-position format v2 logs can be checked with the verifier (`make verify` recomputes everything in [samples/](samples/)). The Apple M2, Apple M4, Apple iPhone (A15, A18 Pro), Intel Xeon 6, Intel Core Ultra 7 258V, Intel Arc 140V and AWS Graviton folders, and the AMD Radeon folders for the two small models, hold phase logs, hashes and verdicts, not per-position logs; each folder's README says how to compare them with the pinned values.
 * Scope differs by row: model, workload and number of devices are given in the linked README or in [EVIDENCE.md](EVIDENCE.md). Chips not listed here have not been measured.
 * All product and company names are trademarks of their respective owners. This repository is not affiliated with, endorsed by or sponsored by any of them; names are used to identify the hardware that was tested.
 
