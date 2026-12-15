@@ -13,7 +13,7 @@ Questions, ideas and reports of your own bit-match runs are welcome in [Discussi
 Project site: <https://idemcore.net>
 
 Idemcore is an inference engine where the same model, prompt, and
-settings give the *same bits* on an x86 laptop, an ARM phone, NVIDIA GPUs from Turing to Blackwell,
+settings give the *same bits* on an x86 laptop, an ARM phone, NVIDIA chips from Turing to Blackwell,
 and an AMD Instinct MI350X. At every position it scores or generates, it emits
 two digests of its output at that position. A run log is a list of these
 digests plus one chained digest, all SHA-256 (format v2, `CHAIN` line).
@@ -31,7 +31,7 @@ You do not need it to check a claim: the verifier only needs two logs.
 
 ## Reproduce it yourself
 
-You need `git` and Python ≥ 3.9. No GPU, no model and no third-party package.
+You need `git` and Python ≥ 3.9. No accelerator, no model and no third-party package.
 
 ```sh
 # 1. get the verifier and the sample logs
@@ -45,9 +45,9 @@ pip install .
 # 3. recompute every published CHAIN and re-check every published pair
 python3 -m idemcore_verify samples        # same as: make verify  or  sh verify_samples.sh
 
-# 4. check one pair yourself: two independent runs of Qwen2.5-7B 4-bit
-python3 -m idemcore_verify compare samples/qwen2.5-7b-int4-g/x86_64.log \
-                                   samples/qwen2.5-7b-int4-g/x86_64_run2.log
+# 4. check one pair yourself: two independent runs of Qwen2.5-7B (b)
+python3 -m idemcore_verify compare samples/qwen2.5-7b-b/x86_64.log \
+                                   samples/qwen2.5-7b-b/x86_64_run2.log
 
 # 5. the unit tests, including a tamper test
 python3 -m unittest discover -s tests
@@ -64,8 +64,8 @@ PASS: every published CHAIN recomputes and every pair is bit-identical
 and of step 4:
 
 ```
-OK   samples/qwen2.5-7b-int4-g/x86_64.log: format v2, 512 positions, CHAIN cf10ae9c81731610ad975c49852cbaa82ad61fdf94fd9cf3b1180700bef8c22d (recomputed cf10ae9c81731610ad975c49852cbaa82ad61fdf94fd9cf3b1180700bef8c22d)
-OK   samples/qwen2.5-7b-int4-g/x86_64_run2.log: format v2, 512 positions, CHAIN cf10ae9c81731610ad975c49852cbaa82ad61fdf94fd9cf3b1180700bef8c22d (recomputed cf10ae9c81731610ad975c49852cbaa82ad61fdf94fd9cf3b1180700bef8c22d)
+OK   samples/qwen2.5-7b-b/x86_64.log: format v2, 512 positions, CHAIN cf10ae9c81731610ad975c49852cbaa82ad61fdf94fd9cf3b1180700bef8c22d (recomputed cf10ae9c81731610ad975c49852cbaa82ad61fdf94fd9cf3b1180700bef8c22d)
+OK   samples/qwen2.5-7b-b/x86_64_run2.log: format v2, 512 positions, CHAIN cf10ae9c81731610ad975c49852cbaa82ad61fdf94fd9cf3b1180700bef8c22d (recomputed cf10ae9c81731610ad975c49852cbaa82ad61fdf94fd9cf3b1180700bef8c22d)
 MATCH: 512/512 positions identical (mode exact; only-in-ref 0, only-in-cand 0)
 ```
 
@@ -154,7 +154,7 @@ to check a signature).
 3. **Agreement** – it compares a candidate log against a reference log
    position by position, keyed by `(payload, position)`, and prints the first
    divergence (which position, which field). `--subset` allows a short spot check
-   (e.g. 128 CPU positions against a 512-position GPU run).
+   (e.g. 128 positions against a 512-position log).
 
 A match on `h` means the two machines produced the **same output for the whole
 vocabulary** at that position, not just the same top choice. A match on `hc`
@@ -187,51 +187,50 @@ The last column says whether the format v2 log of that result is in
 
 | Model | Reference | Candidate | Positions | Result | Format v2 log |
 |---|---|---|---|---|---|
-| Qwen2.5-0.5B, 8-bit | x86-64 CPU | NVIDIA T4 | 3260 | identical | in `samples/` |
-| Qwen2.5-0.5B, 8-bit | x86-64 CPU | Galaxy Z Fold5 (Android) | 3260 (full run) and 240 | identical | in `samples/` |
-| Qwen2.5-0.5B, 8-bit | x86-64 CPU | Windows 11 ARM64 laptop (Snapdragon X Plus) | 240 and 3260 | identical | in `samples/` |
-| Qwen2.5-0.5B, 8-bit | x86-64 CPU | AMD Instinct MI350X (measured 2026-11-22) | 3260 | identical | in `samples/` |
-| Qwen2.5-7B, 8-bit | x86-64 CPU | NVIDIA A10 | 512 | identical | in `samples/` |
-| Qwen2.5-7B, 8-bit | x86-64 CPU | Galaxy Z Fold5 (Android) | 64 (prefix) | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (g) | x86-64 CPU | Windows 11 ARM64 laptop (Snapdragon X Plus) | 128 (prefix) | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (g) | x86-64 CPU | NVIDIA A10 | 512 | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (g) | x86-64 CPU | AMD Instinct MI350X (measured 2026-11-22) | 512; batched W128 (5 logs), every row against the x86-64 CPU log | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (g) | x86-64 CPU | Galaxy Z Fold5 (Android), 3 runs | 128 (prefix) | identical | in `samples/` |
-| Qwen2.5-0.5B, 8-bit | x86-64 CPU | x86-64 CPU, independent second run | 3260 and 240 | identical | in `samples/` |
-| Qwen2.5-7B, 8-bit | x86-64 CPU | x86-64 CPU, independent second run | 512 | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (g) | x86-64 CPU | x86-64 CPU, independent second run | 512 | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (g) | x86-64 CPU | NVIDIA A10G and A10, batched (40 logs) | every row | identical | in `samples/` |
-| gpt-oss-20b (MoE) | x86-64 CPU | NVIDIA L40S | 512 | identical | in `samples/` |
-| gpt-oss-120b (MoE) | x86-64 CPU | NVIDIA H100 | 512 | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (h) | x86-64 CPU and NVIDIA H100 | NVIDIA H200, A100, B200, L4, RTX PRO 6000, GeForce RTX 3090, RTX 4090, RTX 5090 | 64 per GPU; batched (29 logs), every row against the x86-64 CPU log | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (h) | NVIDIA H100 | AMD Instinct MI350X (measured 2026-11-22) | 64; batched (4 logs), every row against the H100 log | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (h), 256 generations | NVIDIA A10 | NVIDIA L40S, A100, H100, H200, RTX PRO 6000, L4, B200 | 37,800 rows per GPU (prompt and generated positions); every log has the same `CHAIN` | identical | in `samples/` |
-| Idemcore 27B | NVIDIA A100 | NVIDIA H200, GeForce RTX 3090, RTX 5090 | 3 test sets, 5120 positions per GPU | identical | in `samples/` |
+| Qwen2.5-0.5B (a) | x86-64 host | NVIDIA T4 | 3260 | identical | in `samples/` |
+| Qwen2.5-0.5B (a) | x86-64 host | Galaxy Z Fold5 (Android) | 3260 (full run) and 240 | identical | in `samples/` |
+| Qwen2.5-0.5B (a) | x86-64 host | Windows 11 ARM64 laptop (Snapdragon X Plus) | 240 and 3260 | identical | in `samples/` |
+| Qwen2.5-0.5B (a) | x86-64 host | AMD Instinct MI350X (measured 2026-11-22) | 3260 | identical | in `samples/` |
+| Qwen2.5-7B (a) | x86-64 host | NVIDIA A10 | 512 | identical | in `samples/` |
+| Qwen2.5-7B (a) | x86-64 host | Galaxy Z Fold5 (Android) | 64 (prefix) | identical | in `samples/` |
+| Qwen2.5-7B (b) | x86-64 host | Windows 11 ARM64 laptop (Snapdragon X Plus) | 128 (prefix) | identical | in `samples/` |
+| Qwen2.5-7B (b) | x86-64 host | NVIDIA A10 | 512 | identical | in `samples/` |
+| Qwen2.5-7B (b) | x86-64 host | AMD Instinct MI350X (measured 2026-11-22) | 512; multi-sequence W128 (5 logs), every row against the x86-64 host log | identical | in `samples/` |
+| Qwen2.5-7B (b) | x86-64 host | Galaxy Z Fold5 (Android), 3 runs | 128 (prefix) | identical | in `samples/` |
+| Qwen2.5-0.5B (a) | x86-64 host | x86-64 host, independent second run | 3260 and 240 | identical | in `samples/` |
+| Qwen2.5-7B (a) | x86-64 host | x86-64 host, independent second run | 512 | identical | in `samples/` |
+| Qwen2.5-7B (b) | x86-64 host | x86-64 host, independent second run | 512 | identical | in `samples/` |
+| Qwen2.5-7B (b) | x86-64 host | NVIDIA A10G and A10, multi-sequence (40 logs) | every row | identical | in `samples/` |
+| gpt-oss-20b (MoE) | x86-64 host | NVIDIA L40S | 512 | identical | in `samples/` |
+| gpt-oss-120b (MoE) | x86-64 host | NVIDIA H100 | 512 | identical | in `samples/` |
+| Qwen2.5-7B (c) | x86-64 host and NVIDIA H100 | NVIDIA H200, A100, B200, L4, RTX PRO 6000, GeForce RTX 3090, RTX 4090, RTX 5090 | 64 per device; multi-sequence (29 logs), every row against the x86-64 host log | identical | in `samples/` |
+| Qwen2.5-7B (c) | NVIDIA H100 | AMD Instinct MI350X (measured 2026-11-22) | 64; multi-sequence (4 logs), every row against the H100 log | identical | in `samples/` |
+| Qwen2.5-7B, (d), 256 generations | NVIDIA A10 | NVIDIA L40S, A100, H100, H200, RTX PRO 6000, L4, B200 | 37,800 rows per device (prompt and generated positions); every log has the same `CHAIN` | identical | in `samples/` |
+| Idemcore 27B | NVIDIA A100 | NVIDIA H200, GeForce RTX 3090, RTX 5090 | 3 test sets, 5120 positions per device | identical | in `samples/` |
 | Idemcore 27B | NVIDIA A100, H200, GeForce RTX 3090, RTX 5090 | AMD Instinct MI350X (measured 2026-11-22) | 3 test sets, 5120 positions | identical | in `samples/` |
 | Idemcore 35B (MoE) | NVIDIA A100 | AMD Instinct MI350X (measured 2026-11-22) | 3 test sets, 5120 positions | identical | in `samples/` |
-| Qwen3.8-27B, N1 v1.0 engine (measured 2026-12-04) | NVIDIA H100 | NVIDIA H200, A100, RTX PRO 6000 Blackwell, GeForce RTX 5090, B200, L40S | 424 per GPU (n1-27b-424, 8 payloads) | identical | in `samples/` |
+| Qwen3.8-27B, N1 v1.0 engine (measured 2026-12-04) | NVIDIA H100 | NVIDIA H200, A100, RTX PRO 6000 Blackwell, GeForce RTX 5090, B200, L40S | 424 per device (n1-27b-424, 8 payloads) | identical | in `samples/` |
 | Qwen2.5-1.5B (N1) | Galaxy Z Fold5 | Windows 11 ARM64 laptop (Snapdragon X Plus) | 881 | identical | in `samples/` |
-| Qwen2.5-1.5B (N1) | x86-64 CPU (host reference run) | AWS Trainium (trn1) | 105, 110, 472, 480 | identical | in `samples/` |
-| Qwen2.5-1.5B (N1) | x86-64 CPU (host reference run) | NVIDIA A10G (AWS g5) | 105, 110, 472, 480 | identical | in `samples/` |
-| Qwen2.5-1.5B (N1) | x86-64 CPU (host reference run) | AWS Inferentia2 (inf2) | 2040, 2048 | identical | in `samples/` |
-| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run) | AWS Trainium (trn1) | 1416, 1464 | identical | in `samples/` |
-| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run) | AWS Inferentia2 (inf2) | 3024, 3072 | identical | in `samples/` |
+| Qwen2.5-1.5B (N1) | x86-64 host (reference run) | AWS Trainium (trn1) | 105, 110, 472, 480 | identical | in `samples/` |
+| Qwen2.5-1.5B (N1) | x86-64 host (reference run) | NVIDIA A10G (AWS g5) | 105, 110, 472, 480 | identical | in `samples/` |
+| Qwen2.5-1.5B (N1) | x86-64 host (reference run) | AWS Inferentia2 (inf2) | 2040, 2048 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | x86-64 host (reference run) | AWS Trainium (trn1) | 1416, 1464 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | x86-64 host (reference run) | AWS Inferentia2 (inf2) | 3024, 3072 | identical | in `samples/` |
 | Qwen2.5-7B-Instruct (N1) | NVIDIA L4 (AWS g6) | NVIDIA A10G (AWS g5) and NVIDIA L40S (AWS g6e), 3 test sets each | 45, 53, 57 | identical | in `samples/` |
 | Qwen2.5-1.5B (N1) | Galaxy Z Fold5 | Google Cloud TPU v5e and v6e | 881 | identical | in `samples/` |
-| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run), test set A, part 1 | Google Cloud TPU v5e and v6e | 107 | identical | in `samples/` |
-| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run), test set A, part 2 | Google Cloud TPU v5e and v6e | 155 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | x86-64 host (reference run), test set A, part 1 | Google Cloud TPU v5e and v6e | 107 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | x86-64 host (reference run), test set A, part 2 | Google Cloud TPU v5e and v6e | 155 | identical | in `samples/` |
 | Qwen2.5-7B-Instruct (N1) | Google Cloud TPU v5e | Google Cloud TPU v6e, set A, part 2 | 155 | identical | in `samples/` |
 
 N1 on more chips (measured 2026-12-11 to 2026-12-14): The TPU results are checked against pinned digests and per-position logs are published for them (see the table above). No speed is claimed.
 
 Details per file: [samples/MANIFEST.md](https://github.com/idemcore/idemcore-verifier/blob/main/samples/MANIFEST.md).
 
-**Batched serving.** With batched serving, Qwen2.5-7B 4-bit on an NVIDIA A10G:
-every stream's per-position hashes match a single-stream x86-64 run
-(0 mismatches).
+**Multi-sequence logs.** For Qwen2.5-7B (b) on an NVIDIA A10G, every sequence's
+per-position hashes match a single-sequence x86-64 run (0 mismatches).
 The same holds on an NVIDIA A10. Details and caveats:
-[RESULTS.md](https://github.com/idemcore/idemcore-verifier/blob/main/RESULTS.md#2-phone-runs-and-batched-serving).
-The batched logs are in `samples/batched/` in format v2.
+[RESULTS.md](https://github.com/idemcore/idemcore-verifier/blob/main/RESULTS.md#2-phone-runs-and-multi-sequence-logs).
+The multi-sequence logs are in `samples/multi-sequence/` in format v2.
 
 ## Verified hardware
 
@@ -274,7 +273,7 @@ Notes:
 ## Paper
 
 Don Wick, *Idemcore: Bit-Identical LLM Inference across Phones, Laptops and
-Datacenter GPUs, with Open Verification Logs*, preprint version 1.5, Zenodo,
+Datacenter Hardware, with Open Verification Logs*, preprint version 1.5, Zenodo,
 2026-12-15. DOI: [10.5281/zenodo.25206867](https://doi.org/10.5281/zenodo.25206867)
 (all versions: [10.5281/zenodo.23851128](https://doi.org/10.5281/zenodo.23851128)).
 Citation metadata: [CITATION.cff](https://github.com/idemcore/idemcore-verifier/blob/main/CITATION.cff).
