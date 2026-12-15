@@ -63,15 +63,15 @@ the previously published one.
 | gpt-oss-120b (MoE), W512 | x86-64 CPU, NVIDIA H100 | 2 | published; same `CHAIN` on both |
 
 The Snapdragon judge kit on <https://idemcore.net/verify/snapdragon> carries
-the format v2 logs of the 0.5B and 7B Snapdragon GPU runs (Galaxy Z Fold5) and of the 0.5B run on NVIDIA A100, H100, L4 and RTX PRO 6000.
+the format v2 logs of the 0.5B and 7B Snapdragon runs (Galaxy Z Fold5) and of the 0.5B run on NVIDIA A100, H100, L4 and RTX PRO 6000.
 
 ### Re-issued 2026-11-21
 
 | Run | Logs | Status |
 |---|---|---|
 | gpt-oss-20b (MoE) W512, x86-64 CPU | [x86_64.log](samples/gpt-oss-20b/x86_64.log) | published; same `CHAIN` as NVIDIA L40S |
-| gpt-oss-120b (MoE) W512, x86-64 CPU, 16 cores | [x86_64.log](samples/gpt-oss-120b/x86_64.log) | published; same `CHAIN` as NVIDIA H100, all 512 positions |
-| Qwen2.5-0.5B 8-bit, Galaxy Z Fold5, W240 and W3260 | [W240](samples/qwen2.5-0.5b-int8/android_fold5_hexagon_npu_sub240.log), [W3260](samples/qwen2.5-0.5b-int8/android_fold5_hexagon_npu.log) | published; same `CHAIN` as x86-64 CPU (`224cc35a…0027`, `7fee20db…f065`) |
+| gpt-oss-120b (MoE) W512, x86-64 CPU | [x86_64.log](samples/gpt-oss-120b/x86_64.log) | published; same `CHAIN` as NVIDIA H100, all 512 positions |
+| Qwen2.5-0.5B 8-bit, Galaxy Z Fold5 (second device run), W240 and W3260 | listed in [samples/HASHES.tsv](samples/HASHES.tsv) | published; same `CHAIN` as x86-64 CPU (`7fee20db…f065`, `224cc35a…0027`) |
 | Qwen2.5-0.5B 8-bit, AMD Instinct MI350X, W3260 | [W3260](samples/qwen2.5-0.5b-int8/amd_mi350x.log) | published; measured 2026-11-22; same `CHAIN` as x86-64 CPU (`7fee20db…f065`) |
 | Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W512 and batched W128 | [W512](samples/qwen2.5-7b-int4-g/amd_mi350x.log), [batched](samples/batched/qwen2.5-7b-int4-g/amd_mi350x/) | published; measured 2026-11-22; same `CHAIN` as x86-64 / A10 (`cf10ae9c…c22d` W512; `9320ecc5…7d01` W128) |
 | Qwen2.5-7B 4-bit (h), AMD Instinct MI350X, W64 and batched B = 8–128 | [W64](samples/qwen2.5-7b-4bit-h/amd_mi350x.log), [batched](samples/batched/qwen2.5-7b-4bit-h/amd_mi350x/) | published; measured 2026-11-22; same `CHAIN` as H100 (`084adba3…4a5e`) |
@@ -79,7 +79,7 @@ the format v2 logs of the 0.5B and 7B Snapdragon GPU runs (Galaxy Z Fold5) and o
 | Qwen3.8-27B (N1 v1.0 engine, measured 2026-12-04), n1-27b-424 | [H100](samples/n1-v1.0-qwen3.8-27b/nvidia_h100.log), [H200](samples/n1-v1.0-qwen3.8-27b/nvidia_h200.log), [A100](samples/n1-v1.0-qwen3.8-27b/nvidia_a100.log), [RTX PRO 6000](samples/n1-v1.0-qwen3.8-27b/nvidia_rtx_pro_6000.log), [RTX 5090](samples/n1-v1.0-qwen3.8-27b/nvidia_rtx_5090.log), [B200](samples/n1-v1.0-qwen3.8-27b/nvidia_b200.log), [L40S](samples/n1-v1.0-qwen3.8-27b/nvidia_l40s.log) | published; one `CHAIN` (`17fd53ca…3c8`) for all seven GPUs; six pairs against the H100 log |
 | Idemcore 35B (MoE), AMD Instinct MI350X, 3 test sets | [short](samples/idemcore-35b-moe/amd_mi350x_short.log), [eval](samples/idemcore-35b-moe/amd_mi350x_eval.log), [dec](samples/idemcore-35b-moe/amd_mi350x_dec.log) | published; measured 2026-11-22; matches A100 |
 | Qwen2.5-7B 8-bit, Galaxy Z Fold5, first 64 | [android_fold5_first64.log](samples/qwen2.5-7b-int8/android_fold5_first64.log) | published |
-| Windows 11 ARM64 laptop (Snapdragon X Plus): CPU 0.5B W240; 0.5B W240 and W3260, 7B 4-bit (g) first 128 | [CPU W240](samples/qwen2.5-0.5b-int8/windows_arm64_cpu_sub240.log), [GPU W240](samples/qwen2.5-0.5b-int8/windows_arm64_adreno_x1_85_sub240.log), [GPU W3260](samples/qwen2.5-0.5b-int8/windows_arm64_adreno_x1_85.log), [GPU 7B first 128](samples/qwen2.5-7b-int4-g/windows_arm64_adreno_x1_85_first128.log) | published; written by the fixed logger with LF line endings. The earlier files with Windows line endings fail the check and are not published or edited |
+| Windows 11 ARM64 laptop (Snapdragon X Plus): 0.5B W240 and W3260, 7B 4-bit (g) first 128 | listed in [samples/HASHES.tsv](samples/HASHES.tsv) | published; written by the fixed logger with LF line endings. The earlier files with Windows line endings fail the check and are not published or edited |
 
 ### Not yet re-issued
 

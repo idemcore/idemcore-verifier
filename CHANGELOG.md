@@ -3,7 +3,8 @@
 
 ## Unreleased (evidence cleanup, 2026-12-16)
 
-* The evidence cards under `evidence/` now state only the chip or device, the PASS result, the pinned and reference digests, the date and how to self-verify. Run-detail descriptions, build listings, internal counters and local self-test logs were removed. The bit-match digests, the pins and the verdicts are unchanged, and `idemcore-verify samples` is unchanged. A publication check (`.github/workflows/redline.yml`) now scans `evidence/` and `README.md` on every push and pull request.
+* Every folder under `evidence/` now holds one summary file only: chip, PASS, SHA-256 digests, reference digest, date and how to self-verify. Raw run logs and result files were removed from the repository. The twelve per-position format v2 logs that were in `evidence/` moved to `samples/n1-chips-2026-12/qwen2.5-1.5b/` (digest rows only) and are still recomputed by `idemcore-verify samples`. README, EVIDENCE, METHODOLOGY, RESULTS and this changelog no longer state run configuration details.
+* Earlier on 2026-12-16 the evidence cards under `evidence/` were reduced to only the chip or device, the PASS result, the pinned and reference digests, the date and how to self-verify. Run-detail descriptions, build listings, internal counters and local self-test logs were removed. The bit-match digests, the pins and the verdicts are unchanged, and `idemcore-verify samples` is unchanged. A publication check (`.github/workflows/redline.yml`) now scans `evidence/` and `README.md` on every push and pull request.
 
 ## Unreleased (docs, 2026-12-15)
 
@@ -11,53 +12,19 @@
 
 ## Unreleased (evidence, 2026-12-15, Google TPU)
 
-* `evidence/google-tpu-v5e-2026-12-15/` and `evidence/google-tpu-v6e-2026-12-15/` add the verdicts, pinned values, checksums and a scrubbed result summary for N1 on one Google Cloud TPU v5e chip and one TPU v6e chip: Qwen2.5-1.5B (881 positions, batches of 1 to 64) and Qwen2.5-7B-Instruct (test set A, batches of 8 to 256), every chain equal to its pin, with a flipped-weight-bit negative control. The per-position format v2 logs are the ones already in `samples/n1-chips-2026-12/` (their SHA-256 are in each folder's `LOGS.sha256`); `idemcore-verify samples` is unchanged. Timings, throughput, host, project and zone identifiers were removed. Bit-exactness only, no speed claimed; one chip each.
+* `evidence/google-tpu-v5e-2026-12-15/` and `evidence/google-tpu-v6e-2026-12-15/` add a summary for N1 on one Google Cloud TPU v5e chip and one TPU v6e chip: Qwen2.5-1.5B and Qwen2.5-7B-Instruct, every chain equal to its pin. The per-position format v2 logs are the ones already in `samples/n1-chips-2026-12/`; `idemcore-verify samples` is unchanged. Bit-exactness only, no speed claimed; one chip each.
 * RESULTS no longer says that no per-position log is published for the TPU; the logs have been in `samples/` since the earlier TPU commit.
 
 ## Unreleased (evidence, 2026-12-15)
 
-* `samples/HASHES.tsv` and `samples/PAIRS.tsv` now also list the ten per-position format v2 phone logs in `evidence/` (Google Tensor G1 to G4 x4, Samsung Exynos x5, MediaTek MT6891Z x1), referenced as `../evidence/...`, each paired with the Galaxy Z Fold5 log. `idemcore-verify samples` now reports 211 logs (989017 rows) and 199 pairs. The Apple M2, Intel Xeon 6 and AWS Graviton folders hold phase logs, not format v2 logs, and are not part of `samples/`.
-
-* `evidence/aws-graviton-2026-12-15/` adds the logs and hashes of N1 on two AWS EC2 Arm
-  server CPUs, Graviton4 (c8g.xlarge) and Graviton3 (c7g.xlarge), 4 vCPUs each, CPU:
-  two small test models, bit-identical to the pinned values in 24 of 24 runs on each chip, with a one-byte-mutant and a changed-pin control.
-  Not format v2 logs, so not part of `samples/`. Bit-exactness only, no speed claimed; CPU only.
-* `evidence/amd-radeon-2026-12-15/` adds the logs and hashes of N1 on an AMD Radeon
-  RX 7900 XTX (RDNA3) and an AMD Radeon RX 9070 XT (RDNA4), GPU:
-  two small test models, bit-identical to the pinned values and to the CPU reference
-  run in the same container, plus one-byte-container and one-character-pin negative
-  controls. Not format v2 logs, so not part of `samples/`; `idemcore-verify samples`
-  is unchanged. Bit-exactness only, no speed claimed; one card of each model.
-* `evidence/google-tensor-2026-12-15/` adds the logs and hashes of N1 on four Google
-  Pixel phones (Pixel 6, 7, 8 Pro and 9; Google Tensor G1 to G4), CPU:
-  Qwen2.5-1.5B-Instruct, 8 prompts, all-prompts chain equal to the pin on each, with a
-  per-position format v2 log and a one-byte-mutant control per phone. Bit-exactness
-  only, no speed claimed; one device per model, one run each.
-* `evidence/samsung-exynos-2026-12-15/` adds the same for five Samsung Galaxy phones
-  with Exynos SoCs (A25 5G, A54 5G, A56 5G, S23 FE, S24), CPU. Chip marketing names are
-  given only where Samsung's own page for that model number states them.
-* `evidence/intel-xeon6-6767p-2026-12-15/` adds the logs and hashes of N1 on an
-  Intel Xeon 6767P (Granite Rapids) CPU: two small test
-  models, bit-identical to the pinned values in 30 of 30 configurations. Not format v2 logs, so not part of `samples/`.
-  Bit-exactness only, no speed claimed; CPU only.
-* `evidence/mediatek-mt6891z-2026-12-15/` adds the logs and hashes of N1 on a
-  MediaTek MT6891Z phone (Motorola edge 40, Android 14), CPU: Qwen2.5-1.5B-Instruct,
-  8 prompts, all-prompts chain equal to the pin, plus a per-position format v2 log
-  identical to the published Galaxy Z Fold5 one and a one-byte-mutant control.
-  Bit-exactness only, no speed claimed; one device, one run.
-* `evidence/apple-m2-cpu-2026-12-14/` adds the logs and hashes of N1 on an Apple
-  M2 CPU (macOS 15.8.3, arm64): two small test models, bit-identical to the
-  pinned values. Not format v2 logs, so not part
-  of `samples/`; `idemcore-verify samples` is unchanged. Bit-exactness only,
-  no speed claimed; CPU only.
-* `samples/HASHES.tsv` and `samples/PAIRS.tsv` now also list the 881-position format v2 logs `evidence/amd-radeon-2026-12-15/rx7900xtx/qwen2.5-1.5b/result.v2.log` and `.../rx9070xt/qwen2.5-1.5b/result.v2.log` (referenced as `../evidence/...`) of Qwen2.5-1.5B (N1) on the same two Radeon GPUs (GPU); their rows are identical to the Galaxy Z Fold5 log, and 2 pairs are added. The evidence folders add `qwen2.5-1.5b/` (result.json, result.sums, one-byte-container control) and a one-character-pin control for the grouped small model. `idemcore-verify samples` now reports 213 logs (990779 rows) and 201 pairs. Bit-exactness only, no speed claimed.
+* `evidence/` added one folder per measured chip (AWS Graviton, AMD Radeon, Google Tensor, Samsung Exynos, Intel Xeon 6, MediaTek MT6891Z, Apple M2, and the chips added on 2026-12-15). Bit-exactness only, no speed claimed.
+* `samples/HASHES.tsv` and `samples/PAIRS.tsv` list the twelve per-position format v2 logs of ten phones (Google Tensor G1 to G4 x4, Samsung Exynos x5, MediaTek MT6891Z x1) and two AMD Radeon GPUs, each paired with the Galaxy Z Fold5 log. These logs now live in `samples/n1-chips-2026-12/qwen2.5-1.5b/`. `idemcore-verify samples` reports 235 logs (998935 rows) and 234 pairs.
 
 ## Unreleased (samples, 2026-12-14)
 
 * `samples/n1-chips-2026-12/` adds 41 format v2 logs and 26 pairs for the N1
   engine: Qwen2.5-1.5B and Qwen2.5-7B-Instruct on AWS Trainium (trn1), AWS
-  Inferentia2 (inf2), NVIDIA A10G, L4 and L40S (AWS), Galaxy Z Fold5 (CPU,
- ) and a Windows 11 ARM64 laptop (Snapdragon X Plus).
+  Inferentia2 (inf2), NVIDIA A10G, L4 and L40S (AWS), Galaxy Z Fold5 and a Windows 11 ARM64 laptop (Snapdragon X Plus).
   `idemcore-verify samples` now reports 197 logs (971167 rows) and 186 pairs.
 * README and RESULTS list the new rows. Google Cloud TPU results are listed as
   digest-checked; no per-position log is published for them.
@@ -96,7 +63,7 @@
   NVIDIA H100, all 512 positions). Self-check: 129 logs, 879,644 rows,
   116 pairs. No code change.
 * `samples/` adds the Galaxy Z Fold5 Qwen2.5-0.5B 8-bit W240 and
-  W3260 logs (same `CHAIN` as the x86-64 CPU). Self-check: 131 logs,
+  W3260 logs (second device run) (same `CHAIN` as the x86-64 CPU). Self-check: 131 logs,
   883,144 rows, 118 pairs. No code change.
 
 ## 0.4.0 (2026-11-20)

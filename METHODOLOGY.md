@@ -24,9 +24,8 @@ Everything here can be reproduced with public tools. The numbers in
 
 ## Bit-exactness
 
-* For the teacher-forced workloads, the reference is the x86-64 CPU build
- . The candidate is the same model file run on another
-  device . For the 256-generation logs, the
+* For the teacher-forced workloads, the reference is the x86-64 CPU build.
+  The candidate is the same model file run on another device. For the 256-generation logs, the
   reference is the NVIDIA A10 run; each other GPU is compared with that
   log.
 * A pair counts as **identical** only if `h` and `hc` agree at every

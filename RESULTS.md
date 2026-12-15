@@ -22,7 +22,7 @@ identical at every compared position. Format v2 logs available now: see
 
 | Model | Devices with identical hashes | Positions compared |
 |---|---|---|
-| Qwen2.5-0.5B-Instruct, 8-bit | x86-64 CPU, NVIDIA T4, Windows 11 ARM64 (Snapdragon X Plus), Android (Galaxy Z Fold5, Snapdragon 8 Gen 2), Galaxy Z Fold5, AMD Instinct MI350X (measured 2026-11-22) | 3260 (T4, Fold5, MI350X; format v2 logs published); 240 and 3260 (Fold5, format v2 logs published); 240 (Windows ARM64 CPU) and 240 and 3260 (Windows ARM64), format v2 logs published; the earlier 3260-position laptop CPU run is a written record only, no raw log |
+| Qwen2.5-0.5B-Instruct, 8-bit | x86-64 CPU, NVIDIA T4, Windows 11 ARM64 (Snapdragon X Plus), Android (Galaxy Z Fold5, Snapdragon 8 Gen 2), AMD Instinct MI350X (measured 2026-11-22) | 3260 (T4, Fold5, MI350X; format v2 logs published); 240 and 3260 (Fold5 and Windows ARM64, format v2 logs published); the earlier 3260-position laptop run is a written record only, no raw log |
 | Qwen2.5-7B-Instruct, 8-bit | x86-64 CPU, NVIDIA A10, Galaxy Z Fold5 | 512 (A10), 64 (Fold5; format v2 log published) |
 | Qwen2.5-7B-Instruct, 4-bit (g) | x86-64 CPU, NVIDIA A10, Galaxy Z Fold5, AMD Instinct MI350X (measured 2026-11-22) | 512 (A10, MI350X), 128 (Fold5); MI350X also batched W128 B = 1–64 |
 | gpt-oss-20b (MoE) | x86-64 CPU, NVIDIA L40S | 512 |
@@ -64,7 +64,7 @@ by the machine pool used, so they were not run. The L4 log is from
 Qwen2.5-7B 8-bit on the Galaxy Z Fold5: 64/64 positions bit-identical to x86
 (format v2 log published), peak RSS 3.76 GB.
 
-Qwen2.5-7B 4-bit (g) on the Fold5 (Samsung SM-F946B, 4 big cores):
+Qwen2.5-7B 4-bit (g) on the Fold5 (Samsung SM-F946B):
 128/128 positions bit-identical to x86, peak RSS about 4.5 GB. In a later
 session, two repeat runs on the Fold5 each matched x86 on all 128 positions with
 the same chain digest.
@@ -119,9 +119,9 @@ against another published log).
 
 | Model | Devices | Positions | Result |
 |---|---|---|---|
-| Qwen2.5-1.5B (N1) | Galaxy Z Fold5 (CPU), Windows 11 ARM64 laptop (Snapdragon X Plus; CPU) | 881 | identical |
+| Qwen2.5-1.5B (N1) | Galaxy Z Fold5, Windows 11 ARM64 laptop (Snapdragon X Plus) | 881 | identical |
 | Qwen2.5-1.5B (N1) | AWS Trainium (trn1) | 105, 110, 472, 480 | identical |
-| Qwen2.5-1.5B (N1) | AWS Inferentia2 (inf2), both cores | 2040, 2048 | identical |
+| Qwen2.5-1.5B (N1) | AWS Inferentia2 (inf2) | 2040, 2048 | identical |
 | Qwen2.5-1.5B (N1) | NVIDIA A10G (AWS) | 105, 110, 472, 480 | identical |
 | Qwen2.5-7B-Instruct (N1) | AWS Trainium (trn1) | 1416, 1464 | identical |
 | Qwen2.5-7B-Instruct (N1) | AWS Inferentia2 (inf2) | 3024, 3072 | identical |

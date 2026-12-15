@@ -168,24 +168,24 @@ the verifier reads them directly.
 | n1-v1.0-qwen3.8-27b/amd_mi300x.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-424 | AMD Instinct MI300X | 1 | - | 424 |
 | n1-v1.0-qwen3.8-27b-qual512/amd_mi350x.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-qual512 | AMD Instinct MI350X | 1 | - | 4096 |
 | n1-v1.0-qwen3.8-27b-qual512/amd_mi300x.log | single | Qwen3.8-27B (N1 v1.0) | n1-27b-qual512 | AMD Instinct MI300X | 1 | - | 4096 |
-| ../evidence/google-tensor-2026-12-15/pixel6-oriole/result.v2.log | single | Qwen2.5-1.5B (N1) | q15_881 | Google Pixel 6 CPU (Tensor G1) | 1 | - | 881 |
-| ../evidence/google-tensor-2026-12-15/pixel7-panther/result.v2.log | single | Qwen2.5-1.5B (N1) | q15_881 | Google Pixel 7 CPU (Tensor G2) | 1 | - | 881 |
-| ../evidence/google-tensor-2026-12-15/pixel8pro-husky/result.v2.log | single | Qwen2.5-1.5B (N1) | q15_881 | Google Pixel 8 Pro CPU (Tensor G3) | 1 | - | 881 |
-| ../evidence/google-tensor-2026-12-15/pixel9-tokay/result.v2.log | single | Qwen2.5-1.5B (N1) | q15_881 | Google Pixel 9 CPU (Tensor G4) | 1 | - | 881 |
-| ../evidence/mediatek-mt6891z-2026-12-15/result.v2.log | single | Qwen2.5-1.5B (N1) | q15_881 | Motorola edge 40 CPU (MediaTek MT6891Z) | 1 | - | 881 |
-| ../evidence/samsung-exynos-2026-12-15/galaxy-a25-5g-sm-a256u1-a25x/result.v2.log | single | Qwen2.5-1.5B (N1) | q15_881 | Samsung Galaxy A25 5G SM-A256U1 CPU (Exynos SoC, reported as s5e8825) | 1 | - | 881 |
-| ../evidence/samsung-exynos-2026-12-15/galaxy-a54-5g-sm-a546u-a54x/result.v2.log | single | Qwen2.5-1.5B (N1) | q15_881 | Samsung Galaxy A54 5G SM-A546U CPU (Exynos 1380) | 1 | - | 881 |
-| ../evidence/samsung-exynos-2026-12-15/galaxy-a56-5g-sm-a566e-a56x/result.v2.log | single | Qwen2.5-1.5B (N1) | q15_881 | Samsung Galaxy A56 5G SM-A566E CPU (Exynos 1580) | 1 | - | 881 |
-| ../evidence/samsung-exynos-2026-12-15/galaxy-s23-fe-sm-s711n-r11s/result.v2.log | single | Qwen2.5-1.5B (N1) | q15_881 | Samsung Galaxy S23 FE SM-S711N CPU (Exynos 2200) | 1 | - | 881 |
-| ../evidence/samsung-exynos-2026-12-15/galaxy-s24-sm-s921n-e1s/result.v2.log | single | Qwen2.5-1.5B (N1) | q15_881 | Samsung Galaxy S24 SM-S921N CPU (Exynos SoC, reported as s5e9945) | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/google-tensor-pixel6-oriole/q15_881.log | single | Qwen2.5-1.5B (N1) | q15_881 | Google Pixel 6 (Tensor G1) | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/google-tensor-pixel7-panther/q15_881.log | single | Qwen2.5-1.5B (N1) | q15_881 | Google Pixel 7 (Tensor G2) | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/google-tensor-pixel8pro-husky/q15_881.log | single | Qwen2.5-1.5B (N1) | q15_881 | Google Pixel 8 Pro (Tensor G3) | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/google-tensor-pixel9-tokay/q15_881.log | single | Qwen2.5-1.5B (N1) | q15_881 | Google Pixel 9 (Tensor G4) | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/mediatek-mt6891z/q15_881.log | single | Qwen2.5-1.5B (N1) | q15_881 | Motorola edge 40 (MediaTek MT6891Z) | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/samsung-exynos-galaxy-a25-5g/q15_881.log | single | Qwen2.5-1.5B (N1) | q15_881 | Samsung Galaxy A25 5G SM-A256U1 (Exynos SoC, reported as s5e8825) | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/samsung-exynos-galaxy-a54-5g/q15_881.log | single | Qwen2.5-1.5B (N1) | q15_881 | Samsung Galaxy A54 5G SM-A546U (Exynos 1380) | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/samsung-exynos-galaxy-a56-5g/q15_881.log | single | Qwen2.5-1.5B (N1) | q15_881 | Samsung Galaxy A56 5G SM-A566E (Exynos 1580) | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/samsung-exynos-galaxy-s23-fe/q15_881.log | single | Qwen2.5-1.5B (N1) | q15_881 | Samsung Galaxy S23 FE SM-S711N (Exynos 2200) | 1 | - | 881 |
+| n1-chips-2026-12/qwen2.5-1.5b/samsung-exynos-galaxy-s24/q15_881.log | single | Qwen2.5-1.5B (N1) | q15_881 | Samsung Galaxy S24 SM-S921N (Exynos SoC, reported as s5e9945) | 1 | - | 881 |
 
 Workload `n1-27b-424`: a fixed test set of 8 payloads with 424 positions in total (payload `pi` 0–7), used for the Qwen3.8-27B logs of the N1 v1.0 engine. Each file in `n1-v1.0-qwen3.8-27b/` was captured on the GPU it is named for (measured 2026-12-04); all seven are byte-identical and have one `CHAIN`.
 
-213 logs, 990779 rows. AMD Instinct MI350X logs measured 2026-11-22. N1 v1.0 logs measured 2026-12-04. The twelve rows whose path starts with `../evidence/` are the per-position format v2 logs of ten phones (four Google Pixel, five Samsung Galaxy with Exynos SoCs, one Motorola edge 40 with a MediaTek MT6891Z), measured 2026-12-14 to 2026-12-15, and of two AMD Radeon GPUs (see below); they are the files in the `evidence/` folders listed in the README (Qwen2.5-1.5B-Instruct N1, workload q15_881), each equal to the Galaxy Z Fold5 log.
+213 logs, 990779 rows. AMD Instinct MI350X logs measured 2026-11-22. N1 v1.0 logs measured 2026-12-04. Twelve rows are the per-position format v2 logs of ten phones (four Google Pixel, five Samsung Galaxy with Exynos SoCs, one Motorola edge 40 with a MediaTek MT6891Z), measured 2026-12-14 to 2026-12-15, and of two AMD Radeon GPUs (see below), in `n1-chips-2026-12/qwen2.5-1.5b/` (Qwen2.5-1.5B-Instruct N1, workload q15_881), each equal to the Galaxy Z Fold5 log.
 
 Workload series `n1-chips-2026-12` (N1, measured 2026-12-11 to 2026-12-14): logs of Qwen2.5-1.5B and Qwen2.5-7B-Instruct from AWS Trainium (trn1), AWS Inferentia2 (inf2), NVIDIA A10G, L4 and L40S (AWS), Galaxy Z Fold5 and a Windows 11 ARM64 laptop (Snapdragon X Plus). Reference logs are in `x86-64-host-reference` (an x86-64 CPU run on the host) or named for the device. 41 logs and 26 pairs are added.
 
-AMD Radeon (measured 2026-12-15): `../evidence/amd-radeon-2026-12-15/rx7900xtx/qwen2.5-1.5b/result.v2.log` and `../evidence/amd-radeon-2026-12-15/rx9070xt/qwen2.5-1.5b/result.v2.log` are the 881-position logs of Qwen2.5-1.5B (N1) on an AMD Radeon RX 7900 XTX (RDNA3) and an AMD Radeon RX 9070 XT (RDNA4), GPU; both are identical in their rows to the Galaxy Z Fold5 log. 2 logs and 2 pairs are added; the samples now have 213 logs and 201 pairs in total.
+AMD Radeon (measured 2026-12-15): `n1-chips-2026-12/qwen2.5-1.5b/amd-radeon-rx7900xtx/q15_881.log` and `n1-chips-2026-12/qwen2.5-1.5b/amd-radeon-rx9070xt/q15_881.log` are the 881-position logs of Qwen2.5-1.5B (N1) on an AMD Radeon RX 7900 XTX and an AMD Radeon RX 9070 XT; both are identical in their rows to the Galaxy Z Fold5 log. 2 logs and 2 pairs are added; the samples now have 213 logs and 201 pairs in total.
 | n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e/G64.B1.log | single | Qwen2.5-1.5B (N1) | G64.B1 | Google Cloud TPU v5e | 1 | - | 881 |
 | n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e/G64.B8.log | single | Qwen2.5-1.5B (N1) | G64.B8 | Google Cloud TPU v5e | 1 | - | 881 |
 | n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e/G64.B16.log | single | Qwen2.5-1.5B (N1) | G64.B16 | Google Cloud TPU v5e | 1 | - | 881 |

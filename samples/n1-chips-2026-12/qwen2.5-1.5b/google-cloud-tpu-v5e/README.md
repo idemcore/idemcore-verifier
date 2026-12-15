@@ -1,5 +1,5 @@
 # Qwen2.5-1.5B (N1) on Google Cloud TPU v5e
 
-Per-position format v2 logs (digests only; no timings, no host data) of the eight pinned chat prompts, greedy 64 tokens, at 1, 8 and 16 concurrent requests (G64.B1, G64.B8, G64.B16).
-All three have 881 positions and the same CHAIN, `98b081eb...fe9d`, and equal the Galaxy Z Fold5 CPU log [../galaxy-z-fold5-cpu/q15_881.log](../galaxy-z-fold5-cpu/q15_881.log) position by position (`idemcore-verify samples` re-checks this).
-One Cloud TPU v5e chip, integer-only device path; a one-bit weight change was detected (negative control). Measured 2026-12-15. Bit-identical to the pinned reference; no speed is claimed.
+Per-position format v2 logs (digests only) of the pinned test set. Every log in this folder has 881 positions and the same CHAIN, `98b081eb4beea0fb1ee95ed02b97b27b35cfc5755080cdb076bf580969c8fe9d`, and equals the Galaxy Z Fold5 CPU log [../galaxy-z-fold5-cpu/q15_881.log](../galaxy-z-fold5-cpu/q15_881.log) position by position (`idemcore-verify samples` re-checks this).
+
+Measured 2026-12-15. Bit-identical to the pinned reference; no speed is claimed.

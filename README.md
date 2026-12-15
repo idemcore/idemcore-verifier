@@ -189,8 +189,7 @@ The last column says whether the format v2 log of that result is in
 |---|---|---|---|---|---|
 | Qwen2.5-0.5B, 8-bit | x86-64 CPU | NVIDIA T4 | 3260 | identical | in `samples/` |
 | Qwen2.5-0.5B, 8-bit | x86-64 CPU | Galaxy Z Fold5 (Android) | 3260 (full run) and 240 | identical | in `samples/` |
-| Qwen2.5-0.5B, 8-bit | x86-64 CPU | Galaxy Z Fold5 | 3260 (full run) and 240 | identical | in `samples/` |
-| Qwen2.5-0.5B, 8-bit | x86-64 CPU | Windows 11 ARM64 laptop (Snapdragon X Plus): CPU, and | 240 (CPU and GPU), 3260 (GPU) | identical | in `samples/` |
+| Qwen2.5-0.5B, 8-bit | x86-64 CPU | Windows 11 ARM64 laptop (Snapdragon X Plus) | 240 and 3260 | identical | in `samples/` |
 | Qwen2.5-0.5B, 8-bit | x86-64 CPU | AMD Instinct MI350X (measured 2026-11-22) | 3260 | identical | in `samples/` |
 | Qwen2.5-7B, 8-bit | x86-64 CPU | NVIDIA A10 | 512 | identical | in `samples/` |
 | Qwen2.5-7B, 8-bit | x86-64 CPU | Galaxy Z Fold5 (Android) | 64 (prefix) | identical | in `samples/` |
@@ -211,10 +210,10 @@ The last column says whether the format v2 log of that result is in
 | Idemcore 27B | NVIDIA A100, H200, GeForce RTX 3090, RTX 5090 | AMD Instinct MI350X (measured 2026-11-22) | 3 test sets, 5120 positions | identical | in `samples/` |
 | Idemcore 35B (MoE) | NVIDIA A100 | AMD Instinct MI350X (measured 2026-11-22) | 3 test sets, 5120 positions | identical | in `samples/` |
 | Qwen3.8-27B, N1 v1.0 engine (measured 2026-12-04) | NVIDIA H100 | NVIDIA H200, A100, RTX PRO 6000 Blackwell, GeForce RTX 5090, B200, L40S | 424 per GPU (n1-27b-424, 8 payloads) | identical | in `samples/` |
-| Qwen2.5-1.5B (N1) | Galaxy Z Fold5 | Galaxy Z Fold5 and; Windows 11 ARM64 laptop (Snapdragon X Plus): CPU, and | 881 | identical | in `samples/` |
+| Qwen2.5-1.5B (N1) | Galaxy Z Fold5 | Windows 11 ARM64 laptop (Snapdragon X Plus) | 881 | identical | in `samples/` |
 | Qwen2.5-1.5B (N1) | x86-64 CPU (host reference run) | AWS Trainium (trn1) | 105, 110, 472, 480 | identical | in `samples/` |
 | Qwen2.5-1.5B (N1) | x86-64 CPU (host reference run) | NVIDIA A10G (AWS g5) | 105, 110, 472, 480 | identical | in `samples/` |
-| Qwen2.5-1.5B (N1) | x86-64 CPU (host reference run) | AWS Inferentia2 (inf2), core 0 and core 1 | 2040, 2048 | identical | in `samples/` |
+| Qwen2.5-1.5B (N1) | x86-64 CPU (host reference run) | AWS Inferentia2 (inf2) | 2040, 2048 | identical | in `samples/` |
 | Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run) | AWS Trainium (trn1) | 1416, 1464 | identical | in `samples/` |
 | Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run) | AWS Inferentia2 (inf2) | 3024, 3072 | identical | in `samples/` |
 | Qwen2.5-7B-Instruct (N1) | NVIDIA L4 (AWS g6) | NVIDIA A10G (AWS g5) and NVIDIA L40S (AWS g6e), 3 test sets each | 45, 53, 57 | identical | in `samples/` |
@@ -237,36 +236,32 @@ The batched logs are in `samples/batched/` in format v2.
 
 ## Verified hardware
 
-Chips and devices on which the N1 engine produced output bit-identical to the pinned reference, with the logs in this repository. Bit-exactness only; no speed is claimed. Details, scope and caveats are in each folder's README, in [EVIDENCE.md](EVIDENCE.md) and in the [paper](https://zenodo.org/records/25206867) (section 5.8).
+Chips and devices on which the N1 engine produced output bit-identical to the pinned reference. Each evidence folder holds one summary file: chip, PASS, SHA-256 digests, reference digest, date and how to self-verify. Bit-exactness only; no speed is claimed. Details are in each folder's README, in [EVIDENCE.md](EVIDENCE.md) and in the [paper](https://zenodo.org/records/25206867) (section 5.8).
 
-| Vendor | Chip / device | Result | Logs and evidence |
+| Vendor | Chip / device | Result | Evidence |
 |---|---|---|---|
-| Intel | Xeon 6767P (Granite Rapids), CPU, 30 of 30 configurations | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/intel-xeon6-6767p-2026-12-15](evidence/intel-xeon6-6767p-2026-12-15) |
-| Intel | Core Ultra 7 258V, CPU, Windows 11, 10 of 10 configurations | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/intel-core-ultra7-258v-2026-12-15](evidence/intel-core-ultra7-258v-2026-12-15) |
-| Intel | Arc 140V GPU (integrated, Windows 11), 4 of 4 GPU runs | bit-identical to the CPU pins | phase logs and hashes, checked against pinned digests: [evidence/intel-arc-140v-gpu-2026-12-15](evidence/intel-arc-140v-gpu-2026-12-15) |
-| AWS | Graviton4 (c8g.xlarge) and Graviton3 (c7g.xlarge), Arm server CPUs, 24 of 24 runs on each | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/aws-graviton-2026-12-15](evidence/aws-graviton-2026-12-15) |
-| Apple | M2, CPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m2-cpu-2026-12-14](evidence/apple-m2-cpu-2026-12-14) |
-| Apple | M4, CPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m4-cpu-2026-12-15](evidence/apple-m4-cpu-2026-12-15) |
-| Apple | M2, GPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m2-metal-2026-12-15](evidence/apple-m2-metal-2026-12-15) |
-| Apple | M4, GPU | bit-identical | phase logs and hashes, checked against pinned digests: [evidence/apple-m4-gpu-metal-2026-12-15](evidence/apple-m4-gpu-metal-2026-12-15) |
-| Apple | A15 Bionic (iPhone SE 3rd generation) and A18 Pro (iPhone 16 Pro), CPU | bit-identical | device-log verdict lines, checked against pinned digests: [evidence/apple-iphone-a15-a18pro-2026-12-15](evidence/apple-iphone-a15-a18pro-2026-12-15) |
-| AMD | Radeon RX 7900 XTX (RDNA3, gfx1100), GPU | bit-identical | two small models: phase logs and hashes, checked against pinned digests: [evidence/amd-radeon-2026-12-15](evidence/amd-radeon-2026-12-15/rx7900xtx); Qwen2.5-1.5B: per-position log (881 positions), recomputed by the verifier: [evidence/amd-radeon-2026-12-15/rx7900xtx/qwen2.5-1.5b](evidence/amd-radeon-2026-12-15/rx7900xtx/qwen2.5-1.5b) |
-| AMD | Radeon RX 9070 XT (RDNA4, gfx1201), GPU | bit-identical | two small models: phase logs and hashes, checked against pinned digests: [evidence/amd-radeon-2026-12-15](evidence/amd-radeon-2026-12-15/rx9070xt); Qwen2.5-1.5B: per-position log (881 positions), recomputed by the verifier: [evidence/amd-radeon-2026-12-15/rx9070xt/qwen2.5-1.5b](evidence/amd-radeon-2026-12-15/rx9070xt/qwen2.5-1.5b) |
-| Google | Tensor G1, G2, G3, G4 (Pixel 6, 7, 8 Pro, 9), CPU | bit-identical | per-position log per phone, recomputed by `idemcore-verify samples`: [evidence/google-tensor-2026-12-15](evidence/google-tensor-2026-12-15) |
-| Samsung | Exynos phones: Galaxy A25 5G, A54 5G, A56 5G, S23 FE, S24, CPU | bit-identical | per-position log per phone, recomputed by `idemcore-verify samples`: [evidence/samsung-exynos-2026-12-15](evidence/samsung-exynos-2026-12-15) |
-| MediaTek | MT6891Z (Motorola edge 40), CPU | bit-identical | per-position log, recomputed by `idemcore-verify samples`: [evidence/mediatek-mt6891z-2026-12-15](evidence/mediatek-mt6891z-2026-12-15) |
-| Qualcomm | Snapdragon 8 Gen 2 (Galaxy Z Fold5): CPU | bit-identical | per-position logs: [samples/n1-chips-2026-12/qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [EVIDENCE.md](EVIDENCE.md) |
-| Qualcomm | Snapdragon X Plus (Windows 11 ARM64): CPU | bit-identical | per-position logs: [samples/n1-chips-2026-12/qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [EVIDENCE.md](EVIDENCE.md) |
-| AMD | Instinct MI350X | bit-identical | per-position logs: [samples/](samples/), [EVIDENCE.md](EVIDENCE.md) |
-| NVIDIA | T4, A10, A10G, L4, L40S, A100, H100, H200, B200, RTX PRO 6000, GeForce RTX 3090, RTX 4090, RTX 5090 (each on the workloads listed in [EVIDENCE.md](EVIDENCE.md)) | bit-identical | per-position logs: [samples/](samples/), [EVIDENCE.md](EVIDENCE.md); AWS A10G, L4, L40S: [samples/n1-chips-2026-12](samples/n1-chips-2026-12) |
-| AWS | Trainium (trn1), Inferentia2 (inf2) | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b) |
-| Google | Cloud TPU v5e | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e); verdicts, pins and checksums: [evidence/google-tpu-v5e-2026-12-15](evidence/google-tpu-v5e-2026-12-15) |
-| Google | Cloud TPU v6e | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v6e), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e); verdicts, pins and checksums: [evidence/google-tpu-v6e-2026-12-15](evidence/google-tpu-v6e-2026-12-15) |
-| AMD | Instinct MI300X and MI350X (Qwen3.8-27B, N1 v1.0) | bit-identical to the pinned reference | per-position logs: [424-position set](samples/n1-v1.0-qwen3.8-27b) (equal to the NVIDIA H100 log), [qual512 set, 4096 positions](samples/n1-v1.0-qwen3.8-27b-qual512) |
+| Intel | Xeon 6767P (Granite Rapids) | bit-identical | [evidence/intel-xeon6-6767p-2026-12-15](evidence/intel-xeon6-6767p-2026-12-15) |
+| Intel | Core Ultra 7 258V | bit-identical | [evidence/intel-core-ultra7-258v-2026-12-15](evidence/intel-core-ultra7-258v-2026-12-15) |
+| Intel | Arc 140V | bit-identical | [evidence/intel-arc-140v-gpu-2026-12-15](evidence/intel-arc-140v-gpu-2026-12-15) |
+| AWS | Graviton4 and Graviton3 | bit-identical | [evidence/aws-graviton-2026-12-15](evidence/aws-graviton-2026-12-15) |
+| Apple | M2 | bit-identical | [evidence/apple-m2-cpu-2026-12-14](evidence/apple-m2-cpu-2026-12-14), [evidence/apple-m2-metal-2026-12-15](evidence/apple-m2-metal-2026-12-15) |
+| Apple | M4 | bit-identical | [evidence/apple-m4-cpu-2026-12-15](evidence/apple-m4-cpu-2026-12-15), [evidence/apple-m4-gpu-metal-2026-12-15](evidence/apple-m4-gpu-metal-2026-12-15) |
+| Apple | A15 Bionic (iPhone SE 3rd generation) and A18 Pro (iPhone 16 Pro) | bit-identical | [evidence/apple-iphone-a15-a18pro-2026-12-15](evidence/apple-iphone-a15-a18pro-2026-12-15) |
+| AMD | Radeon RX 7900 XTX and RX 9070 XT | bit-identical | [evidence/amd-radeon-2026-12-15](evidence/amd-radeon-2026-12-15) |
+| Google | Tensor G1, G2, G3, G4 (Pixel 6, 7, 8 Pro, 9) | bit-identical | [evidence/google-tensor-2026-12-15](evidence/google-tensor-2026-12-15) |
+| Samsung | Exynos phones: Galaxy A25 5G, A54 5G, A56 5G, S23 FE, S24 | bit-identical | [evidence/samsung-exynos-2026-12-15](evidence/samsung-exynos-2026-12-15) |
+| MediaTek | MT6891Z (Motorola edge 40) | bit-identical | [evidence/mediatek-mt6891z-2026-12-15](evidence/mediatek-mt6891z-2026-12-15) |
+| Qualcomm | Snapdragon 8 Gen 2 (Galaxy Z Fold5) | bit-identical | [samples/n1-chips-2026-12/qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [EVIDENCE.md](EVIDENCE.md) |
+| Qualcomm | Snapdragon X Plus (Windows 11 ARM64) | bit-identical | [samples/n1-chips-2026-12/qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [EVIDENCE.md](EVIDENCE.md) |
+| AMD | Instinct MI300X and MI350X | bit-identical | [samples/](samples/), [EVIDENCE.md](EVIDENCE.md) |
+| NVIDIA | T4, A10, A10G, L4, L40S, A100, H100, H200, B200, RTX PRO 6000, GeForce RTX 3090, RTX 4090, RTX 5090 (each on the workloads listed in [EVIDENCE.md](EVIDENCE.md)) | bit-identical | [samples/](samples/), [EVIDENCE.md](EVIDENCE.md); AWS A10G, L4, L40S: [samples/n1-chips-2026-12](samples/n1-chips-2026-12) |
+| AWS | Trainium (trn1), Inferentia2 (inf2) | bit-identical | [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b) |
+| Google | Cloud TPU v5e | bit-identical | [evidence/google-tpu-v5e-2026-12-15](evidence/google-tpu-v5e-2026-12-15); [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e) |
+| Google | Cloud TPU v6e | bit-identical | [evidence/google-tpu-v6e-2026-12-15](evidence/google-tpu-v6e-2026-12-15); [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v6e), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e) |
 
 Notes:
 
-* Rows with per-position format v2 logs can be checked with the verifier (`make verify` recomputes everything in [samples/](samples/)). The Apple M2, Apple M4, Apple iPhone (A15, A18 Pro), Intel Xeon 6, Intel Core Ultra 7 258V, Intel Arc 140V and AWS Graviton folders, and the AMD Radeon folders for the two small models, hold phase logs, hashes and verdicts, not per-position logs; each folder's README says how to compare them with the pinned values.
+* Rows with per-position format v2 logs can be checked with the verifier (`make verify` recomputes everything in [samples/](samples/)). The evidence folders hold a summary only (chip, PASS, digests, date, self-check); each folder's README says how to compare a run with the pinned values.
 * Scope differs by row: model, workload and number of devices are given in the linked README or in [EVIDENCE.md](EVIDENCE.md). Chips not listed here have not been measured.
 * All product and company names are trademarks of their respective owners. This repository is not affiliated with, endorsed by or sponsored by any of them; names are used to identify the hardware that was tested.
 
