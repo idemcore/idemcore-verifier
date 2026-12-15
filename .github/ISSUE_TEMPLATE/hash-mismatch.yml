@@ -11,9 +11,9 @@ body:
   - type: input
     id: device
     attributes:
-      label: Device (CPU / GPU)
-      description: CPU model and thread count, GPU model and driver, or phone model.
-      placeholder: "e.g. NVIDIA A10, driver 550.54; or Intel Xeon 8375C, 8 threads"
+      label: Chip or device
+      description: The chip or phone model, as it appears in your system information.
+      placeholder: "e.g. NVIDIA A10; or Intel Xeon 8375C; or Galaxy Z Fold5"
     validations:
       required: true
   - type: input
@@ -24,10 +24,18 @@ body:
     validations:
       required: true
   - type: input
+    id: verifier
+    attributes:
+      label: Verifier version
+      description: Output of `python3 -m idemcore_verify --version` (or the version of the pip package).
+      placeholder: "e.g. 0.4.0"
+    validations:
+      required: true
+  - type: input
     id: model
     attributes:
-      label: Model and variant
-      placeholder: "e.g. Qwen2.5-7B-Instruct, 4-bit (g)"
+      label: Model
+      placeholder: "e.g. Qwen2.5-7B-Instruct"
     validations:
       required: true
   - type: textarea

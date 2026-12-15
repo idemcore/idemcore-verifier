@@ -18,7 +18,7 @@
 ## Unreleased (evidence, 2026-12-15)
 
 * `evidence/` added one folder per measured chip (AWS Graviton, AMD Radeon, Google Tensor, Samsung Exynos, Intel Xeon 6, MediaTek MT6891Z, Apple M2, and the chips added on 2026-12-15). Bit-exactness only, no speed claimed.
-* `samples/HASHES.tsv` and `samples/PAIRS.tsv` list the twelve per-position format v2 logs of ten phones (Google Tensor G1 to G4 x4, Samsung Exynos x5, MediaTek MT6891Z x1) and two AMD Radeon GPUs, each paired with the Galaxy Z Fold5 log. These logs now live in `samples/n1-chips-2026-12/qwen2.5-1.5b/`. `idemcore-verify samples` reports 235 logs (998935 rows) and 234 pairs.
+* `samples/HASHES.tsv` and `samples/PAIRS.tsv` list the twelve per-position format v2 logs of ten phones (Google Tensor G1 to G4 x4, Samsung Exynos x5, MediaTek MT6891Z x1) and two AMD Radeon cards, each paired with the Galaxy Z Fold5 log. These logs now live in `samples/n1-chips-2026-12/qwen2.5-1.5b/`. `idemcore-verify samples` reports 235 logs (998935 rows) and 234 pairs.
 
 ## Unreleased (samples, 2026-12-14)
 
@@ -42,28 +42,28 @@
   optional extra with `pip install 'idemcore-verify[receipt]'`.
 * Synthetic vectors and tests cover the optional `attachments` and `request_id`
   fields.
-* README: absolute GitHub URLs so links work on PyPI; grammar on the GPU line;
+* README: absolute GitHub URLs so links work on PyPI; grammar on one line;
   step 3 counts are for a clone of `main` (tag `v0.4.0` differs).
 
 ## Unreleased (samples, 2026-11-22)
 
-* `samples/` adds format v2 logs from an AMD Instinct MI350X (measured 2026-11-22): Qwen2.5-0.5B 8-bit W3260, Qwen2.5-7B 4-bit (g) W512
-  and batched W128, Qwen2.5-7B 4-bit (h) W64 and batched,
+* `samples/` adds format v2 logs from an AMD Instinct MI350X (measured 2026-11-22): Qwen2.5-0.5B (a) W3260, Qwen2.5-7B (b) W512
+  and multi-sequence W128, Qwen2.5-7B (c) W64 and multi-sequence,
   and Idemcore 27B and 35B (MoE) short, eval and dec test sets. 27B matches
   the shared A100, H200, 3090 and 5090 set; 35B matches A100. Self-check:
   149 logs, 927,556 rows, 154 pairs. No code change.
 
 ## Unreleased (samples, 2026-11-21)
 
-* `samples/` adds 6 format v2 logs: gpt-oss-20b x86-64 CPU W512 (same `CHAIN`
-  as NVIDIA L40S), Galaxy Z Fold5 Qwen2.5-7B 8-bit first 64, and the
-  Windows 11 ARM64 laptop (Snapdragon X Plus) 0.5B W240, W3260 and 7B 4-bit (g) first 128. Self-check: 128 logs,
+* `samples/` adds 6 format v2 logs: gpt-oss-20b x86-64 host W512 (same `CHAIN`
+  as NVIDIA L40S), Galaxy Z Fold5 Qwen2.5-7B (a) first 64, and the
+  Windows 11 ARM64 laptop (Snapdragon X Plus) 0.5B W240, W3260 and 7B (b) first 128. Self-check: 128 logs,
   879,132 rows, 115 pairs. No code change.
-* `samples/` adds the gpt-oss-120b x86-64 CPU W512 log (same `CHAIN` as
+* `samples/` adds the gpt-oss-120b x86-64 host W512 log (same `CHAIN` as
   NVIDIA H100, all 512 positions). Self-check: 129 logs, 879,644 rows,
   116 pairs. No code change.
-* `samples/` adds the Galaxy Z Fold5 Qwen2.5-0.5B 8-bit W240 and
-  W3260 logs (second device run) (same `CHAIN` as the x86-64 CPU). Self-check: 131 logs,
+* `samples/` adds the Galaxy Z Fold5 Qwen2.5-0.5B (a) W240 and
+  W3260 logs (second device run) (same `CHAIN` as the x86-64 host). Self-check: 131 logs,
   883,144 rows, 118 pairs. No code change.
 
 ## 0.4.0 (2026-11-20)
@@ -73,13 +73,13 @@
   reported as "not a format v2 log" and are no longer checked; use the
   re-issued format v2 log of the same run.
 * `seal` command removed.
-* `samples/` now holds format v2 logs: 11 x86-64 CPU logs (Qwen2.5-0.5B
-  8-bit W3260 and W240, Qwen2.5-7B 8-bit W512 and first 64, Qwen2.5-7B
-  4-bit (g) W512 and first 128, Qwen2.5-7B 4-bit (h) W64), each with an
+* `samples/` now holds format v2 logs: 11 x86-64 host logs (Qwen2.5-0.5B
+  (a) W3260 and W240, Qwen2.5-7B (a) W512 and first 64, Qwen2.5-7B
+  (b) W512 and first 128, Qwen2.5-7B (c) W64), each with an
   independent second run where available, and 7 pairs.
-* `samples/` adds the re-issued format v2 GPU and phone logs: 106 NVIDIA GPU
-  logs (37 single-stream, 69 batched, gzip-compressed) and 5 Galaxy Z Fold5
-  CPU logs. Self-check: 122 logs, 874,688 rows, 109 pairs. Qwen2.5-7B 4-bit
+* `samples/` adds the re-issued format v2 device and phone logs: 106 NVIDIA
+  logs (37 single-sequence, 69 multi-sequence, gzip-compressed) and 5 Galaxy Z Fold5
+  logs. Self-check: 122 logs, 874,688 rows, 109 pairs. Qwen2.5-7B (b)
   (g4) is withdrawn (model file no longer available). Still pending: see
   EVIDENCE.md.
 * SPEC.md, README.md, EVIDENCE.md and RESULTS.md describe format v2 only.
@@ -89,7 +89,7 @@
 * New log format v2 (`idemcore-log/v2`), recommended for new logs: SHA-256
   for every per-position digest and a SHA-256 `CHAIN` line over the format
   tag and every position line (positions, order and digests). Canonical line
-  form, so `CHAIN` can be recomputed with `sha256sum`. Batched v2 logs use
+  form, so `CHAIN` can be recomputed with `sha256sum`. Multi-sequence v2 logs use
   `CHAIN <s>` lines and a SHA-256 `STREAMS` digest.
 * Optional SHA-256 `SEAL` line for existing v1 logs and a `seal` command that
   adds one without changing `ALL`.
@@ -104,7 +104,7 @@
 
 ## 0.3.6 (2026-11-11)
 
-* New public logs: Qwen2.5-7B 4-bit (h), 256 generations on NVIDIA A10, L40S, A100, H100, H200, RTX PRO 6000, L4 and B200. Every log has `ALL 8774afd4535d0cb7`. All 7 pairs against the A10 log are identical (37,800 rows each, including the checked prompt positions).
+* New public logs: Qwen2.5-7B (d), 256 generations on NVIDIA A10, L40S, A100, H100, H200, RTX PRO 6000, L4 and B200. Every log has `ALL 8774afd4535d0cb7`. All 7 pairs against the A10 log are identical (37,800 rows each, including the checked prompt positions).
 * The well-formedness check on an optional legacy field no longer applies a fixed upper limit. Log format unchanged; existing logs and hashes are unaffected.
 
 ## 0.3.5 (2026-11-11)

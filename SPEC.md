@@ -80,10 +80,10 @@ test vector (not a model run) with eight positions and
   future versions and ignored. Defined keywords: `FORMAT`, `CHAIN`.
 * Files may be gzipped (`.log.gz`).
 
-## Batched logs
+## Multi-sequence logs
 
-A server that runs `B` streams concurrently writes one file per run, with a
-stream id in front of every position line:
+A log may interleave several independent sequences. Each position line then
+starts with a sequence index:
 
 ```
 FORMAT idemcore-log/v2
@@ -91,23 +91,21 @@ FORMAT idemcore-log/v2
 CHAIN <s> <64 hex>
 ```
 
-* `s` (decimal) is the stream id. Fields after it are exactly as in the
-  single-stream line.
-* `CHAIN <s>` is the chain of stream `s`, computed as for a single-stream log
-  over that stream's lines in file order (lines of other streams are skipped;
-  the stream id is not part of the hashed line). One `CHAIN` line per stream.
-* Stream ids `≥ 1000` are filler: short warm-up streams that occupy a slot
-  before a staggered join. They have no `CHAIN` line, but every one of their
+* `s` (decimal) is the sequence index. Fields after it are exactly as in the
+  single-sequence line.
+* `CHAIN <s>` is the chain of sequence `s`, computed as for a single-sequence log
+  over that sequence's lines in file order (lines of other sequences are skipped;
+  the sequence index is not part of the hashed line). One `CHAIN` line per sequence.
+* Sequence indices `≥ 1000` are auxiliary: they have no `CHAIN` line, but every one of their
   position lines is still compared against the reference.
-* A stream may revisit the same `(pi, j)` (requests are re-issued in staggered
-  schedules); every occurrence must match the reference.
+* A sequence may contain the same `(pi, j)` more than once; every occurrence must match the reference.
 * `STREAMS` digest (not stored in the file, computed by the verifier):
   `SHA-256( "idemcore-log/v2-streams\n" || for each s: "<s> <CHAIN[s]>\n" )`
-  over every stream with a `CHAIN` line, in ascending `s`.
+  over every sequence with a `CHAIN` line, in ascending `s`.
 
-`python3 -m idemcore_verify check-batch` recomputes every stream's chain and
-the `STREAMS` digest; `compare-batch REF BATCH` checks every row of `BATCH`
-against a single-stream reference keyed by `(pi, j)`.
+`python3 -m idemcore_verify check-batch` recomputes every sequence's chain and
+the `STREAMS` digest; `compare-batch REF LOG` checks every row of `LOG`
+against a single-sequence reference keyed by `(pi, j)`.
 
 ## Producing a log from your own engine
 

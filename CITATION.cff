@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use these logs or the verifier, please cite them as below."
-title: "idemcore-verifier: open log format, verifier and evidence for bit-identical LLM inference across CPUs, phones and GPUs"
+title: "idemcore-verifier: open log format, verifier and evidence for bit-identical LLM inference across x86-64 hosts, phones and datacenter hardware"
 version: 0.4.0
 date-released: "2026-11-20"
 license: Apache-2.0
@@ -21,7 +21,7 @@ keywords:
   - verification
 preferred-citation:
   type: report
-  title: "Idemcore: Bit-Identical LLM Inference across Phones, Laptops and Datacenter GPUs, with Open Verification Logs"
+  title: "Idemcore: Bit-Identical LLM Inference across Phones, Laptops and Datacenter Hardware, with Open Verification Logs"
   authors:
     - family-names: Wick
       given-names: Don

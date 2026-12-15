@@ -1,67 +1,67 @@
 # reference	candidate	mode	what
-qwen2.5-0.5b-int8/x86_64.log	qwen2.5-0.5b-int8/x86_64_run2.log	exact	0.5B W3260: two independent runs
-qwen2.5-0.5b-int8/x86_64_sub240.log	qwen2.5-0.5b-int8/x86_64_sub240_run2.log	exact	0.5B W240: two independent runs
-qwen2.5-0.5b-int8/x86_64.log	qwen2.5-0.5b-int8/x86_64_sub240.log	subset	0.5B W240 is contained in W3260
-qwen2.5-7b-int8/x86_64.log	qwen2.5-7b-int8/x86_64_run2.log	exact	7B 8-bit W512: two independent runs
-qwen2.5-7b-int8/x86_64.log	qwen2.5-7b-int8/x86_64_first64.log	subset	7B 8-bit first 64 contained in W512
-qwen2.5-7b-int4-g/x86_64.log	qwen2.5-7b-int4-g/x86_64_run2.log	exact	7B 4-bit g W512: two independent runs
-qwen2.5-7b-int4-g/x86_64.log	qwen2.5-7b-int4-g/x86_64_first128.log	subset	7B 4-bit g first 128 contained in W512
-qwen2.5-0.5b-int8/x86_64.log	qwen2.5-0.5b-int8/nvidia_t4.log	exact	Qwen2.5-0.5B int8, x86-64 CPU vs NVIDIA T4 (sm_75), 3260 positions
-qwen2.5-0.5b-int8/x86_64_sub240.log	qwen2.5-0.5b-int8/android_fold5_sub240.log	exact	Qwen2.5-0.5B int8, x86 vs Samsung Galaxy Z Fold5 (Snapdragon 8 Gen 2, Android 16), 240 positions
-qwen2.5-7b-int8/x86_64.log	qwen2.5-7b-int8/nvidia_a10.log	exact	Qwen2.5-7B 8-bit, x86 vs NVIDIA A10 (sm_86), 512 positions
-qwen2.5-7b-int4-g/x86_64.log	qwen2.5-7b-int4-g/nvidia_a10.log	exact	Qwen2.5-7B 4-bit (variant g), x86 vs A10, 512 positions
-qwen2.5-7b-int4-g/x86_64.log	qwen2.5-7b-int4-g/android_fold5_first128.log	subset	Qwen2.5-7B 4-bit (variant g), x86 vs Galaxy Z Fold5, first 128 positions
-qwen2.5-7b-int4-g/x86_64.log	qwen2.5-7b-int4-g/android_fold5_first128_run2.log	subset	Qwen2.5-7B 4-bit (g), x86 vs Galaxy Z Fold5 run 2, first 128 positions
-qwen2.5-7b-int4-g/x86_64.log	qwen2.5-7b-int4-g/android_fold5_first128_run3.log	subset	Qwen2.5-7B 4-bit (g), x86 vs Galaxy Z Fold5 run 3, first 128 positions
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run10.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run20.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run11.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run14.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run17.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run12.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run15.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run18.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run13.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run16.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run19.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run01.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run09.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run02.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run03.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run06.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run04.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run07.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run05.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10g/nvidia_a10g_run08.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10G, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run10.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run20.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run11.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run14.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run17.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run12.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run15.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run18.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run13.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run16.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run19.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W512: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run01.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run09.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run02.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run03.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run06.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run04.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run07.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run05.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/nvidia_a10/nvidia_a10_run08.log.gz	batch	Qwen2.5-7B 4-bit (g), NVIDIA A10, W128: every row vs the x86 log
-qwen2.5-0.5b-int8/x86_64.log	qwen2.5-0.5b-int8/android_fold5.log	exact	Qwen2.5-0.5B int8, x86 vs Samsung Galaxy Z Fold5 (Snapdragon 8 Gen 2, Android 16), 3260 positions
-qwen2.5-7b-4bit-h/nvidia_h100.log	qwen2.5-7b-4bit-h/nvidia_rtx_pro_6000.log	exact	Qwen2.5-7B 4-bit (h), NVIDIA H100 vs NVIDIA RTX PRO 6000 Blackwell 96GB, 64 positions
-qwen2.5-7b-4bit-h/nvidia_h100.log	qwen2.5-7b-4bit-h/nvidia_rtx_4090.log	exact	Qwen2.5-7B 4-bit (h), NVIDIA H100 vs NVIDIA GeForce RTX 4090 24GB, 64 positions
-qwen2.5-7b-4bit-h/nvidia_h100.log	qwen2.5-7b-4bit-h/nvidia_rtx_3090.log	exact	Qwen2.5-7B 4-bit (h), NVIDIA H100 vs NVIDIA GeForce RTX 3090 24GB, 64 positions
-qwen2.5-7b-4bit-h/nvidia_h100.log	qwen2.5-7b-4bit-h/nvidia_rtx_5090.log	exact	Qwen2.5-7B 4-bit (h), NVIDIA H100 vs NVIDIA GeForce RTX 5090 32GB, 64 positions
-qwen2.5-7b-4bit-h/nvidia_h100.log	qwen2.5-7b-4bit-h/nvidia_a100.log	exact	Qwen2.5-7B 4-bit (h), NVIDIA H100 vs NVIDIA A100 80GB, 64 positions
-qwen2.5-7b-4bit-h/nvidia_h100.log	qwen2.5-7b-4bit-h/nvidia_h200.log	exact	Qwen2.5-7B 4-bit (h), NVIDIA H100 vs NVIDIA H200 141GB, 64 positions
-qwen2.5-7b-4bit-h/nvidia_h100.log	qwen2.5-7b-4bit-h/nvidia_l4.log	exact	Qwen2.5-7B 4-bit (h), NVIDIA H100 vs NVIDIA L4 24GB, 64 positions
-qwen2.5-7b-4bit-h/nvidia_h100.log	qwen2.5-7b-4bit-h/nvidia_b200.log	exact	Qwen2.5-7B 4-bit (h), NVIDIA H100 vs NVIDIA B200 180GB, 64 positions
+qwen2.5-0.5b-a/x86_64.log	qwen2.5-0.5b-a/x86_64_run2.log	exact	0.5B W3260: two independent runs
+qwen2.5-0.5b-a/x86_64_sub240.log	qwen2.5-0.5b-a/x86_64_sub240_run2.log	exact	0.5B W240: two independent runs
+qwen2.5-0.5b-a/x86_64.log	qwen2.5-0.5b-a/x86_64_sub240.log	subset	0.5B W240 is contained in W3260
+qwen2.5-7b-a/x86_64.log	qwen2.5-7b-a/x86_64_run2.log	exact	7B (a) W512: two independent runs
+qwen2.5-7b-a/x86_64.log	qwen2.5-7b-a/x86_64_first64.log	subset	7B (a) first 64 contained in W512
+qwen2.5-7b-b/x86_64.log	qwen2.5-7b-b/x86_64_run2.log	exact	7B (b) W512: two independent runs
+qwen2.5-7b-b/x86_64.log	qwen2.5-7b-b/x86_64_first128.log	subset	7B (b) first 128 contained in W512
+qwen2.5-0.5b-a/x86_64.log	qwen2.5-0.5b-a/nvidia_t4.log	exact	Qwen2.5-0.5B (a), x86-64 host vs NVIDIA T4 (sm_75), 3260 positions
+qwen2.5-0.5b-a/x86_64_sub240.log	qwen2.5-0.5b-a/android_fold5_sub240.log	exact	Qwen2.5-0.5B (a), x86 vs Samsung Galaxy Z Fold5 (Snapdragon 8 Gen 2, Android 16), 240 positions
+qwen2.5-7b-a/x86_64.log	qwen2.5-7b-a/nvidia_a10.log	exact	Qwen2.5-7B (a), x86 vs NVIDIA A10 (sm_86), 512 positions
+qwen2.5-7b-b/x86_64.log	qwen2.5-7b-b/nvidia_a10.log	exact	Qwen2.5-7B (b), x86 vs A10, 512 positions
+qwen2.5-7b-b/x86_64.log	qwen2.5-7b-b/android_fold5_first128.log	subset	Qwen2.5-7B (b), x86 vs Galaxy Z Fold5, first 128 positions
+qwen2.5-7b-b/x86_64.log	qwen2.5-7b-b/android_fold5_first128_run2.log	subset	Qwen2.5-7B (b), x86 vs Galaxy Z Fold5 run 2, first 128 positions
+qwen2.5-7b-b/x86_64.log	qwen2.5-7b-b/android_fold5_first128_run3.log	subset	Qwen2.5-7B (b), x86 vs Galaxy Z Fold5 run 3, first 128 positions
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run10.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run20.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run11.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run14.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run17.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run12.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run15.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run18.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run13.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run16.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run19.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run01.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run09.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run02.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run03.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run06.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run04.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run07.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run05.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10g/nvidia_a10g_run08.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10G, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run10.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run20.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run11.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run14.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run17.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run12.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run15.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run18.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run13.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run16.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run19.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W512: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run01.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run09.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run02.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run03.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run06.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run04.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run07.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run05.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/nvidia_a10/nvidia_a10_run08.log.gz	batch	Qwen2.5-7B (b), NVIDIA A10, W128: every row vs the x86 log
+qwen2.5-0.5b-a/x86_64.log	qwen2.5-0.5b-a/android_fold5.log	exact	Qwen2.5-0.5B (a), x86 vs Samsung Galaxy Z Fold5 (Snapdragon 8 Gen 2, Android 16), 3260 positions
+qwen2.5-7b-c/nvidia_h100.log	qwen2.5-7b-c/nvidia_rtx_pro_6000.log	exact	Qwen2.5-7B (c), NVIDIA H100 vs NVIDIA RTX PRO 6000 Blackwell 96GB, 64 positions
+qwen2.5-7b-c/nvidia_h100.log	qwen2.5-7b-c/nvidia_rtx_4090.log	exact	Qwen2.5-7B (c), NVIDIA H100 vs NVIDIA GeForce RTX 4090 24GB, 64 positions
+qwen2.5-7b-c/nvidia_h100.log	qwen2.5-7b-c/nvidia_rtx_3090.log	exact	Qwen2.5-7B (c), NVIDIA H100 vs NVIDIA GeForce RTX 3090 24GB, 64 positions
+qwen2.5-7b-c/nvidia_h100.log	qwen2.5-7b-c/nvidia_rtx_5090.log	exact	Qwen2.5-7B (c), NVIDIA H100 vs NVIDIA GeForce RTX 5090 32GB, 64 positions
+qwen2.5-7b-c/nvidia_h100.log	qwen2.5-7b-c/nvidia_a100.log	exact	Qwen2.5-7B (c), NVIDIA H100 vs NVIDIA A100 80GB, 64 positions
+qwen2.5-7b-c/nvidia_h100.log	qwen2.5-7b-c/nvidia_h200.log	exact	Qwen2.5-7B (c), NVIDIA H100 vs NVIDIA H200 141GB, 64 positions
+qwen2.5-7b-c/nvidia_h100.log	qwen2.5-7b-c/nvidia_l4.log	exact	Qwen2.5-7B (c), NVIDIA H100 vs NVIDIA L4 24GB, 64 positions
+qwen2.5-7b-c/nvidia_h100.log	qwen2.5-7b-c/nvidia_b200.log	exact	Qwen2.5-7B (c), NVIDIA H100 vs NVIDIA B200 180GB, 64 positions
 idemcore-27b/nvidia_a100_short.log	idemcore-27b/nvidia_h200_short.log	exact	Idemcore 27B, test set 3, NVIDIA A100 vs NVIDIA H200 141GB, 512 positions
 idemcore-27b/nvidia_a100_eval.log	idemcore-27b/nvidia_h200_eval.log	exact	Idemcore 27B, test set 2, NVIDIA A100 vs NVIDIA H200 141GB, 2560 positions
 idemcore-27b/nvidia_a100_dec.log	idemcore-27b/nvidia_h200_dec.log	exact	Idemcore 27B, test set 1, NVIDIA A100 vs NVIDIA H200 141GB, 2048 positions
@@ -71,73 +71,73 @@ idemcore-27b/nvidia_a100_dec.log	idemcore-27b/nvidia_rtx_3090_dec.log	exact	Idem
 idemcore-27b/nvidia_a100_short.log	idemcore-27b/nvidia_rtx_5090_short.log	exact	Idemcore 27B, test set 3, NVIDIA A100 vs NVIDIA GeForce RTX 5090 32GB, 512 positions
 idemcore-27b/nvidia_a100_eval.log	idemcore-27b/nvidia_rtx_5090_eval.log	exact	Idemcore 27B, test set 2, NVIDIA A100 vs NVIDIA GeForce RTX 5090 32GB, 2560 positions
 idemcore-27b/nvidia_a100_dec.log	idemcore-27b/nvidia_rtx_5090_dec.log	exact	Idemcore 27B, test set 1, NVIDIA A100 vs NVIDIA GeForce RTX 5090 32GB, 2048 positions
-qwen2.5-7b-4bit-h-seeded/nvidia_a10.log	qwen2.5-7b-4bit-h-seeded/nvidia_l40s.log	exact	Qwen2.5-7B 4-bit (h), 256 generations, NVIDIA A10 vs NVIDIA L40S, 37800 positions
-qwen2.5-7b-4bit-h-seeded/nvidia_a10.log	qwen2.5-7b-4bit-h-seeded/nvidia_a100.log	exact	Qwen2.5-7B 4-bit (h), 256 generations, NVIDIA A10 vs NVIDIA A100 80GB, 37800 positions
-qwen2.5-7b-4bit-h-seeded/nvidia_a10.log	qwen2.5-7b-4bit-h-seeded/nvidia_h100.log	exact	Qwen2.5-7B 4-bit (h), 256 generations, NVIDIA A10 vs NVIDIA H100 80GB, 37800 positions
-qwen2.5-7b-4bit-h-seeded/nvidia_a10.log	qwen2.5-7b-4bit-h-seeded/nvidia_h200.log	exact	Qwen2.5-7B 4-bit (h), 256 generations, NVIDIA A10 vs NVIDIA H200 141GB, 37800 positions
-qwen2.5-7b-4bit-h-seeded/nvidia_a10.log	qwen2.5-7b-4bit-h-seeded/nvidia_rtx_pro_6000.log	exact	Qwen2.5-7B 4-bit (h), 256 generations, NVIDIA A10 vs NVIDIA RTX PRO 6000 Blackwell 96GB, 37800 positions
-qwen2.5-7b-4bit-h-seeded/nvidia_a10.log	qwen2.5-7b-4bit-h-seeded/nvidia_l4.log	exact	Qwen2.5-7B 4-bit (h), 256 generations, NVIDIA A10 vs NVIDIA L4 24GB, 37800 positions
-qwen2.5-7b-4bit-h-seeded/nvidia_a10.log	qwen2.5-7b-4bit-h-seeded/nvidia_b200.log	exact	Qwen2.5-7B 4-bit (h), 256 generations, NVIDIA A10 vs NVIDIA B200 180GB, 37800 positions
-qwen2.5-7b-4bit-h/x86_64.log	qwen2.5-7b-4bit-h/nvidia_h100.log	exact	Qwen2.5-7B 4-bit (h), x86-64 CPU vs NVIDIA H100 80GB, 64 positions
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_a100/nvidia_a100_run01.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA A100 80GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_a100/nvidia_a100_run02.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA A100 80GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_a100/nvidia_a100_run03.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA A100 80GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_a100/nvidia_a100_run04.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA A100 80GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_b200/nvidia_b200_run01.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA B200 180GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_b200/nvidia_b200_run02.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA B200 180GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_b200/nvidia_b200_run03.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA B200 180GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_b200/nvidia_b200_run04.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA B200 180GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_h100/nvidia_h100_run01.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA H100 80GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_h100/nvidia_h100_run02.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA H100 80GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_h100/nvidia_h100_run03.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA H100 80GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_h100/nvidia_h100_run04.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA H100 80GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_h200/nvidia_h200_run01.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA H200 141GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_h200/nvidia_h200_run02.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA H200 141GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_h200/nvidia_h200_run03.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA H200 141GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_h200/nvidia_h200_run04.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA H200 141GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_l4/nvidia_l4_run01.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA L4 24GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_l4/nvidia_l4_run02.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA L4 24GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_l4/nvidia_l4_run03.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA L4 24GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_rtx_4090/nvidia_rtx_4090_run01.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA GeForce RTX 4090 24GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_rtx_4090/nvidia_rtx_4090_run02.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA GeForce RTX 4090 24GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_rtx_4090/nvidia_rtx_4090_run03.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA GeForce RTX 4090 24GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_rtx_5090/nvidia_rtx_5090_run01.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA GeForce RTX 5090 32GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_rtx_5090/nvidia_rtx_5090_run02.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA GeForce RTX 5090 32GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_rtx_5090/nvidia_rtx_5090_run03.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA GeForce RTX 5090 32GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_rtx_pro_6000/nvidia_rtx_pro_6000_run01.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA RTX PRO 6000 Blackwell 96GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_rtx_pro_6000/nvidia_rtx_pro_6000_run02.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA RTX PRO 6000 Blackwell 96GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_rtx_pro_6000/nvidia_rtx_pro_6000_run03.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA RTX PRO 6000 Blackwell 96GB, W64: every row vs the x86 log
-qwen2.5-7b-4bit-h/x86_64.log	batched/qwen2.5-7b-4bit-h/nvidia_rtx_pro_6000/nvidia_rtx_pro_6000_run04.log.gz	batch	Qwen2.5-7B 4-bit (h), NVIDIA RTX PRO 6000 Blackwell 96GB, W64: every row vs the x86 log
-gpt-oss-20b/nvidia_l40s.log	gpt-oss-20b/x86_64.log	exact	gpt-oss-20b (MoE), x86-64 CPU vs NVIDIA L40S, 512 positions
-qwen2.5-7b-int8/x86_64.log	qwen2.5-7b-int8/android_fold5_first64.log	subset	Qwen2.5-7B 8-bit, x86 vs Galaxy Z Fold5, first 64 positions
-qwen2.5-0.5b-int8/x86_64_sub240.log	qwen2.5-0.5b-int8/windows_arm64_snapdragon_x_plus_sub240_run2.log	exact	Qwen2.5-0.5B 8-bit, x86 vs Windows 11 ARM64 laptop CPU (Snapdragon X Plus), 240 positions
-qwen2.5-0.5b-int8/x86_64_sub240.log	qwen2.5-0.5b-int8/windows_arm64_snapdragon_x_plus_sub240.log	exact	Qwen2.5-0.5B 8-bit, x86 vs (Snapdragon X Plus laptop), 240 positions
-qwen2.5-0.5b-int8/x86_64.log	qwen2.5-0.5b-int8/windows_arm64_snapdragon_x_plus.log	exact	Qwen2.5-0.5B 8-bit, x86 vs (Snapdragon X Plus laptop), 3260 positions
-qwen2.5-7b-int4-g/x86_64.log	qwen2.5-7b-int4-g/windows_arm64_snapdragon_x_plus_first128.log	subset	Qwen2.5-7B 4-bit (g), x86 vs (Snapdragon X Plus laptop), first 128 positions
-gpt-oss-120b/nvidia_h100.log	gpt-oss-120b/x86_64.log	exact	gpt-oss-120b (MoE), x86-64 CPU vs NVIDIA H100, 512 positions
-qwen2.5-0.5b-int8/x86_64_sub240.log	qwen2.5-0.5b-int8/android_fold5_sub240_run2.log	exact	Qwen2.5-0.5B 8-bit, x86 vs Galaxy Z Fold5, 240 positions
-qwen2.5-0.5b-int8/x86_64.log	qwen2.5-0.5b-int8/android_fold5_run2.log	exact	Qwen2.5-0.5B 8-bit, x86 vs Galaxy Z Fold5, 3260 positions
-qwen2.5-0.5b-int8/x86_64.log	qwen2.5-0.5b-int8/amd_mi350x.log	exact	Qwen2.5-0.5B int8, x86-64 CPU vs AMD Instinct MI350X, 3260 positions
-qwen2.5-0.5b-int8/nvidia_t4.log	qwen2.5-0.5b-int8/amd_mi350x.log	exact	Qwen2.5-0.5B int8, NVIDIA T4 vs AMD Instinct MI350X, 3260 positions
-qwen2.5-0.5b-int8/android_fold5.log	qwen2.5-0.5b-int8/amd_mi350x.log	exact	Qwen2.5-0.5B int8, Galaxy Z Fold5 vs AMD Instinct MI350X, 3260 positions
-qwen2.5-0.5b-int8/android_fold5_run2.log	qwen2.5-0.5b-int8/amd_mi350x.log	exact	Qwen2.5-0.5B int8, Galaxy Z Fold5 vs AMD Instinct MI350X, 3260 positions
-qwen2.5-0.5b-int8/windows_arm64_snapdragon_x_plus.log	qwen2.5-0.5b-int8/amd_mi350x.log	exact	Qwen2.5-0.5B int8, Snapdragon X laptop vs AMD Instinct MI350X, 3260 positions
-qwen2.5-0.5b-int8/amd_mi350x.log	qwen2.5-0.5b-int8/windows_arm64_snapdragon_x_plus_sub240_run2.log	subset	Qwen2.5-0.5B int8 W240, Snapdragon X laptop CPU contained in AMD Instinct MI350X W3260
-qwen2.5-7b-int4-g/x86_64.log	qwen2.5-7b-int4-g/amd_mi350x.log	exact	Qwen2.5-7B 4-bit (variant g), x86 vs AMD Instinct MI350X, 512 positions
-qwen2.5-7b-int4-g/nvidia_a10.log	qwen2.5-7b-int4-g/amd_mi350x.log	exact	Qwen2.5-7B 4-bit (variant g), NVIDIA A10 vs AMD Instinct MI350X, 512 positions
-qwen2.5-7b-int4-g/amd_mi350x.log	qwen2.5-7b-int4-g/android_fold5_first128.log	subset	Qwen2.5-7B 4-bit (g) W128, Galaxy Z Fold5 contained in AMD Instinct MI350X W512
-qwen2.5-7b-int4-g/amd_mi350x.log	qwen2.5-7b-int4-g/windows_arm64_snapdragon_x_plus_first128.log	subset	Qwen2.5-7B 4-bit (g) W128, Snapdragon X laptop contained in AMD Instinct MI350X W512
-qwen2.5-7b-4bit-h/nvidia_h100.log	qwen2.5-7b-4bit-h/amd_mi350x.log	exact	Qwen2.5-7B 4-bit (h), NVIDIA H100 vs AMD Instinct MI350X, 64 positions
-qwen2.5-7b-4bit-h/x86_64.log	qwen2.5-7b-4bit-h/amd_mi350x.log	exact	Qwen2.5-7B 4-bit (h), x86 vs AMD Instinct MI350X, 64 positions
-qwen2.5-7b-4bit-h/nvidia_h100.log	batched/qwen2.5-7b-4bit-h/amd_mi350x/amd_mi350x_run04.log.gz	batch	Qwen2.5-7B 4-bit (h), AMD Instinct MI350X, W64: every row of every stream vs single-stream H100
-qwen2.5-7b-4bit-h/nvidia_h100.log	batched/qwen2.5-7b-4bit-h/amd_mi350x/amd_mi350x_run02.log.gz	batch	Qwen2.5-7B 4-bit (h), AMD Instinct MI350X, W64: every row of every stream vs single-stream H100
-qwen2.5-7b-4bit-h/nvidia_h100.log	batched/qwen2.5-7b-4bit-h/amd_mi350x/amd_mi350x_run03.log.gz	batch	Qwen2.5-7B 4-bit (h), AMD Instinct MI350X, W64: every row of every stream vs single-stream H100
-qwen2.5-7b-4bit-h/nvidia_h100.log	batched/qwen2.5-7b-4bit-h/amd_mi350x/amd_mi350x_run01.log.gz	batch	Qwen2.5-7B 4-bit (h), AMD Instinct MI350X, W64: every row of every stream vs single-stream H100
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/amd_mi350x/amd_mi350x_run01.log.gz	batch	Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/amd_mi350x/amd_mi350x_run05.log.gz	batch	Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/amd_mi350x/amd_mi350x_run02.log.gz	batch	Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/amd_mi350x/amd_mi350x_run03.log.gz	batch	Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W128: every row vs the x86 log
-qwen2.5-7b-int4-g/x86_64.log	batched/qwen2.5-7b-int4-g/amd_mi350x/amd_mi350x_run04.log.gz	batch	Qwen2.5-7B 4-bit (g), AMD Instinct MI350X, W128: every row vs the x86 log
+qwen2.5-7b-d/nvidia_a10.log	qwen2.5-7b-d/nvidia_l40s.log	exact	Qwen2.5-7B (d), 256 generations, NVIDIA A10 vs NVIDIA L40S, 37800 positions
+qwen2.5-7b-d/nvidia_a10.log	qwen2.5-7b-d/nvidia_a100.log	exact	Qwen2.5-7B (d), 256 generations, NVIDIA A10 vs NVIDIA A100 80GB, 37800 positions
+qwen2.5-7b-d/nvidia_a10.log	qwen2.5-7b-d/nvidia_h100.log	exact	Qwen2.5-7B (d), 256 generations, NVIDIA A10 vs NVIDIA H100 80GB, 37800 positions
+qwen2.5-7b-d/nvidia_a10.log	qwen2.5-7b-d/nvidia_h200.log	exact	Qwen2.5-7B (d), 256 generations, NVIDIA A10 vs NVIDIA H200 141GB, 37800 positions
+qwen2.5-7b-d/nvidia_a10.log	qwen2.5-7b-d/nvidia_rtx_pro_6000.log	exact	Qwen2.5-7B (d), 256 generations, NVIDIA A10 vs NVIDIA RTX PRO 6000 Blackwell 96GB, 37800 positions
+qwen2.5-7b-d/nvidia_a10.log	qwen2.5-7b-d/nvidia_l4.log	exact	Qwen2.5-7B (d), 256 generations, NVIDIA A10 vs NVIDIA L4 24GB, 37800 positions
+qwen2.5-7b-d/nvidia_a10.log	qwen2.5-7b-d/nvidia_b200.log	exact	Qwen2.5-7B (d), 256 generations, NVIDIA A10 vs NVIDIA B200 180GB, 37800 positions
+qwen2.5-7b-c/x86_64.log	qwen2.5-7b-c/nvidia_h100.log	exact	Qwen2.5-7B (c), x86-64 host vs NVIDIA H100 80GB, 64 positions
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_a100/nvidia_a100_run01.log.gz	batch	Qwen2.5-7B (c), NVIDIA A100 80GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_a100/nvidia_a100_run02.log.gz	batch	Qwen2.5-7B (c), NVIDIA A100 80GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_a100/nvidia_a100_run03.log.gz	batch	Qwen2.5-7B (c), NVIDIA A100 80GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_a100/nvidia_a100_run04.log.gz	batch	Qwen2.5-7B (c), NVIDIA A100 80GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_b200/nvidia_b200_run01.log.gz	batch	Qwen2.5-7B (c), NVIDIA B200 180GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_b200/nvidia_b200_run02.log.gz	batch	Qwen2.5-7B (c), NVIDIA B200 180GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_b200/nvidia_b200_run03.log.gz	batch	Qwen2.5-7B (c), NVIDIA B200 180GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_b200/nvidia_b200_run04.log.gz	batch	Qwen2.5-7B (c), NVIDIA B200 180GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_h100/nvidia_h100_run01.log.gz	batch	Qwen2.5-7B (c), NVIDIA H100 80GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_h100/nvidia_h100_run02.log.gz	batch	Qwen2.5-7B (c), NVIDIA H100 80GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_h100/nvidia_h100_run03.log.gz	batch	Qwen2.5-7B (c), NVIDIA H100 80GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_h100/nvidia_h100_run04.log.gz	batch	Qwen2.5-7B (c), NVIDIA H100 80GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_h200/nvidia_h200_run01.log.gz	batch	Qwen2.5-7B (c), NVIDIA H200 141GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_h200/nvidia_h200_run02.log.gz	batch	Qwen2.5-7B (c), NVIDIA H200 141GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_h200/nvidia_h200_run03.log.gz	batch	Qwen2.5-7B (c), NVIDIA H200 141GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_h200/nvidia_h200_run04.log.gz	batch	Qwen2.5-7B (c), NVIDIA H200 141GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_l4/nvidia_l4_run01.log.gz	batch	Qwen2.5-7B (c), NVIDIA L4 24GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_l4/nvidia_l4_run02.log.gz	batch	Qwen2.5-7B (c), NVIDIA L4 24GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_l4/nvidia_l4_run03.log.gz	batch	Qwen2.5-7B (c), NVIDIA L4 24GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_rtx_4090/nvidia_rtx_4090_run01.log.gz	batch	Qwen2.5-7B (c), NVIDIA GeForce RTX 4090 24GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_rtx_4090/nvidia_rtx_4090_run02.log.gz	batch	Qwen2.5-7B (c), NVIDIA GeForce RTX 4090 24GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_rtx_4090/nvidia_rtx_4090_run03.log.gz	batch	Qwen2.5-7B (c), NVIDIA GeForce RTX 4090 24GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_rtx_5090/nvidia_rtx_5090_run01.log.gz	batch	Qwen2.5-7B (c), NVIDIA GeForce RTX 5090 32GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_rtx_5090/nvidia_rtx_5090_run02.log.gz	batch	Qwen2.5-7B (c), NVIDIA GeForce RTX 5090 32GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_rtx_5090/nvidia_rtx_5090_run03.log.gz	batch	Qwen2.5-7B (c), NVIDIA GeForce RTX 5090 32GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_rtx_pro_6000/nvidia_rtx_pro_6000_run01.log.gz	batch	Qwen2.5-7B (c), NVIDIA RTX PRO 6000 Blackwell 96GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_rtx_pro_6000/nvidia_rtx_pro_6000_run02.log.gz	batch	Qwen2.5-7B (c), NVIDIA RTX PRO 6000 Blackwell 96GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_rtx_pro_6000/nvidia_rtx_pro_6000_run03.log.gz	batch	Qwen2.5-7B (c), NVIDIA RTX PRO 6000 Blackwell 96GB, W64: every row vs the x86 log
+qwen2.5-7b-c/x86_64.log	multi-sequence/qwen2.5-7b-c/nvidia_rtx_pro_6000/nvidia_rtx_pro_6000_run04.log.gz	batch	Qwen2.5-7B (c), NVIDIA RTX PRO 6000 Blackwell 96GB, W64: every row vs the x86 log
+gpt-oss-20b/nvidia_l40s.log	gpt-oss-20b/x86_64.log	exact	gpt-oss-20b (MoE), x86-64 host vs NVIDIA L40S, 512 positions
+qwen2.5-7b-a/x86_64.log	qwen2.5-7b-a/android_fold5_first64.log	subset	Qwen2.5-7B (a), x86 vs Galaxy Z Fold5, first 64 positions
+qwen2.5-0.5b-a/x86_64_sub240.log	qwen2.5-0.5b-a/windows_arm64_snapdragon_x_plus_sub240_run2.log	exact	Qwen2.5-0.5B (a), x86 vs Windows 11 ARM64 laptop (Snapdragon X Plus), 240 positions
+qwen2.5-0.5b-a/x86_64_sub240.log	qwen2.5-0.5b-a/windows_arm64_snapdragon_x_plus_sub240.log	exact	Qwen2.5-0.5B (a), x86 vs Windows 11 ARM64 laptop (Snapdragon X Plus), 240 positions
+qwen2.5-0.5b-a/x86_64.log	qwen2.5-0.5b-a/windows_arm64_snapdragon_x_plus.log	exact	Qwen2.5-0.5B (a), x86 vs Windows 11 ARM64 laptop (Snapdragon X Plus), 3260 positions
+qwen2.5-7b-b/x86_64.log	qwen2.5-7b-b/windows_arm64_snapdragon_x_plus_first128.log	subset	Qwen2.5-7B (b), x86 vs Windows 11 ARM64 laptop (Snapdragon X Plus), first 128 positions
+gpt-oss-120b/nvidia_h100.log	gpt-oss-120b/x86_64.log	exact	gpt-oss-120b (MoE), x86-64 host vs NVIDIA H100, 512 positions
+qwen2.5-0.5b-a/x86_64_sub240.log	qwen2.5-0.5b-a/android_fold5_sub240_run2.log	exact	Qwen2.5-0.5B (a), x86 vs Galaxy Z Fold5, 240 positions
+qwen2.5-0.5b-a/x86_64.log	qwen2.5-0.5b-a/android_fold5_run2.log	exact	Qwen2.5-0.5B (a), x86 vs Galaxy Z Fold5, 3260 positions
+qwen2.5-0.5b-a/x86_64.log	qwen2.5-0.5b-a/amd_mi350x.log	exact	Qwen2.5-0.5B (a), x86-64 host vs AMD Instinct MI350X, 3260 positions
+qwen2.5-0.5b-a/nvidia_t4.log	qwen2.5-0.5b-a/amd_mi350x.log	exact	Qwen2.5-0.5B (a), NVIDIA T4 vs AMD Instinct MI350X, 3260 positions
+qwen2.5-0.5b-a/android_fold5.log	qwen2.5-0.5b-a/amd_mi350x.log	exact	Qwen2.5-0.5B (a), Galaxy Z Fold5 vs AMD Instinct MI350X, 3260 positions
+qwen2.5-0.5b-a/android_fold5_run2.log	qwen2.5-0.5b-a/amd_mi350x.log	exact	Qwen2.5-0.5B (a), Galaxy Z Fold5 vs AMD Instinct MI350X, 3260 positions
+qwen2.5-0.5b-a/windows_arm64_snapdragon_x_plus.log	qwen2.5-0.5b-a/amd_mi350x.log	exact	Qwen2.5-0.5B (a), Snapdragon X laptop vs AMD Instinct MI350X, 3260 positions
+qwen2.5-0.5b-a/amd_mi350x.log	qwen2.5-0.5b-a/windows_arm64_snapdragon_x_plus_sub240_run2.log	subset	Qwen2.5-0.5B (a) W240, Windows 11 ARM64 laptop (Snapdragon X Plus) contained in AMD Instinct MI350X W3260
+qwen2.5-7b-b/x86_64.log	qwen2.5-7b-b/amd_mi350x.log	exact	Qwen2.5-7B (b), x86 vs AMD Instinct MI350X, 512 positions
+qwen2.5-7b-b/nvidia_a10.log	qwen2.5-7b-b/amd_mi350x.log	exact	Qwen2.5-7B (b), NVIDIA A10 vs AMD Instinct MI350X, 512 positions
+qwen2.5-7b-b/amd_mi350x.log	qwen2.5-7b-b/android_fold5_first128.log	subset	Qwen2.5-7B (b) W128, Galaxy Z Fold5 contained in AMD Instinct MI350X W512
+qwen2.5-7b-b/amd_mi350x.log	qwen2.5-7b-b/windows_arm64_snapdragon_x_plus_first128.log	subset	Qwen2.5-7B (b) W128, Snapdragon X laptop contained in AMD Instinct MI350X W512
+qwen2.5-7b-c/nvidia_h100.log	qwen2.5-7b-c/amd_mi350x.log	exact	Qwen2.5-7B (c), NVIDIA H100 vs AMD Instinct MI350X, 64 positions
+qwen2.5-7b-c/x86_64.log	qwen2.5-7b-c/amd_mi350x.log	exact	Qwen2.5-7B (c), x86 vs AMD Instinct MI350X, 64 positions
+qwen2.5-7b-c/nvidia_h100.log	multi-sequence/qwen2.5-7b-c/amd_mi350x/amd_mi350x_run04.log.gz	batch	Qwen2.5-7B (c), AMD Instinct MI350X, W64: every row vs the H100 log
+qwen2.5-7b-c/nvidia_h100.log	multi-sequence/qwen2.5-7b-c/amd_mi350x/amd_mi350x_run02.log.gz	batch	Qwen2.5-7B (c), AMD Instinct MI350X, W64: every row vs the H100 log
+qwen2.5-7b-c/nvidia_h100.log	multi-sequence/qwen2.5-7b-c/amd_mi350x/amd_mi350x_run03.log.gz	batch	Qwen2.5-7B (c), AMD Instinct MI350X, W64: every row vs the H100 log
+qwen2.5-7b-c/nvidia_h100.log	multi-sequence/qwen2.5-7b-c/amd_mi350x/amd_mi350x_run01.log.gz	batch	Qwen2.5-7B (c), AMD Instinct MI350X, W64: every row vs the H100 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/amd_mi350x/amd_mi350x_run01.log.gz	batch	Qwen2.5-7B (b), AMD Instinct MI350X, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/amd_mi350x/amd_mi350x_run05.log.gz	batch	Qwen2.5-7B (b), AMD Instinct MI350X, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/amd_mi350x/amd_mi350x_run02.log.gz	batch	Qwen2.5-7B (b), AMD Instinct MI350X, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/amd_mi350x/amd_mi350x_run03.log.gz	batch	Qwen2.5-7B (b), AMD Instinct MI350X, W128: every row vs the x86 log
+qwen2.5-7b-b/x86_64.log	multi-sequence/qwen2.5-7b-b/amd_mi350x/amd_mi350x_run04.log.gz	batch	Qwen2.5-7B (b), AMD Instinct MI350X, W128: every row vs the x86 log
 idemcore-27b/nvidia_a100_short.log	idemcore-27b/amd_mi350x_short.log	exact	Idemcore 27B, test set 3, NVIDIA A100 vs AMD Instinct MI350X, 512 positions
 idemcore-27b/nvidia_h200_short.log	idemcore-27b/amd_mi350x_short.log	exact	Idemcore 27B, test set 3, NVIDIA H200 141GB vs AMD Instinct MI350X, 512 positions
 idemcore-27b/nvidia_rtx_3090_short.log	idemcore-27b/amd_mi350x_short.log	exact	Idemcore 27B, test set 3, NVIDIA GeForce RTX 3090 24GB vs AMD Instinct MI350X, 512 positions
@@ -159,22 +159,22 @@ n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/nvidia_rtx_pro_6000.log	
 n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/nvidia_rtx_5090.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-424, NVIDIA H100 80GB vs NVIDIA GeForce RTX 5090 32GB, 424 positions
 n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/nvidia_b200.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-424, NVIDIA H100 80GB vs NVIDIA B200 180GB, 424 positions
 n1-v1.0-qwen3.8-27b/nvidia_h100.log	n1-v1.0-qwen3.8-27b/nvidia_l40s.log	exact	Qwen3.8-27B (N1 v1.0), n1-27b-424, NVIDIA H100 80GB vs NVIDIA L40S 48GB, 424 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-1.5b/aws-inferentia2/aws-inferentia2_run1.log	exact	x86-64 CPU (host reference run) vs AWS Inferentia2 (inf2), Qwen2.5-1.5B (N1), 2048 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-1.5b/aws-inferentia2/aws-inferentia2_run2.log	exact	x86-64 CPU (host reference run) vs AWS Inferentia2 (inf2), Qwen2.5-1.5B (N1), 2048 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run6.log	n1-chips-2026-12/qwen2.5-1.5b/aws-inferentia2/aws-inferentia2_run3.log	exact	x86-64 CPU (host reference run) vs AWS Inferentia2 (inf2), Qwen2.5-1.5B (N1), 2040 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run7.log	n1-chips-2026-12/qwen2.5-1.5b/aws-inferentia2/aws-inferentia2_run4.log	exact	x86-64 CPU (host reference run) vs AWS Inferentia2 (inf2), Qwen2.5-1.5B (N1), 2048 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-1.5b/aws-trainium-trn1/aws-trainium-trn1_run2.log	exact	x86-64 CPU (host reference run) vs AWS Trainium (trn1), Qwen2.5-1.5B (N1), 105 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run1.log	n1-chips-2026-12/qwen2.5-1.5b/aws-trainium-trn1/aws-trainium-trn1_run1.log	exact	x86-64 CPU (host reference run) vs AWS Trainium (trn1), Qwen2.5-1.5B (N1), 110 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run3.log	n1-chips-2026-12/qwen2.5-1.5b/aws-trainium-trn1/aws-trainium-trn1_run3.log	exact	x86-64 CPU (host reference run) vs AWS Trainium (trn1), Qwen2.5-1.5B (N1), 472 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run4.log	n1-chips-2026-12/qwen2.5-1.5b/aws-trainium-trn1/aws-trainium-trn1_run4.log	exact	x86-64 CPU (host reference run) vs AWS Trainium (trn1), Qwen2.5-1.5B (N1), 480 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-1.5b/nvidia-a10g-aws/nvidia-a10g-aws_run2.log	exact	x86-64 CPU (host reference run) vs NVIDIA A10G 24GB (AWS g5), Qwen2.5-1.5B (N1), 105 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run1.log	n1-chips-2026-12/qwen2.5-1.5b/nvidia-a10g-aws/nvidia-a10g-aws_run1.log	exact	x86-64 CPU (host reference run) vs NVIDIA A10G 24GB (AWS g5), Qwen2.5-1.5B (N1), 110 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run3.log	n1-chips-2026-12/qwen2.5-1.5b/nvidia-a10g-aws/nvidia-a10g-aws_run3.log	exact	x86-64 CPU (host reference run) vs NVIDIA A10G 24GB (AWS g5), Qwen2.5-1.5B (N1), 472 positions
-n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run4.log	n1-chips-2026-12/qwen2.5-1.5b/nvidia-a10g-aws/nvidia-a10g-aws_run4.log	exact	x86-64 CPU (host reference run) vs NVIDIA A10G 24GB (AWS g5), Qwen2.5-1.5B (N1), 480 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run1.log	n1-chips-2026-12/qwen2.5-7b/aws-trainium-trn1/aws-trainium-trn1_run1.log	exact	x86-64 CPU (host reference run) vs AWS Trainium (trn1), Qwen2.5-7B-Instruct (N1), 1464 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/aws-trainium-trn1/aws-trainium-trn1_run2.log	exact	x86-64 CPU (host reference run) vs AWS Trainium (trn1), Qwen2.5-7B-Instruct (N1), 1416 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run3.log	n1-chips-2026-12/qwen2.5-7b/aws-inferentia2/aws-inferentia2_run1.log	exact	x86-64 CPU (host reference run) vs AWS Inferentia2 (inf2), Qwen2.5-7B-Instruct (N1), 3072 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run4.log	n1-chips-2026-12/qwen2.5-7b/aws-inferentia2/aws-inferentia2_run2.log	exact	x86-64 CPU (host reference run) vs AWS Inferentia2 (inf2), Qwen2.5-7B-Instruct (N1), 3024 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-1.5b/aws-inferentia2/aws-inferentia2_run1.log	exact	x86-64 host (reference run) vs AWS Inferentia2 (inf2), Qwen2.5-1.5B (N1), 2048 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-1.5b/aws-inferentia2/aws-inferentia2_run2.log	exact	x86-64 host (reference run) vs AWS Inferentia2 (inf2), Qwen2.5-1.5B (N1), 2048 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run6.log	n1-chips-2026-12/qwen2.5-1.5b/aws-inferentia2/aws-inferentia2_run3.log	exact	x86-64 host (reference run) vs AWS Inferentia2 (inf2), Qwen2.5-1.5B (N1), 2040 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run7.log	n1-chips-2026-12/qwen2.5-1.5b/aws-inferentia2/aws-inferentia2_run4.log	exact	x86-64 host (reference run) vs AWS Inferentia2 (inf2), Qwen2.5-1.5B (N1), 2048 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-1.5b/aws-trainium-trn1/aws-trainium-trn1_run2.log	exact	x86-64 host (reference run) vs AWS Trainium (trn1), Qwen2.5-1.5B (N1), 105 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run1.log	n1-chips-2026-12/qwen2.5-1.5b/aws-trainium-trn1/aws-trainium-trn1_run1.log	exact	x86-64 host (reference run) vs AWS Trainium (trn1), Qwen2.5-1.5B (N1), 110 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run3.log	n1-chips-2026-12/qwen2.5-1.5b/aws-trainium-trn1/aws-trainium-trn1_run3.log	exact	x86-64 host (reference run) vs AWS Trainium (trn1), Qwen2.5-1.5B (N1), 472 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run4.log	n1-chips-2026-12/qwen2.5-1.5b/aws-trainium-trn1/aws-trainium-trn1_run4.log	exact	x86-64 host (reference run) vs AWS Trainium (trn1), Qwen2.5-1.5B (N1), 480 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-1.5b/nvidia-a10g-aws/nvidia-a10g-aws_run2.log	exact	x86-64 host (reference run) vs NVIDIA A10G 24GB (AWS g5), Qwen2.5-1.5B (N1), 105 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run1.log	n1-chips-2026-12/qwen2.5-1.5b/nvidia-a10g-aws/nvidia-a10g-aws_run1.log	exact	x86-64 host (reference run) vs NVIDIA A10G 24GB (AWS g5), Qwen2.5-1.5B (N1), 110 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run3.log	n1-chips-2026-12/qwen2.5-1.5b/nvidia-a10g-aws/nvidia-a10g-aws_run3.log	exact	x86-64 host (reference run) vs NVIDIA A10G 24GB (AWS g5), Qwen2.5-1.5B (N1), 472 positions
+n1-chips-2026-12/qwen2.5-1.5b/x86-64-host-reference/x86-64-host-reference_run4.log	n1-chips-2026-12/qwen2.5-1.5b/nvidia-a10g-aws/nvidia-a10g-aws_run4.log	exact	x86-64 host (reference run) vs NVIDIA A10G 24GB (AWS g5), Qwen2.5-1.5B (N1), 480 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run1.log	n1-chips-2026-12/qwen2.5-7b/aws-trainium-trn1/aws-trainium-trn1_run1.log	exact	x86-64 host (reference run) vs AWS Trainium (trn1), Qwen2.5-7B-Instruct (N1), 1464 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/aws-trainium-trn1/aws-trainium-trn1_run2.log	exact	x86-64 host (reference run) vs AWS Trainium (trn1), Qwen2.5-7B-Instruct (N1), 1416 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run3.log	n1-chips-2026-12/qwen2.5-7b/aws-inferentia2/aws-inferentia2_run1.log	exact	x86-64 host (reference run) vs AWS Inferentia2 (inf2), Qwen2.5-7B-Instruct (N1), 3072 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run4.log	n1-chips-2026-12/qwen2.5-7b/aws-inferentia2/aws-inferentia2_run2.log	exact	x86-64 host (reference run) vs AWS Inferentia2 (inf2), Qwen2.5-7B-Instruct (N1), 3024 positions
 n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run2.log	n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run1.log	exact	Galaxy Z Fold5 (Snapdragon 8 Gen 2) vs Galaxy Z Fold5, Qwen2.5-1.5B (N1), 881 positions
 n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run2.log	n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run3.log	exact	Galaxy Z Fold5 (Snapdragon 8 Gen 2) vs Galaxy Z Fold5, Qwen2.5-1.5B (N1), 881 positions
 n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run2.log	n1-chips-2026-12/qwen2.5-1.5b/snapdragon-x-plus/q15_881_run2.log	exact	Galaxy Z Fold5 (Snapdragon 8 Gen 2) vs Windows 11 ARM64 laptop (Snapdragon X Plus) CPU, Qwen2.5-1.5B (N1), 881 positions
@@ -203,33 +203,33 @@ n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run2.log	n1
 n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run2.log	n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run1.log	exact	Galaxy Z Fold5 vs Google Cloud TPU v5e, Qwen2.5-1.5B (N1), 8 prompts, 881 positions
 n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run2.log	n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run3.log	exact	Galaxy Z Fold5 vs Google Cloud TPU v5e, Qwen2.5-1.5B (N1), 8 prompts, 881 positions
 n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run2.log	n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run2.log	exact	Galaxy Z Fold5 vs Google Cloud TPU v5e, Qwen2.5-1.5B (N1), 8 prompts, 881 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run4.log	subset	x86-64 CPU (host reference run) vs Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A, 107 positions contained in the reference
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run3.log	subset	x86-64 CPU (host reference run) vs Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A, 107 positions contained in the reference
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run1.log	exact	Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 8 vs batch 32, 155 positions
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run4.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run3.log	exact	Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A, batch 8 vs batch 32, 107 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run4.log	subset	x86-64 host (reference run) vs Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A, part 1, 107 positions contained in the reference
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run3.log	subset	x86-64 host (reference run) vs Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A, part 1, 107 positions contained in the reference
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run1.log	exact	Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A, part 2, two runs, 155 positions
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run4.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run3.log	exact	Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A, two runs, 107 positions
 n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run2.log	n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run1.log	exact	Galaxy Z Fold5 vs Google Cloud TPU v6e, Qwen2.5-1.5B (N1), 8 prompts, 881 positions
 n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run2.log	n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run4.log	exact	Galaxy Z Fold5 vs Google Cloud TPU v6e, Qwen2.5-1.5B (N1), 8 prompts, 881 positions
 n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run2.log	n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run2.log	exact	Galaxy Z Fold5 vs Google Cloud TPU v6e, Qwen2.5-1.5B (N1), 8 prompts, 881 positions
 n1-chips-2026-12/qwen2.5-1.5b/galaxy-z-fold5-snapdragon8gen2/q15_881_run2.log	n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run3.log	exact	Galaxy Z Fold5 vs Google Cloud TPU v6e, Qwen2.5-1.5B (N1), 8 prompts, 881 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	subset	x86-64 CPU (host reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, 107 positions contained in the reference
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run8.log	subset	x86-64 CPU (host reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, 107 positions contained in the reference
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run9.log	subset	x86-64 CPU (host reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, 107 positions contained in the reference
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run6.log	subset	x86-64 CPU (host reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, 107 positions contained in the reference
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run7.log	subset	x86-64 CPU (host reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, 107 positions contained in the reference
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	exact	Google Cloud TPU v5e vs v6e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 8, 155 positions
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run3.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 8 vs batch 32, 155 positions
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run4.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 8 vs batch 64, 155 positions
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run1.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 8 vs batch 128, 155 positions
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run2.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 8 vs batch 256, 155 positions
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run4.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	exact	Google Cloud TPU v5e vs v6e, Qwen2.5-7B-Instruct (N1), set A, batch 8, 107 positions
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run8.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, batch 8 vs batch 32, 107 positions
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run9.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, batch 8 vs batch 64, 107 positions
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run6.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, batch 8 vs batch 128, 107 positions
-n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run7.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, batch 8 vs batch 256, 107 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run2.log	exact	x86-64 CPU (host reference run) vs Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 8, 155 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run1.log	exact	x86-64 CPU (host reference run) vs Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 32, 155 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	exact	x86-64 CPU (host reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 8, 155 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run3.log	exact	x86-64 CPU (host reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 32, 155 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run4.log	exact	x86-64 CPU (host reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 64, 155 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run1.log	exact	x86-64 CPU (host reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 128, 155 positions
-n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run2.log	exact	x86-64 CPU (host reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A greedy 16, batch 256, 155 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	subset	x86-64 host (reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 1, 107 positions contained in the reference
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run8.log	subset	x86-64 host (reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 1, 107 positions contained in the reference
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run9.log	subset	x86-64 host (reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 1, 107 positions contained in the reference
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run6.log	subset	x86-64 host (reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 1, 107 positions contained in the reference
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run7.log	subset	x86-64 host (reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 1, 107 positions contained in the reference
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run2.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	exact	Google Cloud TPU v5e vs v6e, Qwen2.5-7B-Instruct (N1), set A, part 2, 155 positions
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run3.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 2, two runs, 155 positions
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run4.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 2, two runs, 155 positions
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run1.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 2, two runs, 155 positions
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run2.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 2, two runs, 155 positions
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run4.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	exact	Google Cloud TPU v5e vs v6e, Qwen2.5-7B-Instruct (N1), set A, part 1, 107 positions
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run8.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, two runs, 107 positions
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run9.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, two runs, 107 positions
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run6.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, two runs, 107 positions
+n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run10.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run7.log	exact	Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, two runs, 107 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run2.log	exact	x86-64 host (reference run) vs Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A, part 2, 155 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e/google-cloud-tpu-v5e_run1.log	exact	x86-64 host (reference run) vs Google Cloud TPU v5e, Qwen2.5-7B-Instruct (N1), set A, part 2, 155 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run5.log	exact	x86-64 host (reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 2, 155 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run3.log	exact	x86-64 host (reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 2, 155 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run4.log	exact	x86-64 host (reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 2, 155 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run1.log	exact	x86-64 host (reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 2, 155 positions
+n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run2.log	exact	x86-64 host (reference run) vs Google Cloud TPU v6e, Qwen2.5-7B-Instruct (N1), set A, part 2, 155 positions
