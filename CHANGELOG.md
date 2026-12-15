@@ -1,5 +1,10 @@
 # Changelog
 
+
+## Unreleased (evidence cleanup, 2026-12-16)
+
+* The evidence cards under `evidence/` now state only the chip or device, the PASS result, the pinned and reference digests, the date and how to self-verify. Run-detail descriptions, build listings, internal counters and local self-test logs were removed. The bit-match digests, the pins and the verdicts are unchanged, and `idemcore-verify samples` is unchanged. A publication check (`.github/workflows/redline.yml`) now scans `evidence/` and `README.md` on every push and pull request.
+
 ## Unreleased (docs, 2026-12-15)
 
 * README: the expected output of `idemcore-verify samples` on a clone of `main` is now `checked 235 logs (998935 rows) and 234 pairs`, as printed by the current `main` (the earlier text, 213 logs and 201 pairs, predated later sample additions). No code change.
