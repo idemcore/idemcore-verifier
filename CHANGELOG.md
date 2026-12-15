@@ -48,7 +48,7 @@
 ## Unreleased (samples, 2026-11-22)
 
 * `samples/` adds format v2 logs from an AMD Instinct MI350X (measured 2026-11-22): Qwen2.5-0.5B 8-bit W3260, Qwen2.5-7B 4-bit (g) W512
-  and batched W128 (B = 1–64), Qwen2.5-7B 4-bit (h) W64 and batched B = 8–128,
+  and batched W128, Qwen2.5-7B 4-bit (h) W64 and batched,
   and Idemcore 27B and 35B (MoE) short, eval and dec test sets. 27B matches
   the shared A100, H200, 3090 and 5090 set; 35B matches A100. Self-check:
   149 logs, 927,556 rows, 154 pairs. No code change.
@@ -104,7 +104,7 @@
 
 ## 0.3.6 (2026-11-11)
 
-* New public logs: Qwen2.5-7B 4-bit (h), 256 generations (temperature 0.7, top-k 50, top-p 0.90, 128 new positions) on NVIDIA A10, L40S, A100, H100, H200, RTX PRO 6000, L4 and B200. Every log has `ALL 8774afd4535d0cb7`. All 7 pairs against the A10 log are identical (37,800 rows each, including the checked prompt positions).
+* New public logs: Qwen2.5-7B 4-bit (h), 256 generations on NVIDIA A10, L40S, A100, H100, H200, RTX PRO 6000, L4 and B200. Every log has `ALL 8774afd4535d0cb7`. All 7 pairs against the A10 log are identical (37,800 rows each, including the checked prompt positions).
 * The well-formedness check on an optional legacy field no longer applies a fixed upper limit. Log format unchanged; existing logs and hashes are unaffected.
 
 ## 0.3.5 (2026-11-11)

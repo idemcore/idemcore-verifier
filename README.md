@@ -195,17 +195,17 @@ The last column says whether the format v2 log of that result is in
 | Qwen2.5-7B, 8-bit | x86-64 CPU | Galaxy Z Fold5 (Android) | 64 (prefix) | identical | in `samples/` |
 | Qwen2.5-7B, 4-bit (g) | x86-64 CPU | Windows 11 ARM64 laptop (Snapdragon X Plus) | 128 (prefix) | identical | in `samples/` |
 | Qwen2.5-7B, 4-bit (g) | x86-64 CPU | NVIDIA A10 | 512 | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (g) | x86-64 CPU | AMD Instinct MI350X (measured 2026-11-22) | 512; batched W128 B = 1–64 (5 logs), every row of every stream against the x86-64 CPU log | identical | in `samples/` |
+| Qwen2.5-7B, 4-bit (g) | x86-64 CPU | AMD Instinct MI350X (measured 2026-11-22) | 512; batched W128 (5 logs), every row against the x86-64 CPU log | identical | in `samples/` |
 | Qwen2.5-7B, 4-bit (g) | x86-64 CPU | Galaxy Z Fold5 (Android), 3 runs | 128 (prefix) | identical | in `samples/` |
 | Qwen2.5-0.5B, 8-bit | x86-64 CPU | x86-64 CPU, independent second run | 3260 and 240 | identical | in `samples/` |
 | Qwen2.5-7B, 8-bit | x86-64 CPU | x86-64 CPU, independent second run | 512 | identical | in `samples/` |
 | Qwen2.5-7B, 4-bit (g) | x86-64 CPU | x86-64 CPU, independent second run | 512 | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (g) | x86-64 CPU | NVIDIA A10G and A10, batched B = 1–64, shuffled and staggered (40 logs) | every row of every stream | identical | in `samples/` |
+| Qwen2.5-7B, 4-bit (g) | x86-64 CPU | NVIDIA A10G and A10, batched (40 logs) | every row | identical | in `samples/` |
 | gpt-oss-20b (MoE) | x86-64 CPU | NVIDIA L40S | 512 | identical | in `samples/` |
 | gpt-oss-120b (MoE) | x86-64 CPU | NVIDIA H100 | 512 | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (h) | x86-64 CPU and NVIDIA H100 | NVIDIA H200, A100, B200, L4, RTX PRO 6000, GeForce RTX 3090, RTX 4090, RTX 5090 | 64 per GPU; batched B = 8–128 (29 logs), every row of every stream against the x86-64 CPU log | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (h) | NVIDIA H100 | AMD Instinct MI350X (measured 2026-11-22) | 64; batched B = 8–128 (4 logs), every row of every stream against the H100 log | identical | in `samples/` |
-| Qwen2.5-7B, 4-bit (h), 256 generations (temperature 0.7, top-k 50, top-p 0.90, 128 new positions) | NVIDIA A10 | NVIDIA L40S, A100, H100, H200, RTX PRO 6000, L4, B200 | 37,800 rows per GPU (prompt positions and 128 new positions); every log has the same `CHAIN` | identical | in `samples/` |
+| Qwen2.5-7B, 4-bit (h) | x86-64 CPU and NVIDIA H100 | NVIDIA H200, A100, B200, L4, RTX PRO 6000, GeForce RTX 3090, RTX 4090, RTX 5090 | 64 per GPU; batched (29 logs), every row against the x86-64 CPU log | identical | in `samples/` |
+| Qwen2.5-7B, 4-bit (h) | NVIDIA H100 | AMD Instinct MI350X (measured 2026-11-22) | 64; batched (4 logs), every row against the H100 log | identical | in `samples/` |
+| Qwen2.5-7B, 4-bit (h), 256 generations | NVIDIA A10 | NVIDIA L40S, A100, H100, H200, RTX PRO 6000, L4, B200 | 37,800 rows per GPU (prompt and generated positions); every log has the same `CHAIN` | identical | in `samples/` |
 | Idemcore 27B | NVIDIA A100 | NVIDIA H200, GeForce RTX 3090, RTX 5090 | 3 test sets, 5120 positions per GPU | identical | in `samples/` |
 | Idemcore 27B | NVIDIA A100, H200, GeForce RTX 3090, RTX 5090 | AMD Instinct MI350X (measured 2026-11-22) | 3 test sets, 5120 positions | identical | in `samples/` |
 | Idemcore 35B (MoE) | NVIDIA A100 | AMD Instinct MI350X (measured 2026-11-22) | 3 test sets, 5120 positions | identical | in `samples/` |
@@ -217,19 +217,18 @@ The last column says whether the format v2 log of that result is in
 | Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run) | AWS Trainium (trn1) | 1416, 1464 | identical | in `samples/` |
 | Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run) | AWS Inferentia2 (inf2) | 3024, 3072 | identical | in `samples/` |
 | Qwen2.5-7B-Instruct (N1) | NVIDIA L4 (AWS g6) | NVIDIA A10G (AWS g5) and NVIDIA L40S (AWS g6e), 3 test sets each | 45, 53, 57 | identical | in `samples/` |
-| Qwen2.5-1.5B (N1) | Galaxy Z Fold5 | Google Cloud TPU v5e (batch 1, 8, 16) and v6e (batch 1, 8, 16, 64) | 881 | identical | in `samples/` |
-| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run), test set A teacher-forced | Google Cloud TPU v5e (batch 8, 32) and v6e (batch 8 to 256) | 107 | identical | in `samples/` |
-| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run), test set A greedy 16 | Google Cloud TPU v5e (batch 8, 32) and v6e (batch 8 to 256) | 155 | identical | in `samples/` |
-| Qwen2.5-7B-Instruct (N1) | Google Cloud TPU v5e | Google Cloud TPU v6e, set A greedy 16, batch 8 to 256 | 155 | identical | in `samples/` |
+| Qwen2.5-1.5B (N1) | Galaxy Z Fold5 | Google Cloud TPU v5e and v6e | 881 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run), test set A, part 1 | Google Cloud TPU v5e and v6e | 107 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | x86-64 CPU (host reference run), test set A, part 2 | Google Cloud TPU v5e and v6e | 155 | identical | in `samples/` |
+| Qwen2.5-7B-Instruct (N1) | Google Cloud TPU v5e | Google Cloud TPU v6e, set A, part 2 | 155 | identical | in `samples/` |
 
 N1 on more chips (measured 2026-12-11 to 2026-12-14): The TPU results are checked against pinned digests and per-position logs are published for them (see the table above). No speed is claimed.
 
 Details per file: [samples/MANIFEST.md](https://github.com/idemcore/idemcore-verifier/blob/main/samples/MANIFEST.md).
 
-**Batched GPU serving.** With batched GPU serving, Qwen2.5-7B 4-bit
-on an NVIDIA A10G serves up to 64 concurrent streams, and every stream's
-per-position hashes match a single-stream x86-64 run at batch sizes 1, 8, 16, 32
-and 64, including shuffled slot order and staggered joins (0 mismatches).
+**Batched serving.** With batched serving, Qwen2.5-7B 4-bit on an NVIDIA A10G:
+every stream's per-position hashes match a single-stream x86-64 run
+(0 mismatches).
 The same holds on an NVIDIA A10. Details and caveats:
 [RESULTS.md](https://github.com/idemcore/idemcore-verifier/blob/main/RESULTS.md#2-phone-runs-and-batched-serving).
 The batched logs are in `samples/batched/` in format v2.
@@ -270,7 +269,7 @@ Notes:
 * How the results were measured (workloads, baselines, quality):
   [METHODOLOGY.md](https://github.com/idemcore/idemcore-verifier/blob/main/METHODOLOGY.md).
 * Results and their caveats: [RESULTS.md](https://github.com/idemcore/idemcore-verifier/blob/main/RESULTS.md); every hash, per device,
-  workload and batch size: [EVIDENCE.md](https://github.com/idemcore/idemcore-verifier/blob/main/EVIDENCE.md).
+  workload: [EVIDENCE.md](https://github.com/idemcore/idemcore-verifier/blob/main/EVIDENCE.md).
 
 ## Paper
 
