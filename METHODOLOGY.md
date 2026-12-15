@@ -14,7 +14,7 @@ Everything here can be reproduced with public tools. The numbers in
   true next input is fed back), so all engines see identical inputs and the
   logs line up by `(payload, position)`.
 * **Qwen2.5-7B-Instruct, 4-bit (h), 256 generations:** 64 prompts × 4 seeds
-  (1001, 1002, 1003, 1004), temperature 0.7, top-k 50, top-p 0.90, exactly
+  (1001, 1002, 1003, 1004), exactly
   128 new positions per generation. Each log also includes the checked prompt positions; prompts differ in length, so each generation has 144–151 rows and each file has 37,800 rows.
   Logs line up by `(generation, position)`.
   This is a generate-and-compare workload, not teacher forcing. An additional

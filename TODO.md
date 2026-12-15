@@ -1,8 +1,7 @@
 # TODO
 
-* **NVIDIA H100, batched.** Run Qwen2.5-7B 4-bit (g) batched at B = 1, 8, 16,
-  32, 64 with shuffled and staggered schedules; add the logs under
-  `samples/batched/qwen2.5-7b-int4-g/nvidia_h100/` (format v2), rows to
+* **NVIDIA H100, batched.** Run Qwen2.5-7B 4-bit (g) batched; add the logs under
+  `samples/batched/qwen2.5-7b-int4-g/nvidia_h100/` (format v2, neutral names `nvidia_h100_runNN.log.gz`), rows to
   `HASHES.tsv` and `PAIRS.tsv`, and the result to EVIDENCE.md.
 * **More models.** Qwen2.5-1.5B (or 0.5B) and a ~14B model with the same
   cross-device and batched evidence.
