@@ -307,6 +307,32 @@ class Keys(unittest.TestCase):
         rc, out, err = run("keys", "--json", p)
         self.assertNotIn(canary, out + err)
 
+    def test_each_private_member_name_rejected_and_never_printed(self):
+        canary = "CANARY-private-part-9876543210"
+        self.assertEqual(K.PRIVATE_MEMBERS, ("d", "p", "q", "dp", "dq", "qi", "oth", "k"))
+        for name in K.PRIVATE_MEMBERS:
+            for val in (canary, "", None, 7, [{"r": canary}]):
+                k = self.key()
+                k[name] = val
+                with self.subTest(name=name, val=val):
+                    e, w, _ = K.check_key(k)
+                    self.assertTrue(any("private member" in x and name in x for x in e))
+                    self.assertNotIn(canary, " ".join(e + w))
+                    e2, _ = K.check_key_set({"keys": [self.key(), k]})
+                    self.assertTrue(e2)
+                    self.assertNotIn(canary, " ".join(e2))
+            p = tmp(json.dumps({"keys": [self.key(**{name: canary})]}))
+            rc, out, err = run("keys", p)
+            self.assertEqual(rc, 1)
+            self.assertNotIn(canary, out + err)
+        k = self.key()
+        k.update({"p": "x", "k": "y"})
+        e, _, _ = K.check_key(k)
+        self.assertEqual(len(e), 1)
+        self.assertIn("(p, k)", e[0])
+        # a member name next to the eight is not a private member
+        self.assertEqual(K.check_key(self.key(ext="x"))[0], [])
+
     def test_key_set_shapes(self):
         for bad in (None, [], {}, {"keys": None}, {"keys": {}}, {"keys": [5]}, {"keys": [{}]}):
             with self.subTest(bad=bad):

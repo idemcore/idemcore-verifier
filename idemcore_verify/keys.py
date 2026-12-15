@@ -5,7 +5,7 @@
   must be `ed25519:` plus the first 16 hex digits of SHA-256 of the key bytes (it must match the key).
 * `x` must be canonical base64url (no padding, no spare bits set). A non-canonical value is accepted with
   the warning T-6 in the 0.5 line and rejected from 1.0.0.
-* A private member (`d`, with any value, also null or empty) makes the key invalid. The value is never printed.
+* A private member (`d`, `p`, `q`, `dp`, `dq`, `qi`, `oth` or `k`, with any value, also null or empty) makes the key invalid. The value is never printed.
 * A key set with no key is accepted with the warning T-7 in the 0.5 line and rejected from 1.0.0.
 """
 from __future__ import annotations
@@ -34,14 +34,19 @@ def key_id_of(raw: bytes) -> str:
     return "ed25519:" + hashlib.sha256(raw).hexdigest()[:16]
 
 
+# F-10: a public key holds none of these members (RFC 7517 / 7518 private-key members of any key type).
+PRIVATE_MEMBERS = ("d", "p", "q", "dp", "dq", "qi", "oth", "k")
+
+
 def check_key(jwk: Any, label: str = "key") -> Tuple[List[str], List[str], Optional[bytes]]:
     """(errors, warnings, key bytes or None)."""
     errs: List[str] = []
     warns: List[str] = []
     if not isinstance(jwk, dict):
         return [f"{label} is not a JSON object"], warns, None
-    if "d" in jwk:
-        errs.append(f"{label} has a private member (d); a public key set holds no private part")
+    present = [m for m in PRIVATE_MEMBERS if m in jwk]      # names only; a value is never printed
+    if present:
+        errs.append(f"{label} has a private member ({', '.join(present)}); a public key set holds no private part")
     if jwk.get("kty") != "OKP":
         errs.append(f"{label}: kty must be OKP")
     if jwk.get("crv") != "Ed25519":

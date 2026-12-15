@@ -140,7 +140,7 @@ A few stricter rules are accepted with a warning in the 0.5 line and rejected fr
 
 Check a public key (or a key set) with `python3 -m idemcore_verify keys keys.json`: a
 `kid` may be absent but must match the key when present, `x` is canonical base64url,
-and a private member makes the file invalid (its value is never printed).
+and a private member (d, p, q, dp, dq, qi, oth or k) makes the file invalid (its value is never printed).
 
 ### Install as a package
 

@@ -13,7 +13,7 @@ Nothing here is released, tagged or published. The version string is 0.5.0.dev0.
 * F-03: `prompt_tokens`, `output_tokens` or `variant` above 2^53-1.
 * F-07: an `issued_at` that is not a real calendar date and time (a leap second,
   :60, is allowed).
-* F-10: a private member (`d`, any value) in a public key; the value is never printed.
+* F-10: a private member (`d`, `p`, `q`, `dp`, `dq`, `qi`, `oth` or `k`, any value) in a public key; the value is never printed.
 * W-03, W-05: kept as tests (a keyword line before FORMAT; a log with no position).
 * A key_id or signature that does not match its format (N-01).
 
