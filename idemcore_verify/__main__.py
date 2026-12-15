@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Command line: python -m idemcore_verify {check,compare,check-batch,compare-batch,samples,receipt} ..."""
+"""Command line: python -m idemcore_verify {check,compare,check-batch,compare-batch,samples,keys,receipt} ..."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,8 @@ import sys
 from .core import (check_batch_log, check_log, compare_batch, compare_logs, parse_batch_log, parse_log)
 from . import __version__
 from .samples import run_samples
-from .receipt_r6 import check_receipt, load_receipt_and_log
+from .keys import check_key_set, check_key, decode_b64url, key_id_of
+from .receipt_r6 import EXPERIMENTAL_MESSAGE, check_receipt, load_receipt_document
 
 
 def _print_check(path, res, as_json):
@@ -25,6 +26,23 @@ def _print_check(path, res, as_json):
           f"CHAIN {res.chain_claimed} (recomputed {res.chain_recomputed})")
     for e in res.errors[:20]:
         print(f"     - {e}")
+    _print_warnings(res.warnings)
+
+
+def _pick_key(keys, receipt):
+    """The key whose key id (computed from x; kid may be absent) is the receipt's key_id, else the first key."""
+    want = receipt.get("key_id") if isinstance(receipt, dict) else None
+    keys = [x for x in keys if isinstance(x, dict)] if isinstance(keys, list) else []
+    for x in keys:
+        raw, _ = decode_b64url(x.get("x"))
+        if raw is not None and key_id_of(raw) == want:
+            return x
+    return keys[0] if keys else None
+
+
+def _print_warnings(warnings):
+    for w in warnings[:20]:
+        print(f"     ! warning {w}")
 
 
 def main(argv=None) -> int:
@@ -35,6 +53,8 @@ def main(argv=None) -> int:
     c = sub.add_parser("check", help="validate a log and recompute its CHAIN")
     c.add_argument("logs", nargs="+")
     c.add_argument("--json", action="store_true")
+    c.add_argument("--strict", action="store_true",
+                   help="treat a transition warning (T-1 .. T-7) as a failure, as 1.0.0 will")
     m = sub.add_parser("compare", help="compare a candidate log against a reference log")
     m.add_argument("reference")
     m.add_argument("candidate")
@@ -49,27 +69,62 @@ def main(argv=None) -> int:
                         "samples/HASHES.tsv and re-check every pair in samples/PAIRS.tsv")
     sm.add_argument("--dir", default=None, help="samples directory (default: ./samples)")
     sm.add_argument("-v", "--verbose", action="store_true", help="print one line per file and pair")
-    rc = sub.add_parser("receipt", help="check an r6-draft receipt against its format v2 log (log_chain, positions; "
-                        "signature too with --key, which needs the cryptography package)")
+    kp = sub.add_parser("keys", help="check a public key set (JWKS) or one key (JWK): kid optional but must "
+                        "match, canonical base64url, no private member")
+    kp.add_argument("keys")
+    kp.add_argument("--json", action="store_true")
+    kp.add_argument("--strict", action="store_true", help="treat a transition warning as a failure")
+    rc = sub.add_parser("receipt", help="EXPERIMENTAL (needs --experimental-r6): check an r6-draft receipt against "
+                        "its format v2 log (log_chain, positions; signature too with --key, which needs the "
+                        "cryptography package)")
+    rc.add_argument("--experimental-r6", action="store_true",
+                    help="allow the r6-draft check (off by default; r6-draft is outside the 1.0 line)")
+    rc.add_argument("--strict", action="store_true", help="treat a transition warning as a failure")
     rc.add_argument("receipt", help="receipt JSON, or an API/share JSON response that has receipt and log_text")
     rc.add_argument("log", nargs="?", help="format v2 log file (omit when the JSON has log_text)")
     rc.add_argument("--key", help="public key JWK (or JWKS) file for the signature check")
     rc.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
 
-    if a.cmd == "receipt":
+    if a.cmd == "keys":
         try:
-            receipt, log_text = load_receipt_and_log(a.receipt, a.log)
+            with open(a.keys, encoding="utf-8") as f:
+                doc = json.load(f)
+        except (OSError, ValueError) as e:
+            print(f"FAIL {a.keys}: {e}")
+            return 1
+        if isinstance(doc, dict) and "keys" in doc:
+            kerrs, kwarns = check_key_set(doc)
+        else:
+            kerrs, kwarns, _ = check_key(doc)
+        ok = not kerrs and not (a.strict and kwarns)
+        if a.json:
+            print(json.dumps({"file": a.keys, "ok": not kerrs, "errors": kerrs, "warnings": kwarns}))
+        else:
+            print(f"{'OK  ' if ok else 'FAIL'} {a.keys}")
+            for e in kerrs[:20]:
+                print(f"     - {e}")
+            _print_warnings(kwarns)
+        return 0 if ok else 1
+
+    if a.cmd == "receipt":
+        if not a.experimental_r6:
+            print(f"idemcore-verify: {EXPERIMENTAL_MESSAGE}", file=sys.stderr)
+            return 2
+        try:
+            receipt, log_text, parse_warnings = load_receipt_document(a.receipt, a.log)
             jwk = None
             if a.key:
                 with open(a.key, encoding="utf-8") as f:
                     k = json.load(f)
                 keys = k.get("keys", [k]) if isinstance(k, dict) else k
-                jwk = next((x for x in keys if isinstance(receipt, dict) and x.get("kid") == receipt.get("key_id")), keys[0])
+                jwk = _pick_key(keys, receipt)
+                if jwk is None:
+                    raise ValueError("the key file holds no key")
         except (OSError, ValueError) as e:
             print(f"FAIL {a.receipt}: {e}")
             return 1
-        res = check_receipt(receipt, log_text, jwk)
+        res = check_receipt(receipt, log_text, jwk, experimental=True, extra_warnings=parse_warnings)
         if a.json:
             print(json.dumps({"file": a.receipt, **dataclasses.asdict(res)}))
         else:
@@ -77,7 +132,8 @@ def main(argv=None) -> int:
                   f"(log CHAIN recomputed {res.chain_recomputed}), {res.positions} positions, signature {res.signature}")
             for e in res.errors[:20]:
                 print(f"     - {e}")
-        return 0 if res.ok else 1
+            _print_warnings(res.warnings)
+        return 0 if res.ok and not (a.strict and res.warnings) else 1
 
     if a.cmd == "samples":
         d = a.dir or ("samples" if os.path.isdir("samples") else
@@ -95,7 +151,7 @@ def main(argv=None) -> int:
         for p in a.logs:
             r = check_log(parse_log(p))
             _print_check(p, r, a.json)
-            ok &= r.ok
+            ok &= r.ok and not (a.strict and r.warnings)
         return 0 if ok else 1
 
     if a.cmd == "check-batch":

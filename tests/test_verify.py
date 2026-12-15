@@ -24,7 +24,7 @@ def lines_of(text):
 
 class Format(unittest.TestCase):
     def test_version(self):
-        self.assertEqual(__version__, "0.4.0")
+        self.assertEqual(__version__, "0.5.0.dev0")
 
     def test_empty_digest(self):
         self.assertEqual(EMPTY_DIGEST, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
