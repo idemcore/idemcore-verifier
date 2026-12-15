@@ -259,8 +259,8 @@ Chips and devices on which the N1 engine produced output bit-identical to the pi
 | AMD | Instinct MI350X | bit-identical | per-position logs: [samples/](samples/), [EVIDENCE.md](EVIDENCE.md) |
 | NVIDIA | T4, A10, A10G, L4, L40S, A100, H100, H200, B200, RTX PRO 6000, GeForce RTX 3090, RTX 4090, RTX 5090 (each on the workloads listed in [EVIDENCE.md](EVIDENCE.md)) | bit-identical | per-position logs: [samples/](samples/), [EVIDENCE.md](EVIDENCE.md); AWS A10G, L4, L40S: [samples/n1-chips-2026-12](samples/n1-chips-2026-12) |
 | AWS | Trainium (trn1), Inferentia2 (inf2) | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b) |
-| Google | Cloud TPU v5e | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e) |
-| Google | Cloud TPU v6e | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v6e), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e) |
+| Google | Cloud TPU v5e | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v5e), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v5e); verdicts, pins and checksums: [evidence/google-tpu-v5e-2026-12-15](evidence/google-tpu-v5e-2026-12-15) |
+| Google | Cloud TPU v6e | bit-identical | per-position logs: [qwen2.5-1.5b](samples/n1-chips-2026-12/qwen2.5-1.5b/google-cloud-tpu-v6e), [qwen2.5-7b](samples/n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e); verdicts, pins and checksums: [evidence/google-tpu-v6e-2026-12-15](evidence/google-tpu-v6e-2026-12-15) |
 | AMD | Instinct MI300X and MI350X (Qwen3.8-27B, N1 v1.0) | bit-identical to the pinned reference | per-position logs: [424-position set](samples/n1-v1.0-qwen3.8-27b) (equal to the NVIDIA H100 log), [qual512 set, 4096 positions](samples/n1-v1.0-qwen3.8-27b-qual512) |
 
 Notes:

@@ -126,7 +126,7 @@ against another published log).
 | Qwen2.5-7B-Instruct (N1) | AWS Trainium (trn1) | 1416, 1464 | identical |
 | Qwen2.5-7B-Instruct (N1) | AWS Inferentia2 (inf2) | 3024, 3072 | identical |
 | Qwen2.5-7B-Instruct (N1) | NVIDIA L4, A10G and L40S (AWS), 3 test sets | 45, 53, 57 | identical |
-| Qwen2.5-1.5B and 7B-Instruct (N1) | Google Cloud TPU v6e and v5e | batches up to 256 | identical to the pinned digests (no per-position log published) |
+| Qwen2.5-1.5B and 7B-Instruct (N1) | Google Cloud TPU v6e and v5e | batches up to 256 | identical to the pinned digests; per-position logs in [samples/](samples/n1-chips-2026-12) and verdicts in [evidence/google-tpu-v5e-2026-12-15](evidence/google-tpu-v5e-2026-12-15), [evidence/google-tpu-v6e-2026-12-15](evidence/google-tpu-v6e-2026-12-15) |
 
 These are bit-exactness
 results only; no speed is claimed.

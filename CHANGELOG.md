@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (evidence, 2026-12-15, Google TPU)
+
+* `evidence/google-tpu-v5e-2026-12-15/` and `evidence/google-tpu-v6e-2026-12-15/` add the verdicts, pinned values, checksums and a scrubbed result summary for N1 on one Google Cloud TPU v5e chip and one TPU v6e chip: Qwen2.5-1.5B (881 positions, batches of 1 to 64) and Qwen2.5-7B-Instruct (test set A, batches of 8 to 256), every chain equal to its pin, with a flipped-weight-bit negative control. The per-position format v2 logs are the ones already in `samples/n1-chips-2026-12/` (their SHA-256 are in each folder's `LOGS.sha256`); `idemcore-verify samples` is unchanged. Timings, throughput, host, project and zone identifiers were removed. Bit-exactness only, no speed claimed; one chip each.
+* RESULTS no longer says that no per-position log is published for the TPU; the logs have been in `samples/` since the earlier TPU commit.
+
 ## Unreleased (evidence, 2026-12-15)
 
 * `samples/HASHES.tsv` and `samples/PAIRS.tsv` now also list the ten per-position format v2 phone logs in `evidence/` (Google Tensor G1 to G4 x4, Samsung Exynos x5, MediaTek MT6891Z x1), referenced as `../evidence/...`, each paired with the Galaxy Z Fold5 log. `idemcore-verify samples` now reports 211 logs (989017 rows) and 199 pairs. The Apple M2, Intel Xeon 6 and AWS Graviton folders hold phase logs, not format v2 logs, and are not part of `samples/`.
