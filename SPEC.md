@@ -37,10 +37,26 @@ Rules:
   Comment lines (`#`) may precede it.
 * Position lines are in **canonical form**: decimal `pi` and `j` without
   leading zeros, lowercase hex, exactly one space between fields, no
-  trailing spaces. Lines end in LF.
+  trailing spaces. Every line ends in LF, the last line too.
+* A log holds printable ASCII (0x20 to 0x7E) and LF. A control character
+  (NUL, DEL, tab), a byte order mark or any other non-ASCII character is not
+  valid, in comments too.
 * A `(pi, j)` pair appears at most once.
 * Exactly one `CHAIN` line. Five- or six-field position lines, 16-hex digests
   and `ALL` / `SEAL` lines are not valid in a v2 log.
+
+### Transition profile (0.5 line)
+
+A few stricter rules are accepted with a warning in the 0.5 line and rejected
+from 1.0.0. The check result lists each one under `warnings`, starting with its id.
+
+| id | rule | 0.5 line | 1.0.0 |
+|---|---|---|---|
+| T-1 | no empty line in a log | accept with warning | reject |
+| T-2 | `pi` and `j` are at most 2^53-1 | accept with warning | reject |
+
+The same ids T-3 to T-7 apply to receipts and key sets; see the README and
+CHANGELOG.md. `idemcore-verify check --strict` already treats a warning as a failure.
 
 ### Chain
 

@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.5.0 (draft, not released; transition profile and immediate fixes)
+
+Nothing here is released, tagged or published. The version string is 0.5.0.dev0.
+
+**Rejected now** (these were already required or every checker rejects them):
+
+* F-01: a log that does not end in a line feed.
+* F-12: a log with a control character, a byte order mark or another non-ASCII
+  character (comments and keyword lines included).
+* F-02: `output_text_hash` that is not 64 lowercase hex digits.
+* F-03: `prompt_tokens`, `output_tokens` or `variant` above 2^53-1.
+* F-07: an `issued_at` that is not a real calendar date and time (a leap second,
+  :60, is allowed).
+* F-10: a private member (`d`, any value) in a public key; the value is never printed.
+* W-03, W-05: kept as tests (a keyword line before FORMAT; a log with no position).
+* A key_id or signature that does not match its format (N-01).
+
+**Accepted with a warning** (new `warnings` list in the result, each entry starts with
+its id; rejected from 1.0.0; `--strict` makes it a failure now):
+
+* T-1 an empty line in a log; T-2 a log index above 2^53-1;
+* T-3 a duplicate JSON key or a whole number written with a fraction part or exponent;
+* T-4 an empty receipt_id, model_id, engine_build or engine_version; T-5 a negative variant;
+* T-6 a signature or key value that is not canonical base64url; T-7 a key set with no key.
+
+**Key rules (A6)** in the new `idemcore_verify.keys` module and `keys` command: `kid` may be
+absent and must match the key when present; `x` is canonical base64url (T-6).
+The audit export root count rule (last_seq - first_seq + 1, checked against the events present
+when the export holds the whole span) needs an audit export check, which this package does not have.
+
+**r6-draft is experimental and off by default (A10).** `receipt_r6.py` stays in the package. Its
+check functions need `experimental=True`, the command needs `--experimental-r6` (exit status 2
+without it). Nothing is deleted.
+
+**API.** `check_log` and `CheckResult` carry `warnings`; new `parse_log_text`, `warning_ids`,
+`parse_receipt_json`, `check_receipt_text`, `load_receipt_document`, `keys.check_key`, `keys.check_key_set`.
+`parse_log` now reads the whole text, so the final-LF rule applies to files.
+When the lines are given already split, pass them without line terminators; the final-LF rule
+does not apply to pre-split lines.
 
 ## Unreleased (evidence cleanup, 2026-12-16)
 
