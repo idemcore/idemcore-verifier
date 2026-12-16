@@ -84,7 +84,7 @@ class ReceiptCheck:
 
 def _calendar_ok(m: "re.Match[str]") -> bool:
     y, mo, d, h, mi, s = (int(m.group(i)) for i in range(1, 7))
-    if not (1 <= mo <= 12 and h <= 23 and mi <= 59 and s <= 60):
+    if not (1 <= y and 1 <= mo <= 12 and h <= 23 and mi <= 59 and s <= 60):  # year 0001..9999 (0000 is rejected)
         return False
     leap = (y % 4 == 0 and y % 100 != 0) or y % 400 == 0
     days = (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[mo - 1]
