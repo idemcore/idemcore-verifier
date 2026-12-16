@@ -35,6 +35,21 @@ LEGACY_MESSAGE = ("not a format v2 log (no 'FORMAT idemcore-log/v2' line): this 
                   "earlier format, which this verifier no longer checks; use the re-issued format v2 "
                   "log of the same run")
 
+MAX_SAFE = 9007199254740991  # 2^53 - 1: the largest whole number every JSON reader holds exactly
+
+TRANSITION_NOTE = "accepted in the 0.5 line with this warning; rejected from 1.0.0"
+
+
+def transition_warning(wid: str, message: str) -> str:
+    """A warning string starts with its transition id (T-1 .. T-7), then a colon."""
+    return f"{wid}: {message} ({TRANSITION_NOTE})"
+
+
+def warning_ids(warnings: Iterable[str]) -> List[str]:
+    """The sorted transition ids named in a list of warnings."""
+    return sorted({w.split(":", 1)[0] for w in warnings})
+
+
 _DEC = re.compile(r"(0|[1-9][0-9]*)\Z")
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 
@@ -97,7 +112,8 @@ class PositionLine:
         return canonical_line(self.pi, self.j, self.h, self.hc)
 
 
-def _parse_position(fields: List[str], n: int, errors: List[str]) -> Optional[PositionLine]:
+def _parse_position(fields: List[str], n: int, errors: List[str],
+                    warnings: Optional[List[str]] = None) -> Optional[PositionLine]:
     if len(fields) != 4:
         errors.append(f"line {n}: expected 4 fields '<pi> <j> <h> <hc>', got {len(fields)}")
         return None
@@ -108,18 +124,32 @@ def _parse_position(fields: List[str], n: int, errors: List[str]) -> Optional[Po
     if not (_HEX64.match(h) and _HEX64.match(hc)):
         errors.append(f"line {n}: h and hc must be 64 lowercase hex digits")
         return None
+    if warnings is not None and (int(pi) > MAX_SAFE or int(j) > MAX_SAFE):
+        warnings.append(transition_warning("T-2", f"line {n}: pi or j above 2^53-1"))
     return PositionLine(int(pi), int(j), h, hc, n)
 
 
-def _header_and_body(lines: List[str], errors: List[str]):
-    """Yield (lineno, fields) for non-comment lines after checking the FORMAT line."""
+def _printable(raw: str) -> bool:
+    return all(0x20 <= ord(c) <= 0x7E for c in raw)
+
+
+def _header_and_body(lines: List[str], errors: List[str], warnings: Optional[List[str]] = None):
+    """Yield (lineno, fields) for non-comment lines after checking the FORMAT line.
+    Empty lines are skipped with a T-1 warning. Any character outside printable ASCII is an error."""
+    warnings = [] if warnings is None else warnings
     fmt_seen = False
     out = []
     for n, raw in enumerate(lines, 1):
         if raw.endswith("\r"):
             errors.append(f"line {n}: CRLF line ending (lines end in LF)")
             raw = raw[:-1]
-        if raw == "" or raw.startswith("#"):
+        if not _printable(raw):
+            errors.append(f"line {n}: non-printable or non-ASCII character (printable ASCII is required)")
+            continue
+        if raw == "":
+            warnings.append(transition_warning("T-1", f"line {n}: empty line"))
+            continue
+        if raw.startswith("#"):
             continue
         if raw != raw.strip() or "  " in raw or "\t" in raw:
             errors.append(f"line {n}: not in canonical form (single spaces, no leading/trailing space)")
@@ -149,6 +179,7 @@ class Log:
     chain_hex: Optional[str]
     errors: List[str]
     legacy: bool = False
+    warnings: List[str] = dataclasses.field(default_factory=list)
 
     def canonical_lines(self) -> List[str]:
         return [t.canonical() for t in self.positions]
@@ -160,14 +191,42 @@ class Log:
         return {t.key: t for t in self.positions}
 
 
-def parse_log(path: str, lines: Optional[List[str]] = None) -> Log:
-    """Parse a single-stream log from a file (or from ``lines`` when given)."""
+def read_text(path: str) -> str:
+    opener = gzip.open if path.endswith(".gz") else open
+    with opener(path, "rt", encoding="ascii", newline="") as f:
+        return f.read()
+
+
+def split_log_text(text: str, errors: List[str]) -> List[str]:
+    """Lines of a log text. The last line must end in LF (an error otherwise)."""
+    if text == "":
+        return []
+    if not text.endswith("\n"):
+        errors.append("the log does not end with a line feed (every line, the last too, ends in LF)")
+        return text.split("\n")
+    return text.split("\n")[:-1]
+
+
+def parse_log_text(text: str, path: str = "log") -> "Log":
+    """Parse a single-stream log held as text."""
     errors: List[str] = []
-    try:
-        lines = read_lines(path) if lines is None else lines
-    except UnicodeDecodeError:
-        return Log(path, [], None, ["file is not ASCII text"])
-    ok, body = _header_and_body(lines, errors)
+    return _parse_lines(path, split_log_text(text, errors), errors)
+
+
+def parse_log(path: str, lines: Optional[List[str]] = None) -> Log:
+    """Parse a single-stream log from a file (or from ``lines`` when given; the final-LF rule needs the file)."""
+    errors: List[str] = []
+    if lines is None:
+        try:
+            lines = split_log_text(read_text(path), errors)
+        except UnicodeDecodeError:
+            return Log(path, [], None, ["file is not ASCII text"])
+    return _parse_lines(path, lines, errors)
+
+
+def _parse_lines(path: str, lines: List[str], errors: List[str]) -> Log:
+    warnings: List[str] = []
+    ok, body = _header_and_body(lines, errors, warnings)
     if not ok:
         return Log(path, [], None, [LEGACY_MESSAGE], legacy=True)
     pos: List[PositionLine] = []
@@ -189,7 +248,7 @@ def parse_log(path: str, lines: Optional[List[str]] = None) -> Log:
             continue  # reserved keyword line
         if chain is not None:
             errors.append(f"line {n}: position line after CHAIN")
-        t = _parse_position(f, n, errors)
+        t = _parse_position(f, n, errors, warnings)
         if t is None:
             continue
         if t.key in seen:
@@ -198,7 +257,7 @@ def parse_log(path: str, lines: Optional[List[str]] = None) -> Log:
         pos.append(t)
     if chain is None:
         errors.append("no CHAIN line")
-    return Log(path, pos, chain, errors)
+    return Log(path, pos, chain, errors, warnings=warnings)
 
 
 @dataclasses.dataclass
@@ -209,6 +268,7 @@ class CheckResult:
     chain_recomputed: str
     errors: List[str]
     format: str = V2
+    warnings: List[str] = dataclasses.field(default_factory=list)
 
 
 def check_log(log: Log) -> CheckResult:
@@ -220,7 +280,7 @@ def check_log(log: Log) -> CheckResult:
         errs.append("no position lines")
     if log.chain_hex is not None and log.chain_hex != rec:
         errs.append(f"CHAIN mismatch: file says {log.chain_hex}, recomputed {rec}")
-    return CheckResult(not errs, len(log.positions), log.chain_hex, rec, errs)
+    return CheckResult(not errs, len(log.positions), log.chain_hex, rec, errs, warnings=list(log.warnings))
 
 
 @dataclasses.dataclass

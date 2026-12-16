@@ -95,7 +95,11 @@ python3 -m idemcore_verify check answer.log
 python3 -m idemcore_verify compare answer.log your_rerun.log
 ```
 
-#### Check the receipt against its log (r6-draft receipts, draft)
+#### Check the receipt against its log (r6-draft receipts, experimental)
+
+The `receipt` command is experimental and off by default: r6-draft is outside the 1.0
+line. Pass `--experimental-r6` to use it (library: `experimental=True`); without it the
+command prints a notice and exits 2.
 
 Receipts with `receipt_version: "r6-draft"` commit to the answer's format v2 log:
 `log_format` is `idemcore-log/v2` and `log_chain` is that log's `CHAIN`. The `receipt`
@@ -107,8 +111,8 @@ link response as one file:
 ```sh
 curl -s "https://api.idemcore.net/v1/receipts/RECEIPT_ID/log" \
   -H "Authorization: Bearer $IDEMCORE_API_KEY" > answer.json
-python3 -m idemcore_verify receipt answer.json
-# or: python3 -m idemcore_verify receipt receipt.json answer.log
+python3 -m idemcore_verify receipt --experimental-r6 answer.json
+# or: python3 -m idemcore_verify receipt --experimental-r6 receipt.json answer.log
 ```
 
 With `--key key.jwk.json` (a public key from `GET /v1/keys`) it also checks the
@@ -117,6 +121,26 @@ Ed25519 signature. That check needs the `cryptography` package
 missing, the command prints an error and exits non-zero; it never prints `OK`.
 Without `--key` it prints `signature not checked` and still reports the field and
 log checks. The r6 receipt format is a draft and may still change.
+
+#### Warnings (transition profile, 0.5 line)
+
+A few stricter rules are accepted with a warning in the 0.5 line and rejected from
+1.0.0. The result lists each warning, starting with its id; `--json` has them under
+`warnings`, and `--strict` turns a warning into a failure (what 1.0.0 will do).
+
+| id | rule |
+|---|---|
+| T-1 | an empty line in a log |
+| T-2 | a log index above 2^53-1 |
+| T-3 | a duplicate JSON key, or a whole number written with a fraction part or exponent (20.0) |
+| T-4 | an empty receipt_id, model_id, engine_build or engine_version |
+| T-5 | a negative variant |
+| T-6 | a signature or key value that is not canonical base64url |
+| T-7 | a public key set with no key |
+
+Check a public key (or a key set) with `python3 -m idemcore_verify keys keys.json`: a
+`kid` may be absent but must match the key when present, `x` is canonical base64url,
+and a private member (d, p, q, dp, dq, qi, oth or k) makes the file invalid (its value is never printed).
 
 ### Install as a package
 
