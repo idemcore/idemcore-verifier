@@ -19,7 +19,7 @@ security issue: please open a public issue with the "Hash mismatch" template.
 
 ## How to report
 
-Email **don.wick@idemcore.net** with the subject `SECURITY: idemcore-verifier`,
+Email **dev@idemcore.net** with the subject `SECURITY: idemcore-verifier`,
 or use GitHub's private vulnerability reporting ("Report a vulnerability" on
 the Security tab) if it is enabled. Include the affected version
 (`python3 -m idemcore_verify --version`), a minimal log that reproduces the
