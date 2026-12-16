@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 (2026-12-16)
+
+* `check`, `compare`, `check-batch` and `compare-batch`: when an input file cannot be read (it does not exist, is a directory, or cannot be opened), the command now prints one line `idemcore-verify: cannot read FILE: REASON` on stderr and exits 2, instead of a Python traceback. Exit status 2 is the status already used for a usage problem. A log that is read but fails its checks still exits 1, and a passing log still exits 0.
+
 ## 0.5.0 (2026-12-16; transition profile and immediate fixes)
 
 Implements the transition profile of the Idemcore receipt and log specification 1.0.0-rc.1.

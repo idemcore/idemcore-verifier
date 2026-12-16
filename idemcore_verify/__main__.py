@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import gzip
 import json
 import os
 import sys
@@ -43,6 +44,22 @@ def _pick_key(keys, receipt):
 def _print_warnings(warnings):
     for w in warnings[:20]:
         print(f"     ! warning {w}")
+
+
+def _unreadable(paths):
+    """Print one line per input file that cannot be read (missing, a directory, no permission) and say whether any failed."""
+    bad = False
+    for p in paths:
+        if p is None:
+            continue
+        try:
+            opener = gzip.open if p.endswith(".gz") else open
+            with opener(p, "rb") as f:
+                f.read(1)
+        except OSError as e:
+            print(f"idemcore-verify: cannot read {p}: {e.strerror or e}", file=sys.stderr)
+            bad = True
+    return bad
 
 
 def main(argv=None) -> int:
@@ -147,6 +164,8 @@ def main(argv=None) -> int:
         return run_samples(d, verbose=a.verbose)
 
     if a.cmd == "check":
+        if _unreadable(a.logs):
+            return 2
         ok = True
         for p in a.logs:
             r = check_log(parse_log(p))
@@ -155,6 +174,8 @@ def main(argv=None) -> int:
         return 0 if ok else 1
 
     if a.cmd == "check-batch":
+        if _unreadable(a.logs):
+            return 2
         ok = True
         for p in a.logs:
             r = check_batch_log(parse_batch_log(p))
@@ -169,6 +190,8 @@ def main(argv=None) -> int:
         return 0 if ok else 1
 
     if a.cmd == "compare-batch":
+        if _unreadable([a.reference, a.batch]):
+            return 2
         ref, b = parse_log(a.reference), parse_batch_log(a.batch)
         rr, rb = check_log(ref), check_batch_log(b)
         res = compare_batch(ref, b)
@@ -185,6 +208,8 @@ def main(argv=None) -> int:
             print(f"  first divergence: {res.first_divergence}")
         return 0 if ok else 1
 
+    if _unreadable([a.reference, a.candidate]):
+        return 2
     ref, cand = parse_log(a.reference), parse_log(a.candidate)
     rr, rc = check_log(ref), check_log(cand)
     res = compare_logs(ref, cand, subset=a.subset)
