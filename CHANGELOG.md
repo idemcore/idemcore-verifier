@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.5.0 (draft, not released; transition profile and immediate fixes)
+## 0.5.0 (2026-12-16; transition profile and immediate fixes)
 
-Nothing here is released, tagged or published. The version string is 0.5.0.dev0.
+Implements the transition profile of the Idemcore receipt and log specification 1.0.0-rc.1.
 
 **Rejected now** (these were already required or every checker rejects them):
 
@@ -11,8 +11,8 @@ Nothing here is released, tagged or published. The version string is 0.5.0.dev0.
   character (comments and keyword lines included).
 * F-02: `output_text_hash` that is not 64 lowercase hex digits.
 * F-03: `prompt_tokens`, `output_tokens` or `variant` above 2^53-1.
-* F-07: an `issued_at` that is not a real calendar date and time (a leap second,
-  :60, is allowed).
+* F-07: an `issued_at` that is not a real calendar date and time (year 0001 to
+  9999; a leap second, :60, is allowed).
 * F-10: a private member (`d`, `p`, `q`, `dp`, `dq`, `qi`, `oth` or `k`, any value) in a public key; the value is never printed.
 * W-03, W-05: kept as tests (a keyword line before FORMAT; a log with no position).
 * A key_id or signature that does not match its format (N-01).
