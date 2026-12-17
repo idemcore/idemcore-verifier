@@ -317,7 +317,7 @@ Apache-2.0 for everything in this repository (verifier, spec, methodology,
 sample logs). See [LICENSE](https://github.com/idemcore/idemcore-verifier/blob/main/LICENSE). Idemcore's inference engine and model
 files are proprietary and are not covered by this license.
 
-Contact: Don Wick — don.wick@idemcore.net · Website: <https://idemcore.net>
+Contact: dev@idemcore.net · Website: <https://idemcore.net>
 · Security reports: [SECURITY.md](https://github.com/idemcore/idemcore-verifier/blob/main/SECURITY.md) · Mismatch reports: open an
 issue with the "Hash mismatch" template.
 
