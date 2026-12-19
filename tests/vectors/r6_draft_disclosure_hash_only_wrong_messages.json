@@ -1,0 +1,15 @@
+{
+ "salt": "yQbsnNPNKGGZIAt0FNvXE9KQJzBM2Q_qeba0SrceD68",
+ "messages": [
+  {
+   "role": "user",
+   "content": "A different question."
+  }
+ ],
+ "output_token_ids": [
+  101,
+  2023,
+  7
+ ],
+ "output_text": "  Example answer   text. "
+}

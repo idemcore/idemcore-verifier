@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+* `receipt`: without `--key` the command now fails closed. It prints `FAIL ... signature not checked` and exits 1, instead of printing `OK ... signature not checked`. `--structural-only` (alias `--skip-signature`) checks the fields and the log without the signature and prints `UNVERIFIED (signature not checked)`, never `OK`. `--json` adds `status` (`OK`, `UNVERIFIED` or `FAIL`) and `signature_verified`. `--key` together with `--structural-only` is a usage error (exit 2).
+* `receipt`: `--experimental-r6` is no longer required and is still accepted for compatibility. The library functions still need `experimental=True`.
+* `receipt --disclosure FILE`: checks disclosed `messages`, `output_token_ids` or `output_text` (and `salt` for `hash_only`) against the receipt's commitments.
+* `tests/vectors/INDEX.md` lists every test vector with its command, expected exit status and expected output. New negative r6-draft vectors (tampered signature, tampered `output_token_hash`, tampered `log_chain`, tampered log) and disclosure vectors (hash_only and full, plus wrong messages and missing salt) are checked by `tests/test_vector_index.py`.
+* README: where the production receipt-signing public key is published.
+* Trademark note in README and evidence READMEs: wording adjusted so the red-line scan reports no BLOCK.
+
 ## 0.5.1 (2026-12-16)
 
 * `check`, `compare`, `check-batch` and `compare-batch`: when an input file cannot be read (it does not exist, is a directory, or cannot be opened), the command now prints one line `idemcore-verify: cannot read FILE: REASON` on stderr and exits 2, instead of a Python traceback. Exit status 2 is the status already used for a usage problem. A log that is read but fails its checks still exits 1, and a passing log still exits 0.
