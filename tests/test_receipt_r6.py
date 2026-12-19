@@ -104,16 +104,20 @@ class R6Draft(unittest.TestCase):
             self.assertIn("FAIL", out)
             self.assertIn("cryptography", out)
             self.assertNotRegex(out, r"^OK\b")
+            # no key: fail-closed unless --structural-only, which never prints OK
             rc, out = run("receipt", "--experimental-r6", V("r6_draft_receipt.json"), V("r6_draft.log"))
+            self.assertEqual(rc, 1, out)
+            self.assertTrue(out.startswith("FAIL"), out)
+            rc, out = run("receipt", "--experimental-r6", "--structural-only", V("r6_draft_receipt.json"), V("r6_draft.log"))
             self.assertEqual(rc, 0, out)
-            self.assertTrue(out.startswith("OK"), out)
+            self.assertTrue(out.startswith("UNVERIFIED (signature not checked)"), out)
             self.assertIn("signature not checked", out)
 
     def test_cli(self):
-        rc, out = run("receipt", "--experimental-r6", V("r6_draft_receipt.json"), V("r6_draft.log"))
+        rc, out = run("receipt", "--experimental-r6", "--structural-only", V("r6_draft_receipt.json"), V("r6_draft.log"))
         self.assertEqual(rc, 0, out)
-        self.assertTrue(out.startswith("OK"), out)
-        rc, out = run("receipt", "--experimental-r6", V("r6_draft_share.json"))  # a public share / API log JSON in one file
+        self.assertTrue(out.startswith("UNVERIFIED (signature not checked)"), out)
+        rc, out = run("receipt", "--experimental-r6", "--structural-only", V("r6_draft_share.json"))  # a public share / API log JSON in one file
         self.assertEqual(rc, 0, out)
         rc, out = run("receipt", "--experimental-r6", V("r6_draft_receipt.json"))
         self.assertEqual(rc, 1, out)

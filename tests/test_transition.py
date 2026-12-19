@@ -250,11 +250,11 @@ class ReceiptWarnings(unittest.TestCase):
 
     def test_warnings_reach_the_command_output(self):
         p = tmp(RECEIPT_TEXT.replace('"variant": 0', '"variant": 0.0'))
-        rc, out, _ = run("receipt", "--experimental-r6", p, V("r6_draft.log"))
+        rc, out, _ = run("receipt", "--experimental-r6", "--structural-only", p, V("r6_draft.log"))
         self.assertEqual(rc, 0)
         self.assertIn("warning T-3", out)
-        self.assertEqual(run("receipt", "--experimental-r6", "--strict", p, V("r6_draft.log"))[0], 1)
-        rc, out, _ = run("receipt", "--experimental-r6", "--json", p, V("r6_draft.log"))
+        self.assertEqual(run("receipt", "--experimental-r6", "--structural-only", "--strict", p, V("r6_draft.log"))[0], 1)
+        rc, out, _ = run("receipt", "--experimental-r6", "--structural-only", "--json", p, V("r6_draft.log"))
         self.assertTrue(json.loads(out)["warnings"][0].startswith("T-3"))
 
 
@@ -385,12 +385,19 @@ class ExperimentalFlag(unittest.TestCase):
         self.assertTrue(R6.check_receipt(RECEIPT, LOG, experimental=True).ok)
         self.assertTrue(R6.check_receipt_text(RECEIPT_TEXT, LOG, experimental=True).ok)
 
-    def test_command_off_by_default(self):
+    def test_command_no_longer_needs_the_flag(self):
+        # --experimental-r6 is accepted for compatibility but no longer required.
+        rc, out, err = run("receipt", "--structural-only", V("r6_draft_receipt.json"), V("r6_draft.log"))
+        self.assertEqual(rc, 0, out)
+        self.assertTrue(out.startswith("UNVERIFIED (signature not checked)"), out)
+        rc, out, err = run("receipt", "--experimental-r6", "--structural-only", V("r6_draft_receipt.json"), V("r6_draft.log"))
+        self.assertEqual(rc, 0, out)
+
+    def test_command_without_key_fails_closed(self):
         rc, out, err = run("receipt", V("r6_draft_receipt.json"), V("r6_draft.log"))
-        self.assertEqual(rc, 2)
-        self.assertIn("experimental", err)
-        self.assertEqual(out, "")
-        self.assertEqual(run("receipt", "--experimental-r6", V("r6_draft_receipt.json"), V("r6_draft.log"))[0], 0)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("signature not checked", out)
+        self.assertNotIn("OK", out)
 
     def test_module_still_in_the_package(self):
         self.assertTrue(os.path.isfile(os.path.join(os.path.dirname(C.__file__), "receipt_r6.py")))

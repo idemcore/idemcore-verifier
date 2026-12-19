@@ -20,4 +20,4 @@ Result: **PASS** (bit-identical to the pinned reference digests below).
 1. A run of the same container on your own device must give a chain digest equal to the reference digest above. Equal means bit-identical; any difference is a FAIL.
 2. `make verify` (or `python3 -m idemcore_verify samples`) recomputes every published per-position CHAIN in `samples/`.
 
-This file states the chip, the result, the digests, the date and the self-check. No speed is claimed. Product and company names are trademarks of their respective owners and are used to identify the hardware that was tested; this repository is not affiliated with, endorsed by or sponsored by any of them.
+This file states the chip, the result, the digests, the date and the self-check. No speed is claimed. Product and company names are trademarks of their respective owners and are used to identify the hardware that was tested; this repository is not affiliated with or sponsored by any of them.

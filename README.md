@@ -95,11 +95,10 @@ python3 -m idemcore_verify check answer.log
 python3 -m idemcore_verify compare answer.log your_rerun.log
 ```
 
-#### Check the receipt against its log (r6-draft receipts, experimental)
+#### Check the receipt against its log (r6-draft receipts)
 
-The `receipt` command is experimental and off by default: r6-draft is outside the 1.0
-line. Pass `--experimental-r6` to use it (library: `experimental=True`); without it the
-command prints a notice and exits 2.
+The `receipt` command checks r6-draft receipts. `--experimental-r6` is still accepted for
+compatibility with earlier versions but is no longer required.
 
 Receipts with `receipt_version: "r6-draft"` commit to the answer's format v2 log:
 `log_format` is `idemcore-log/v2` and `log_chain` is that log's `CHAIN`. The `receipt`
@@ -111,16 +110,31 @@ link response as one file:
 ```sh
 curl -s "https://api.idemcore.net/v1/receipts/RECEIPT_ID/log" \
   -H "Authorization: Bearer $IDEMCORE_API_KEY" > answer.json
-python3 -m idemcore_verify receipt --experimental-r6 answer.json
-# or: python3 -m idemcore_verify receipt --experimental-r6 receipt.json answer.log
+python3 -m idemcore_verify receipt answer.json --key key.jwk.json
+# or: python3 -m idemcore_verify receipt receipt.json answer.log --key key.jwk.json
 ```
 
-With `--key key.jwk.json` (a public key from `GET /v1/keys`) it also checks the
-Ed25519 signature. That check needs the `cryptography` package
-(`pip install 'idemcore-verify[receipt]'`). If `--key` is given and the package is
+`--key key.jwk.json` checks the Ed25519 signature. That check needs the `cryptography`
+package (`pip install 'idemcore-verify[receipt]'`). If `--key` is given and the package is
 missing, the command prints an error and exits non-zero; it never prints `OK`.
-Without `--key` it prints `signature not checked` and still reports the field and
-log checks. The r6 receipt format is a draft and may still change.
+
+Without `--key` the signature cannot be checked, so the command fails closed: it prints
+`FAIL ... signature not checked` and exits 1. To check the fields and the log without the
+signature, pass `--structural-only` (alias `--skip-signature`). The result is then printed as
+`UNVERIFIED (signature not checked)`, never as `OK`, and `--json` reports
+`"status": "UNVERIFIED"` and `"signature_verified": false`.
+
+`--disclosure disclosure.json` also checks disclosed `messages`, `output_token_ids` or
+`output_text` (plus `salt` for a `hash_only` receipt) against the receipt's commitments.
+
+Every test vector, with its command and expected result, is listed in
+[tests/vectors/INDEX.md](tests/vectors/INDEX.md), including negative vectors (tampered
+signature, tampered output hash, tampered log chain, tampered log, wrong public key) and
+disclosure vectors.
+
+The production receipt-signing public key (`kid` `ed25519:2fab59995ac55e4f`) is published on
+<https://idemcore.net/specs/receipt-log-hashchain> (section "Public key set") and bundled in
+the public SDKs. `GET https://api.idemcore.net/v1/keys` currently requires an API key.
 
 #### Warnings (transition profile, 0.5 line)
 
@@ -285,7 +299,7 @@ Notes:
 
 * Rows with per-position format v2 logs can be checked with the verifier (`make verify` recomputes everything in [samples/](samples/)). The evidence folders hold a summary only (chip, PASS, digests, date, self-check); each folder's README says how to compare a run with the pinned values.
 * Scope differs by row: model, workload and number of devices are given in the linked README or in [EVIDENCE.md](EVIDENCE.md). Chips not listed here have not been measured.
-* All product and company names are trademarks of their respective owners. This repository is not affiliated with, endorsed by or sponsored by any of them; names are used to identify the hardware that was tested.
+* All product and company names are trademarks of their respective owners. This repository is not affiliated with or sponsored by any of them; names are used to identify the hardware that was tested.
 
 ## Methodology
 

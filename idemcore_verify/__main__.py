@@ -13,7 +13,8 @@ from .core import (check_batch_log, check_log, compare_batch, compare_logs, pars
 from . import __version__
 from .samples import run_samples
 from .keys import check_key_set, check_key, decode_b64url, key_id_of
-from .receipt_r6 import EXPERIMENTAL_MESSAGE, check_receipt, load_receipt_document
+from .receipt_r6 import check_receipt, load_receipt_document
+from .disclosure import check_disclosure
 
 
 def _print_check(path, res, as_json):
@@ -91,15 +92,20 @@ def main(argv=None) -> int:
     kp.add_argument("keys")
     kp.add_argument("--json", action="store_true")
     kp.add_argument("--strict", action="store_true", help="treat a transition warning as a failure")
-    rc = sub.add_parser("receipt", help="EXPERIMENTAL (needs --experimental-r6): check an r6-draft receipt against "
-                        "its format v2 log (log_chain, positions; signature too with --key, which needs the "
-                        "cryptography package)")
+    rc = sub.add_parser("receipt", help="check an r6-draft receipt against its format v2 log and, with --key, "
+                        "its Ed25519 signature (needs the cryptography package). Without --key the signature is "
+                        "not checked: the command fails closed unless --structural-only is given")
     rc.add_argument("--experimental-r6", action="store_true",
-                    help="allow the r6-draft check (off by default; r6-draft is outside the 1.0 line)")
+                    help="accepted for compatibility with earlier versions; no longer required")
     rc.add_argument("--strict", action="store_true", help="treat a transition warning as a failure")
     rc.add_argument("receipt", help="receipt JSON, or an API/share JSON response that has receipt and log_text")
     rc.add_argument("log", nargs="?", help="format v2 log file (omit when the JSON has log_text)")
     rc.add_argument("--key", help="public key JWK (or JWKS) file for the signature check")
+    rc.add_argument("--structural-only", "--skip-signature", dest="structural_only", action="store_true",
+                    help="check the receipt fields and the log without checking the signature; the result is "
+                         "printed as UNVERIFIED (signature not checked), never as OK")
+    rc.add_argument("--disclosure", help="disclosure JSON file (salt, messages, output_token_ids, output_text) "
+                    "to check against the receipt's commitments")
     rc.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
 
@@ -125,8 +131,12 @@ def main(argv=None) -> int:
         return 0 if ok else 1
 
     if a.cmd == "receipt":
-        if not a.experimental_r6:
-            print(f"idemcore-verify: {EXPERIMENTAL_MESSAGE}", file=sys.stderr)
+        if not a.key and not a.structural_only:
+            print(f"FAIL {a.receipt}: signature not checked: pass --key PUBLIC_KEY.jwk.json to check the Ed25519 "
+                  "signature, or --structural-only to check the fields and the log without the signature")
+            return 1
+        if a.key and a.structural_only:
+            print(f"FAIL {a.receipt}: --key and --structural-only cannot be used together")
             return 2
         try:
             receipt, log_text, parse_warnings = load_receipt_document(a.receipt, a.log)
@@ -138,19 +148,41 @@ def main(argv=None) -> int:
                 jwk = _pick_key(keys, receipt)
                 if jwk is None:
                     raise ValueError("the key file holds no key")
+            disclosure = None
+            if a.disclosure:
+                with open(a.disclosure, encoding="utf-8") as f:
+                    disclosure = json.load(f)
         except (OSError, ValueError) as e:
             print(f"FAIL {a.receipt}: {e}")
             return 1
         res = check_receipt(receipt, log_text, jwk, experimental=True, extra_warnings=parse_warnings)
+        disc = None
+        if disclosure is not None and isinstance(receipt, dict):
+            disc = check_disclosure(receipt, disclosure)
+            if not disc["ok"]:
+                res.ok = False
+        ok = res.ok and not (a.strict and res.warnings)
+        unverified = ok and not a.key
         if a.json:
-            print(json.dumps({"file": a.receipt, **dataclasses.asdict(res)}))
+            out = {"file": a.receipt, **dataclasses.asdict(res)}
+            out["ok"] = ok
+            out["signature_verified"] = res.signature == "ok"
+            out["status"] = "FAIL" if not ok else ("UNVERIFIED" if unverified else "OK")
+            if disc is not None:
+                out["disclosure"] = disc
+            print(json.dumps(out))
         else:
-            print(f"{'OK  ' if res.ok else 'FAIL'} {a.receipt}: receipt {res.receipt_version}, log_chain {res.log_chain} "
+            label = "FAIL" if not ok else ("UNVERIFIED (signature not checked)" if unverified else "OK  ")
+            print(f"{label} {a.receipt}: receipt {res.receipt_version}, log_chain {res.log_chain} "
                   f"(log CHAIN recomputed {res.chain_recomputed}), {res.positions} positions, signature {res.signature}")
+            if disc is not None:
+                print(f"     disclosure {'ok' if disc['ok'] else 'failed'}: checked {', '.join(disc['checked']) or 'nothing'}")
+                for e in disc["errors"][:20]:
+                    print(f"     - {e}")
             for e in res.errors[:20]:
                 print(f"     - {e}")
             _print_warnings(res.warnings)
-        return 0 if res.ok and not (a.strict and res.warnings) else 1
+        return 0 if ok else 1
 
     if a.cmd == "samples":
         d = a.dir or ("samples" if os.path.isdir("samples") else
