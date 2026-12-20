@@ -7,29 +7,70 @@ The test keys are throwaway Ed25519 keys. Only the public halves are stored; the
 
 Without `--key`, `receipt` fails closed (exit 1). `--structural-only` checks the fields and the log without the signature and prints `UNVERIFIED (signature not checked)`, never `OK`.
 
-| File | Kind | Purpose | Command | Exit | Expected output contains | Needs cryptography | SHA-256 |
-|---|---|---|---|---|---|---|---|
-| `v2_example.log` | log | synthetic format v2 log, 8 positions, CHAIN f4ce37fd...8a6c | `check tests/vectors/v2_example.log` | 0 | `OK` | no | `d2a1890ebf0a9099d8eb7605b31ad0abe1f8fe70b2efac2ca1f79556f8d152f5` |
-| `r6_draft.log` | log | format v2 log of the r6-draft receipt vectors, 9 positions, CHAIN 2d21fae4...8f1a | `check tests/vectors/r6_draft.log` | 0 | `OK` | no | `fb8eb1cdc7356460aab2cc5a7a91154aae1cc9979eea10ed2c4fe5987fd36d83` |
-| `r6_draft_receipt.json` | receipt, positive | r6-draft receipt, hash_only, signed with the test key | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 0 | `signature ok` | yes | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
-| `r6_draft_receipt_optional.json` | receipt, positive | r6-draft receipt with request_id and attachments, signed with the optional test key | `receipt tests/vectors/r6_draft_receipt_optional.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_optional_key.jwk.json` | 0 | `signature ok` | yes | `f0f78ea7794464c4be43a9a1dd3c1a172a507b12c4d8d7118fc05680cc0167c6` |
-| `r6_draft_share.json` | receipt + log, positive | public share / API log response holding the receipt and log_text in one file | `receipt tests/vectors/r6_draft_share.json --key tests/vectors/r6_draft_test_key.jwk.json` | 0 | `signature ok` | yes | `ff251977d1cc02cada66d24a4db4b03dc69491a0c9a39db4f995f0a572dde36c` |
-| `r6_draft_test_key.jwk.json` | public key | throwaway Ed25519 test key (public half only) for r6_draft_receipt and r6_draft_share | - | - | - | no | `1fd4a3c8d7c055ceb9e0a638e34b2f8b4e66f8502402bfc014754e9f37fdc62c` |
-| `r6_draft_optional_key.jwk.json` | public key | throwaway Ed25519 test key (public half only) for r6_draft_receipt_optional; wrong key for r6_draft_receipt | - | - | - | no | `24753c4612786d0bc09de7373ebe83c9ce48a58f6f9a3c92d35f1178524e2d39` |
-| `r6_draft_receipt.json` | receipt, structural | same receipt checked without a key, with --structural-only | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --structural-only` | 0 | `UNVERIFIED (signature not checked)` | no | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
-| `r6_draft_receipt.json` | receipt, fail-closed | same receipt checked without a key and without --structural-only | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log` | 1 | `signature not checked` | no | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
-| `r6_draft_negative_tampered_signature.json` | receipt, negative | r6_draft_receipt with one signature character changed | `receipt tests/vectors/r6_draft_negative_tampered_signature.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `signature does not verify` | yes | `bd3b7ef0823534761c0e8b287268fa50e200a66e233bc926dcf4e20aa4ea4a93` |
-| `r6_draft_negative_tampered_output_hash.json` | receipt, negative | r6_draft_receipt with one character of output_token_hash changed | `receipt tests/vectors/r6_draft_negative_tampered_output_hash.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `signature does not verify` | yes | `225813ce1bc670cd773edaff812da9bdae351e6843a314f4dbb1de4a450cdfc1` |
-| `r6_draft_negative_tampered_log_chain.json` | receipt, negative | r6_draft_receipt with one character of log_chain changed | `receipt tests/vectors/r6_draft_negative_tampered_log_chain.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `log_chain mismatch` | yes | `2637ba7fe02811e7e530d05dbc2f09871d1dbdcf89c302508606aa04f78cc13c` |
-| `r6_draft_negative_tampered_log.log` | log, negative | r6_draft.log with one digest character changed | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft_negative_tampered_log.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `CHAIN mismatch` | yes | `34707431ab2729c8d0bbab2c07701b09efcf2c1ad477341aa40684301e9a9f65` |
-| `r6_draft_receipt.json` | receipt, negative | r6_draft_receipt checked with the wrong public key | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_optional_key.jwk.json` | 1 | `signature does not verify` | yes | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
-| `r6_draft_disclosure_hash_only_receipt.json` | receipt, positive | r6-draft hash_only receipt with salted commitments, signed with the disclosure test key | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_hash_only.json` | 0 | `disclosure ok` | yes | `b49c4e24b612a134bbe5ece5fd601ccf8c7b43207a37695d5d6b2af6921e3972` |
-| `r6_draft_disclosure_hash_only.json` | disclosure, positive | salt, messages, output token ids and answer text that open the hash_only disclosure receipt | - | - | - | no | `6d532d9fc048b6285e420d3b5ffe57eee2f22a4fe46cbf6dff1639d50ec1b8e6` |
-| `r6_draft_disclosure_full_receipt.json` | receipt, positive | r6-draft full receipt with unsalted commitments, signed with the disclosure test key | `receipt tests/vectors/r6_draft_disclosure_full_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_full.json` | 0 | `disclosure ok` | yes | `5a3cc98ceee96079e9eb7cdb8542a51497ffc2c906b199e7a3738bebc668215a` |
-| `r6_draft_disclosure_full.json` | disclosure, positive | messages, output token ids and answer text for the full disclosure receipt (no salt) | - | - | - | no | `be2b4c838be361bd007717cf79b74ed8ba5acdab06bcebfd13c0e24ae85dee35` |
-| `r6_draft_disclosure_key.jwk.json` | public key | throwaway Ed25519 test key (public half only) for the disclosure receipts | - | - | - | no | `2378938ee8f3ba896753c7008b553230dcfa826ac6df77733a683bac4578c21b` |
-| `r6_draft_disclosure_hash_only_wrong_messages.json` | disclosure, negative | disclosure with different messages | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_hash_only_wrong_messages.json` | 1 | `prompt_hash does not match` | yes | `0273ca199113194ffef2ca2db898d9d055dfed618105e38826a92838c97915db` |
-| `r6_draft_disclosure_hash_only_missing_salt.json` | disclosure, negative | disclosure for the hash_only receipt without the salt | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_hash_only_missing_salt.json` | 1 | `needs the salt` | no | `be2b4c838be361bd007717cf79b74ed8ba5acdab06bcebfd13c0e24ae85dee35` |
+| File | Kind | Purpose | Command | Exit | Expected output contains | Needs cryptography | Expected check | SHA-256 |
+|---|---|---|---|---|---|---|---|---|
+| `v2_example.log` | log | synthetic format v2 log, 8 positions, CHAIN f4ce37fd...8a6c | `check tests/vectors/v2_example.log` | 0 | `OK` | no | - | `d2a1890ebf0a9099d8eb7605b31ad0abe1f8fe70b2efac2ca1f79556f8d152f5` |
+| `r6_draft.log` | log | format v2 log of the r6-draft receipt vectors, 9 positions, CHAIN 2d21fae4...8f1a | `check tests/vectors/r6_draft.log` | 0 | `OK` | no | - | `fb8eb1cdc7356460aab2cc5a7a91154aae1cc9979eea10ed2c4fe5987fd36d83` |
+| `r6_draft_receipt.json` | receipt, positive | r6-draft receipt, hash_only, signed with the test key | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 0 | `signature ok` | yes | - | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_receipt_optional.json` | receipt, positive | r6-draft receipt with request_id and attachments, signed with the optional test key | `receipt tests/vectors/r6_draft_receipt_optional.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_optional_key.jwk.json` | 0 | `signature ok` | yes | - | `f0f78ea7794464c4be43a9a1dd3c1a172a507b12c4d8d7118fc05680cc0167c6` |
+| `r6_draft_share.json` | receipt + log, positive | public share / API log response holding the receipt and log_text in one file | `receipt tests/vectors/r6_draft_share.json --key tests/vectors/r6_draft_test_key.jwk.json` | 0 | `signature ok` | yes | - | `ff251977d1cc02cada66d24a4db4b03dc69491a0c9a39db4f995f0a572dde36c` |
+| `r6_draft_test_key.jwk.json` | public key | throwaway Ed25519 test key (public half only) for r6_draft_receipt and r6_draft_share | - | - | - | no | - | `1fd4a3c8d7c055ceb9e0a638e34b2f8b4e66f8502402bfc014754e9f37fdc62c` |
+| `r6_draft_optional_key.jwk.json` | public key | throwaway Ed25519 test key (public half only) for r6_draft_receipt_optional; wrong key for r6_draft_receipt | - | - | - | no | - | `24753c4612786d0bc09de7373ebe83c9ce48a58f6f9a3c92d35f1178524e2d39` |
+| `r6_draft_receipt.json` | receipt, structural | same receipt checked without a key, with --structural-only | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --structural-only` | 0 | `UNVERIFIED (signature not checked)` | no | - | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_receipt.json` | receipt, fail-closed | same receipt checked without a key and without --structural-only | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log` | 1 | `signature not checked` | no | `E_SIGNATURE_NOT_CHECKED` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_negative_tampered_signature.json` | receipt, negative | r6_draft_receipt with one signature character changed | `receipt tests/vectors/r6_draft_negative_tampered_signature.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `bd3b7ef0823534761c0e8b287268fa50e200a66e233bc926dcf4e20aa4ea4a93` |
+| `r6_draft_negative_tampered_output_hash.json` | receipt, negative | r6_draft_receipt with one character of output_token_hash changed | `receipt tests/vectors/r6_draft_negative_tampered_output_hash.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `225813ce1bc670cd773edaff812da9bdae351e6843a314f4dbb1de4a450cdfc1` |
+| `r6_draft_negative_tampered_log_chain.json` | receipt, negative | r6_draft_receipt with one character of log_chain changed | `receipt tests/vectors/r6_draft_negative_tampered_log_chain.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `log_chain mismatch` | yes | `E_LOG_CHAIN_MISMATCH` | `2637ba7fe02811e7e530d05dbc2f09871d1dbdcf89c302508606aa04f78cc13c` |
+| `r6_draft_negative_tampered_log.log` | log, negative | r6_draft.log with one digest character changed | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft_negative_tampered_log.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `CHAIN mismatch` | yes | `E_LOG_INVALID` | `34707431ab2729c8d0bbab2c07701b09efcf2c1ad477341aa40684301e9a9f65` |
+| `r6_draft_receipt.json` | receipt, negative | r6_draft_receipt checked with the wrong public key | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_optional_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_disclosure_hash_only_receipt.json` | receipt, positive | r6-draft hash_only receipt with salted commitments, signed with the disclosure test key | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_hash_only.json` | 0 | `disclosure ok` | yes | - | `b49c4e24b612a134bbe5ece5fd601ccf8c7b43207a37695d5d6b2af6921e3972` |
+| `r6_draft_disclosure_hash_only.json` | disclosure, positive | salt, messages, output token ids and answer text that open the hash_only disclosure receipt | - | - | - | no | - | `6d532d9fc048b6285e420d3b5ffe57eee2f22a4fe46cbf6dff1639d50ec1b8e6` |
+| `r6_draft_disclosure_full_receipt.json` | receipt, positive | r6-draft full receipt with unsalted commitments, signed with the disclosure test key | `receipt tests/vectors/r6_draft_disclosure_full_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_full.json` | 0 | `disclosure ok` | yes | - | `5a3cc98ceee96079e9eb7cdb8542a51497ffc2c906b199e7a3738bebc668215a` |
+| `r6_draft_disclosure_full.json` | disclosure, positive | messages, output token ids and answer text for the full disclosure receipt (no salt) | - | - | - | no | - | `be2b4c838be361bd007717cf79b74ed8ba5acdab06bcebfd13c0e24ae85dee35` |
+| `r6_draft_disclosure_key.jwk.json` | public key | throwaway Ed25519 test key (public half only) for the disclosure receipts | - | - | - | no | - | `2378938ee8f3ba896753c7008b553230dcfa826ac6df77733a683bac4578c21b` |
+| `r6_draft_disclosure_hash_only_wrong_messages.json` | disclosure, negative | disclosure with different messages | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_hash_only_wrong_messages.json` | 1 | `prompt_hash does not match` | yes | `E_DISCLOSURE_PROMPT_MISMATCH` | `0273ca199113194ffef2ca2db898d9d055dfed618105e38826a92838c97915db` |
+| `r6_draft_disclosure_hash_only_missing_salt.json` | disclosure, negative | disclosure for the hash_only receipt without the salt | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_hash_only_missing_salt.json` | 1 | `needs the salt` | no | `E_DISCLOSURE_SALT_REQUIRED` | `be2b4c838be361bd007717cf79b74ed8ba5acdab06bcebfd13c0e24ae85dee35` |
+| `r6_draft_domain_receipt.json` | receipt, positive | r6_draft_receipt re-signed with the domain test key and the spec domain-separation prefix (control for the wrong-prefix vector) | `receipt tests/vectors/r6_draft_domain_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_domain_key.jwk.json` | 0 | `signature ok` | yes | - | `2b3b978a2d1ba7eef316a33f202b7ac55b7ba536b2731bca8de5f428dd93e683` |
+| `r6_draft_domain_key.jwk.json` | public key | throwaway Ed25519 test key (public half only) for r6_draft_domain_receipt and the wrong-prefix vector | - | - | - | no | - | `52aeea957cfcd20a523932965b3cbb68182f6732a8bef8d1cbe77f163214ad41` |
+| `r6_draft_negative_wrong_domain_prefix.json` | receipt, negative | same body as r6_draft_domain_receipt, signed with the domain test key but with a different domain-separation prefix | `receipt tests/vectors/r6_draft_negative_wrong_domain_prefix.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_domain_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `0b7cbbacea1d4b1a72aa50f4e362e4d37f1eed8442e04718cccf18d68bf5c277` |
+| `r6_draft_negative_float.json` | receipt, negative | r6_draft_receipt with variant written as the floating-point value 0.5 | `receipt tests/vectors/r6_draft_negative_float.json tests/vectors/r6_draft.log --structural-only` | 1 | `non-integer number` | no | `E_NON_INTEGER_NUMBER` | `d16bf9e560671d4e45ca8d5991bd7580faf8ca03b0855692ea302e9ec08869f9` |
+| `r6_draft_negative_nesting_depth.json` | receipt, negative | r6_draft_receipt with an extra field nested 40 levels deep (limit 32) | `receipt tests/vectors/r6_draft_negative_nesting_depth.json tests/vectors/r6_draft.log --structural-only` | 1 | `JSON nesting is deeper than 32` | no | `E_JSON_DEPTH` | `8cdb161a0aa5844d9cee45eaafdcf62462bee858feee284a38ef598d554c4c4b` |
+| `r6_draft_negative_invalid_json.json` | receipt, negative | r6_draft_receipt with a doubled comma | `receipt tests/vectors/r6_draft_negative_invalid_json.json tests/vectors/r6_draft.log --structural-only` | 1 | `Expecting property name` | no | `E_JSON_INVALID` | `2974c9e2f8790dd41b1199352c2f64baefc7436e8586c5ecd4e5ca7dff894b6d` |
+| `r6_draft_negative_not_object.json` | receipt, negative | a JSON array instead of a receipt object | `receipt tests/vectors/r6_draft_negative_not_object.json tests/vectors/r6_draft.log --structural-only` | 1 | `receipt is not a JSON object` | no | `E_NOT_OBJECT` | `37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570` |
+| `r6_draft_negative_receipt_version.json` | receipt, negative | receipt_version is not r6-draft | `receipt tests/vectors/r6_draft_negative_receipt_version.json tests/vectors/r6_draft.log --structural-only` | 1 | `is not r6-draft` | no | `E_RECEIPT_VERSION` | `aea9c9a5de639277fc996f86b0b46b5fb43ee675fd31753bcc85e425777de233` |
+| `r6_draft_negative_missing_field.json` | receipt, negative | required field model_id removed | `receipt tests/vectors/r6_draft_negative_missing_field.json tests/vectors/r6_draft.log --structural-only` | 1 | `missing field model_id` | no | `E_MISSING_FIELD` | `4afd09fa41662ddd46cb66815afa4b0a4f041ab5426a7f28cc20ac6c6aa38fe0` |
+| `r6_draft_negative_field_type.json` | receipt, negative | model_id is a number | `receipt tests/vectors/r6_draft_negative_field_type.json tests/vectors/r6_draft.log --structural-only` | 1 | `field model_id must be str` | no | `E_FIELD_TYPE` | `6337706d4f83a580890a511bb5807359ea557f6790e9adc5abf57b888aa656ac` |
+| `r6_draft_negative_unknown_field.json` | receipt, negative | an extra field the schema does not define | `receipt tests/vectors/r6_draft_negative_unknown_field.json tests/vectors/r6_draft.log --structural-only` | 1 | `unknown field` | no | `E_UNKNOWN_FIELD` | `6686733880e849944e6fe14a7d50eb2d196c30c00d8b9e5458d7f06e7df9a67b` |
+| `r6_draft_negative_attachments_format.json` | receipt, negative | attachments is an empty list | `receipt tests/vectors/r6_draft_negative_attachments_format.json tests/vectors/r6_draft.log --structural-only` | 1 | `attachments must be a non-empty list` | no | `E_ATTACHMENTS_FORMAT` | `93c10c5b1cb9e583e7a7f09478babc37e194f320cd3d3a54b981cfa28b12533e` |
+| `r6_draft_negative_hash_format.json` | receipt, negative | weights_hash in uppercase hex | `receipt tests/vectors/r6_draft_negative_hash_format.json tests/vectors/r6_draft.log --structural-only` | 1 | `must be 64 lowercase hex` | no | `E_HASH_FORMAT` | `304ceea80e9e68d6a785ffdb0739c9cbe7b89d54bf288277589bc27ffb7ddd8f` |
+| `r6_draft_negative_integer_range.json` | receipt, negative | prompt_tokens is 2^53 | `receipt tests/vectors/r6_draft_negative_integer_range.json tests/vectors/r6_draft.log --structural-only` | 1 | `above 2^53-1` | no | `E_INTEGER_RANGE` | `94ed72e5dc24c5bcb91bc90ad3729596adedcbc4c87f3611de5051ca24d3c038` |
+| `r6_draft_negative_log_format.json` | receipt, negative | log_format is not idemcore-log/v2 | `receipt tests/vectors/r6_draft_negative_log_format.json tests/vectors/r6_draft.log --structural-only` | 1 | `log_format must be` | no | `E_LOG_FORMAT` | `834fbd501166564df39d1a3395b5c3ff7775b5f3a7dfd85ee8443a3c8764422c` |
+| `r6_draft_negative_privacy.json` | receipt, negative | privacy is neither hash_only nor full | `receipt tests/vectors/r6_draft_negative_privacy.json tests/vectors/r6_draft.log --structural-only` | 1 | `privacy must be` | no | `E_PRIVACY` | `c5e6ababe8aeafb0704cb708c9840e54633fd18d164571f9c489db1d4cd1b85c` |
+| `r6_draft_negative_token_counts.json` | receipt, negative | prompt_tokens is 0 | `receipt tests/vectors/r6_draft_negative_token_counts.json tests/vectors/r6_draft.log --structural-only` | 1 | `token counts out of range` | no | `E_TOKEN_COUNTS` | `035d1593e076cc7f7e4e27a174bbef7afcf13231a64f5a3300a3367256dda2aa` |
+| `r6_draft_negative_issued_at_format.json` | receipt, negative | issued_at is not RFC 3339 UTC | `receipt tests/vectors/r6_draft_negative_issued_at_format.json tests/vectors/r6_draft.log --structural-only` | 1 | `issued_at must be RFC 3339` | no | `E_ISSUED_AT_FORMAT` | `b0356e764e0d6e8a88764c6a0a2e30ae4cfa3e0565c242215ae9bf414aff43da` |
+| `r6_draft_negative_issued_at_calendar.json` | receipt, negative | issued_at is 30 February | `receipt tests/vectors/r6_draft_negative_issued_at_calendar.json tests/vectors/r6_draft.log --structural-only` | 1 | `not a real calendar date` | no | `E_ISSUED_AT_CALENDAR` | `ca5e06d946574b39f9c0b3e76c0bd21ac84bc8a812f425df3031ba7a57e9a9d4` |
+| `r6_draft_negative_key_id_format.json` | receipt, negative | key_id has the wrong format | `receipt tests/vectors/r6_draft_negative_key_id_format.json tests/vectors/r6_draft.log --structural-only` | 1 | `key_id must be` | no | `E_KEY_ID_FORMAT` | `d4c3fdba35950539c510337b6105a2f86d1225fb0394774986badf8ea0fb2fe0` |
+| `r6_draft_negative_signature_format.json` | receipt, negative | signature is too short | `receipt tests/vectors/r6_draft_negative_signature_format.json tests/vectors/r6_draft.log --structural-only` | 1 | `signature must be 86` | no | `E_SIGNATURE_FORMAT` | `e65a0fb2f3b7e250c762bde881aba8ed0dff2d810a88bf1b154ae1d41b4e648b` |
+| `r6_draft_negative_position_count.json` | receipt, negative | output_tokens is 4 but the log covers 3 output positions | `receipt tests/vectors/r6_draft_negative_position_count.json tests/vectors/r6_draft.log --structural-only` | 1 | `log covers` | no | `E_POSITION_COUNT` | `ba5f636e084ed070299ad7186a0a08dce948148077d028418e1fed02fe1e172c` |
+| `r6_draft_negative_strict_t3.json` | receipt, negative | variant written as 0.0 (transition warning T-3), checked with --strict | `receipt tests/vectors/r6_draft_negative_strict_t3.json tests/vectors/r6_draft.log --structural-only --strict` | 1 | `warning T-3` | no | `E_STRICT_WARNING` | `743e27b2e40dce37e87ccca40fe545b3d4c7642f025603b791e8f18b6d22a425` |
+| `r6_draft_receipt.json` | receipt, negative | r6_draft_receipt without a log file, and the file is not a share / API JSON | `receipt tests/vectors/r6_draft_receipt.json --structural-only` | 1 | `no log given` | no | `E_NO_LOG` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_negative_share_log_format.json` | receipt + log, negative | r6_draft_share with log_format idemcore-log/v1 | `receipt tests/vectors/r6_draft_negative_share_log_format.json --structural-only` | 1 | `log_format is` | no | `E_SHARE_LOG_FORMAT` | `d677275c86013a76eda6443d96646548467c75fe81334090157e20b0fb4ab738` |
+| `r6_draft_negative_invalid_key.jwk.json` | public key | a public key whose x is not 32 bytes | - | - | - | no | - | `18d841fbbb1a0595bd916c0f44811530e9a64639d8cab2f1df0aad8d988c0fa4` |
+| `r6_draft_receipt.json` | receipt, negative | r6_draft_receipt checked with an invalid public key | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_negative_invalid_key.jwk.json` | 1 | `x must be base64url of 32 bytes` | yes | `E_KEY_INVALID` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_negative_key_file_invalid.json` | public key | a --key file that is not JSON | - | - | - | no | - | `d3d5d4c690f8e50790e9310d26547159fddaaf0138dd2d9d846f6a3a627ab04f` |
+| `r6_draft_receipt.json` | receipt, negative | r6_draft_receipt checked with a --key file that is not JSON | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_negative_key_file_invalid.json` | 1 | `Expecting property name` | no | `E_KEY_FILE_INVALID` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_disclosure_negative_not_object.json` | disclosure, negative | disclosure that is a JSON array | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_negative_not_object.json` | 1 | `disclosure is not a JSON object` | yes | `E_DISCLOSURE_NOT_OBJECT` | `37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570` |
+| `r6_draft_disclosure_negative_salt_format.json` | disclosure, negative | disclosure whose salt is not base64url | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_negative_salt_format.json` | 1 | `salt is not base64url` | yes | `E_DISCLOSURE_SALT_FORMAT` | `62333d0082811de361e04c2eb30a8fa1a5fb2e9f8d79821ba5a944503b12aee3` |
+| `r6_draft_disclosure_negative_token_ids.json` | disclosure, negative | disclosure whose output_token_ids is a string | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_negative_token_ids.json` | 1 | `output_token_ids must be a list` | yes | `E_DISCLOSURE_TOKEN_IDS` | `a436cff9d53951220c06eeb0d5a6f349d5b504dc15d3bd42347f3c42917df2a4` |
+| `r6_draft_disclosure_negative_output_mismatch.json` | disclosure, negative | disclosure with changed output token ids | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_negative_output_mismatch.json` | 1 | `output_token_hash does not match` | yes | `E_DISCLOSURE_OUTPUT_MISMATCH` | `8b7f9fa7b2de12ea978044f1e539bc74d7968a716c2fec1824db286023674fab` |
+| `r6_draft_disclosure_negative_text_mismatch.json` | disclosure, negative | disclosure with changed answer text | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_negative_text_mismatch.json` | 1 | `output_text_hash does not match` | yes | `E_DISCLOSURE_TEXT_MISMATCH` | `bc40d3392e82f9cefefc39cda86eb81da2ecf49584d296e918b26aca62a7aa64` |
+| `r6_draft_disclosure_negative_text_type.json` | disclosure, negative | disclosure whose output_text is a number | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_negative_text_type.json` | 1 | `output_text must be a string` | yes | `E_DISCLOSURE_TEXT_TYPE` | `e6b9fd72ed221e0cc78ccb0654bd10c23655f884bad806c1b4a32bec50b28325` |
+| `r6_draft_disclosure_negative_empty.json` | disclosure, negative | disclosure with only the salt | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_negative_empty.json` | 1 | `supplies nothing to check` | yes | `E_DISCLOSURE_EMPTY` | `2da11059ec3a11a543dfdf33f7fbc7c94ec5138fd2a35d10c6964c929fece747` |
+| `r6_draft_disclosure_negative_unreadable.json` | disclosure, negative | disclosure file that is not JSON | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_negative_unreadable.json` | 1 | `Expecting property name` | no | `E_DISCLOSURE_UNREADABLE` | `92072df399cb74703f8e86f450d552bc0bb01eeeb98a90985a1b7772c8fd0016` |
+| `r6_draft_negative_no_text_hash_receipt.json` | receipt, negative | hash_only disclosure receipt with output_text_hash removed, checked with the hash_only disclosure | `receipt tests/vectors/r6_draft_negative_no_text_hash_receipt.json tests/vectors/r6_draft.log --structural-only --disclosure tests/vectors/r6_draft_disclosure_hash_only.json` | 1 | `receipt has no output_text_hash` | no | `E_DISCLOSURE_NO_TEXT_HASH` | `435b24c7372f606e837ab00a7eeea79bfa492015de43475b03c1ccd606a09065` |
+| `r6_draft_receipt.json` | receipt, negative | --key together with --structural-only (usage error) | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json --structural-only` | 2 | `cannot be used together` | no | `E_USAGE` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_receipt.json` | receipt, negative | the log file does not exist | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/does_not_exist.log --structural-only` | 1 | `No such file or directory` | no | `E_INPUT_UNREADABLE` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `6bca27f43de353b23db6241371ac6cdc1ee761f5786fe12bfa17281b0a64b7d1` |
 
 ## Other public receipt vectors
 
@@ -38,3 +79,89 @@ r2 receipts with disclosure, a legacy public token log and a signed audit export
 ## Production verification key
 
 The production receipt-signing public key (`kid` `ed25519:2fab59995ac55e4f`) is published on the specification page <https://idemcore.net/specs/receipt-log-hashchain> (section "Public key set") and bundled in the public SDKs. `GET https://api.idemcore.net/v1/keys` currently requires an API key, so it is not an anonymous download. Pin the key you trust and record where it came from.
+
+## Check codes
+
+Every rejection by the `receipt` command has one stable check code. With `--json`, the result carries a `check_codes` list
+(one code per error, in the same order as `errors`; disclosure codes are included). Exit statuses, the existing JSON fields and
+the text output are unchanged. The column **Expected check** above names the code that each negative vector must fail on;
+`tests/test_vector_checks.py` runs every negative vector with `--json` and asserts that its `check_codes` contain exactly that code
+(for `E_USAGE`, which exits 2 before any JSON is printed, it asserts the usage message).
+
+Parser and domain-separation rules:
+
+- **Non-integer numbers.** The canonical JSON form allows whole numbers only, written as integer literals; floating-point values
+  MUST NOT appear. A receipt that contains a JSON number that is not a whole number (for example `0.5`) is rejected with
+  `E_NON_INTEGER_NUMBER`. A whole number written with a fraction part or exponent (`0.0`, `2e1`) is the transition rule T-3:
+  accepted with a warning in the 0.5 line, and a failure with `--strict` (`E_STRICT_WARNING`).
+- **Nesting depth.** A receipt document nested deeper than `MAX_JSON_DEPTH = 32` levels (the top-level value is level 1;
+  each object or array inside it adds one; brackets inside strings do not count) is rejected with `E_JSON_DEPTH` before any other check.
+  Valid receipts nest at most 3 levels.
+- **Domain-separation prefix.** The signature is checked over the spec prefix followed by the canonical JSON of the receipt
+  without `signature`. A receipt signed with any other prefix does not verify and is rejected with `E_SIGNATURE_INVALID`.
+  `r6_draft_domain_receipt.json` is the same body signed with the spec prefix and passes.
+
+## Vector coverage per check
+
+Positive receipt vectors (exit 0, including `--structural-only`): 7. Each positive vector passes every check below.
+
+| Check code | Meaning | Positive vectors | Negative vectors |
+|---|---|---|---|
+| `E_INPUT_UNREADABLE` | an input file cannot be read, or is not UTF-8 text | 7 | 1 |
+| `E_NO_LOG` | no log file was given and the JSON has no log_text | 7 | 1 |
+| `E_JSON_INVALID` | the receipt file is not valid JSON (NaN and the infinities included) | 7 | 1 |
+| `E_JSON_DEPTH` | the receipt JSON nests deeper than MAX_JSON_DEPTH | 7 | 1 |
+| `E_SHARE_LOG_FORMAT` | a share / API JSON names a log_format other than idemcore-log/v2 | 7 | 1 |
+| `E_KEY_FILE_INVALID` | the --key file is not JSON or holds no key | 7 | 1 |
+| `E_DISCLOSURE_UNREADABLE` | the --disclosure file is not JSON | 7 | 1 |
+| `E_NON_INTEGER_NUMBER` | a JSON number that is not a whole number (a floating-point value) | 7 | 1 |
+| `E_NOT_OBJECT` | the receipt is not a JSON object | 7 | 1 |
+| `E_RECEIPT_VERSION` | receipt_version is not r6-draft | 7 | 1 |
+| `E_MISSING_FIELD` | a required field is missing | 7 | 1 |
+| `E_FIELD_TYPE` | a field has the wrong JSON type | 7 | 1 |
+| `E_UNKNOWN_FIELD` | a field that the receipt schema does not define | 7 | 1 |
+| `E_ATTACHMENTS_FORMAT` | attachments is not a non-empty list of {name, sha256} objects | 7 | 1 |
+| `E_HASH_FORMAT` | a hash field is not 64 lowercase hex digits | 7 | 1 |
+| `E_INTEGER_RANGE` | variant, prompt_tokens or output_tokens is above 2^53-1 | 7 | 1 |
+| `E_LOG_FORMAT` | log_format is not idemcore-log/v2 | 7 | 1 |
+| `E_PRIVACY` | privacy is not hash_only or full | 7 | 1 |
+| `E_TOKEN_COUNTS` | prompt_tokens < 1 or output_tokens < 0 | 7 | 1 |
+| `E_ISSUED_AT_FORMAT` | issued_at is not RFC 3339 UTC (Z) | 7 | 1 |
+| `E_ISSUED_AT_CALENDAR` | issued_at is not a real calendar date and time | 7 | 1 |
+| `E_KEY_ID_FORMAT` | key_id is not ed25519: followed by 16 lowercase hex digits | 7 | 1 |
+| `E_SIGNATURE_FORMAT` | signature is not 86 base64url characters | 7 | 1 |
+| `E_LOG_INVALID` | the format v2 log fails its own checks | 7 | 1 |
+| `E_LOG_CHAIN_MISMATCH` | log_chain differs from the log's recomputed CHAIN | 7 | 1 |
+| `E_POSITION_COUNT` | the log covers a different number of positions than prompt_tokens + output_tokens | 7 | 1 |
+| `E_KEY_INVALID` | the supplied public key fails its checks | 7 | 1 |
+| `E_SIGNATURE_INVALID` | the Ed25519 signature does not verify with the given key (a wrong key, a changed receipt, or a signature made with another domain-separation prefix) | 7 | 4 |
+| `E_CRYPTO_UNAVAILABLE` | a key was given but the cryptography package is not installed | 7 | 0 (needs the cryptography package to be absent; covered by a unit test that hides it) |
+| `E_SIGNATURE_NOT_CHECKED` | no --key and no --structural-only: the command fails closed | 7 | 1 |
+| `E_USAGE` | --key and --structural-only together | 7 | 1 |
+| `E_STRICT_WARNING` | --strict: a transition warning (T-1 .. T-7) is treated as a failure | 7 | 1 |
+| `E_DISCLOSURE_NOT_OBJECT` | the disclosure is not a JSON object | 7 | 1 |
+| `E_DISCLOSURE_SALT_REQUIRED` | hash_only receipt: the disclosure has no salt | 7 | 1 |
+| `E_DISCLOSURE_SALT_FORMAT` | the disclosure salt is not base64url | 7 | 1 |
+| `E_DISCLOSURE_PROMPT_MISMATCH` | prompt_hash does not match the disclosed messages | 7 | 1 |
+| `E_DISCLOSURE_TOKEN_IDS` | output_token_ids is not a list of integers from 0 to 2^32-1 | 7 | 1 |
+| `E_DISCLOSURE_OUTPUT_MISMATCH` | output_token_hash does not match the disclosed output token ids | 7 | 1 |
+| `E_DISCLOSURE_NO_TEXT_HASH` | output_text disclosed but the receipt has no output_text_hash | 7 | 1 |
+| `E_DISCLOSURE_TEXT_TYPE` | output_text is not a string | 7 | 1 |
+| `E_DISCLOSURE_TEXT_MISMATCH` | output_text_hash does not match the disclosed answer text | 7 | 1 |
+| `E_DISCLOSURE_EMPTY` | the disclosure supplies nothing to check | 7 | 1 |
+`tests/test_vector_checks.py` fails if a documented check code has no negative vector, except `E_CRYPTO_UNAVAILABLE`,
+which depends on the environment rather than on a vector file and is covered by `test_crypto_unavailable_code`.
+
+## Manifest
+
+`MANIFEST.sha256` lists the SHA-256 of every file in this directory except `INDEX.md` and itself, in `sha256sum` format.
+`tests/test_vector_checks.py` checks that every listed hash matches and that every vector file is listed.
+Regenerate it with `sha256sum` over the vector files after changing a vector, and update the SHA-256 column above.
+
+## Acknowledgements
+
+Thanks to [Tom Clancy (@tclancy)](https://github.com/tclancy) for the test-vector suggestions in
+[ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66): naming the check that each negative vector must fail on,
+counting vectors per check, verifying the vectors against a hash manifest, and the three negative cases for a floating-point
+number in canonical JSON, excessive JSON nesting depth and a wrong domain-separation prefix. This credit records those
+suggestions only and does not imply any endorsement.

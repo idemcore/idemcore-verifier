@@ -1,0 +1,11 @@
+{
+ "salt": "yQbsnNPNKGGZIAt0FNvXE9KQJzBM2Q_qeba0SrceD68",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Example question for the disclosure test vector."
+  }
+ ],
+ "output_token_ids": "abc",
+ "output_text": "  Example\u00a0answer   text. "
+}

@@ -13,7 +13,7 @@ from .core import (check_batch_log, check_log, compare_batch, compare_logs, pars
 from . import __version__
 from .samples import run_samples
 from .keys import check_key_set, check_key, decode_b64url, key_id_of
-from .receipt_r6 import check_receipt, load_receipt_document
+from .receipt_r6 import check_receipt, load_receipt_document, input_error_code
 from .disclosure import check_disclosure
 
 
@@ -132,16 +132,23 @@ def main(argv=None) -> int:
 
     if a.cmd == "receipt":
         if not a.key and not a.structural_only:
-            print(f"FAIL {a.receipt}: signature not checked: pass --key PUBLIC_KEY.jwk.json to check the Ed25519 "
-                  "signature, or --structural-only to check the fields and the log without the signature")
+            msg = ("signature not checked: pass --key PUBLIC_KEY.jwk.json to check the Ed25519 "
+                   "signature, or --structural-only to check the fields and the log without the signature")
+            if a.json:
+                print(json.dumps({"file": a.receipt, "ok": False, "status": "FAIL", "errors": [msg],
+                                  "check_codes": ["E_SIGNATURE_NOT_CHECKED"]}))
+            else:
+                print(f"FAIL {a.receipt}: {msg}")
             return 1
         if a.key and a.structural_only:
             print(f"FAIL {a.receipt}: --key and --structural-only cannot be used together")
             return 2
+        stage = "input"
         try:
             receipt, log_text, parse_warnings = load_receipt_document(a.receipt, a.log)
             jwk = None
             if a.key:
+                stage = "key"
                 with open(a.key, encoding="utf-8") as f:
                     k = json.load(f)
                 keys = k.get("keys", [k]) if isinstance(k, dict) else k
@@ -150,10 +157,20 @@ def main(argv=None) -> int:
                     raise ValueError("the key file holds no key")
             disclosure = None
             if a.disclosure:
+                stage = "disclosure"
                 with open(a.disclosure, encoding="utf-8") as f:
                     disclosure = json.load(f)
-        except (OSError, ValueError) as e:
-            print(f"FAIL {a.receipt}: {e}")
+        except (OSError, ValueError, RecursionError) as e:
+            code = input_error_code(e)
+            if stage == "key" and code in ("E_JSON_INVALID", "E_JSON_DEPTH"):
+                code = "E_KEY_FILE_INVALID"
+            elif stage == "disclosure" and code in ("E_JSON_INVALID", "E_JSON_DEPTH"):
+                code = "E_DISCLOSURE_UNREADABLE"
+            if a.json:
+                print(json.dumps({"file": a.receipt, "ok": False, "status": "FAIL", "errors": [str(e)],
+                                  "check_codes": [code]}))
+            else:
+                print(f"FAIL {a.receipt}: {e}")
             return 1
         res = check_receipt(receipt, log_text, jwk, experimental=True, extra_warnings=parse_warnings)
         disc = None
@@ -168,8 +185,13 @@ def main(argv=None) -> int:
             out["ok"] = ok
             out["signature_verified"] = res.signature == "ok"
             out["status"] = "FAIL" if not ok else ("UNVERIFIED" if unverified else "OK")
+            codes = list(res.check_codes)
             if disc is not None:
                 out["disclosure"] = disc
+                codes += list(disc.get("check_codes", []))
+            if a.strict and res.ok and res.warnings:
+                codes.append("E_STRICT_WARNING")
+            out["check_codes"] = codes
             print(json.dumps(out))
         else:
             label = "FAIL" if not ok else ("UNVERIFIED (signature not checked)" if unverified else "OK  ")
