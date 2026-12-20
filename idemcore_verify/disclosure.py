@@ -65,17 +65,21 @@ def check_disclosure(receipt: Mapping[str, Any], disclosure: Any) -> Dict[str, A
     """Check the values in a disclosure object against the receipt. Returns
     {"ok": bool, "checked": [commitment names], "errors": [...]}. At least one value must be supplied."""
     errors: List[str] = []
+    codes: List[str] = []
     checked: List[str] = []
     if not isinstance(disclosure, dict):
-        return {"ok": False, "checked": [], "errors": ["disclosure is not a JSON object"]}
+        return {"ok": False, "checked": [], "errors": ["disclosure is not a JSON object"],
+                "check_codes": ["E_DISCLOSURE_NOT_OBJECT"]}
     salt = b""
     if receipt.get("privacy") == "hash_only":
         s = disclosure.get("salt")
         if not isinstance(s, str) or not s:
-            return {"ok": False, "checked": [], "errors": ["hash_only receipt: disclosure needs the salt (base64url)"]}
+            return {"ok": False, "checked": [], "errors": ["hash_only receipt: disclosure needs the salt (base64url)"],
+                    "check_codes": ["E_DISCLOSURE_SALT_REQUIRED"]}
         raw, _ = decode_b64url(s)
         if raw is None:
-            return {"ok": False, "checked": [], "errors": ["salt is not base64url"]}
+            return {"ok": False, "checked": [], "errors": ["salt is not base64url"],
+                    "check_codes": ["E_DISCLOSURE_SALT_FORMAT"]}
         salt = raw
     if "messages" in disclosure:
         checked.append("prompt_hash")
@@ -85,25 +89,32 @@ def check_disclosure(receipt: Mapping[str, Any], disclosure: Any) -> Dict[str, A
             got = None
         if got != receipt.get("prompt_hash"):
             errors.append("prompt_hash does not match the disclosed messages")
+            codes.append("E_DISCLOSURE_PROMPT_MISMATCH")
     if "output_token_ids" in disclosure:
         checked.append("output_token_hash")
         ids = disclosure["output_token_ids"]
         if not isinstance(ids, list) or not all(
                 isinstance(t, int) and not isinstance(t, bool) and 0 <= t < 2**32 for t in ids):
             errors.append("output_token_ids must be a list of integers from 0 to 2^32-1")
+            codes.append("E_DISCLOSURE_TOKEN_IDS")
         else:
             got = tagged_hash("tokens", salt, b"".join(struct.pack("<I", t) for t in ids))
             if got != receipt.get("output_token_hash"):
                 errors.append("output_token_hash does not match the disclosed output token ids")
+                codes.append("E_DISCLOSURE_OUTPUT_MISMATCH")
     if "output_text" in disclosure:
         checked.append("output_text_hash")
         text = disclosure["output_text"]
         if "output_text_hash" not in receipt:
             errors.append("receipt has no output_text_hash")
+            codes.append("E_DISCLOSURE_NO_TEXT_HASH")
         elif not isinstance(text, str):
             errors.append("output_text must be a string")
+            codes.append("E_DISCLOSURE_TEXT_TYPE")
         elif tagged_hash("text", salt, normalize_text(text).encode("utf-8")) != receipt.get("output_text_hash"):
             errors.append("output_text_hash does not match the disclosed answer text")
+            codes.append("E_DISCLOSURE_TEXT_MISMATCH")
     if not checked:
         errors.append("disclosure supplies nothing to check (messages, output_token_ids or output_text)")
-    return {"ok": not errors, "checked": checked, "errors": errors}
+        codes.append("E_DISCLOSURE_EMPTY")
+    return {"ok": not errors, "checked": checked, "errors": errors, "check_codes": codes}

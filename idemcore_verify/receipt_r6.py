@@ -60,6 +60,60 @@ _SIGNATURE = re.compile(r"^[A-Za-z0-9_-]{86}$")
 EXPERIMENTAL_MESSAGE = ("r6-draft receipts are experimental and outside the 1.0 line; "
                         "pass experimental=True (library) or --experimental-r6 (command) to check one")
 
+# Maximum JSON nesting depth of a receipt document (the top-level value has depth 1; each object or
+# array inside it adds one). A deeper document is rejected with E_JSON_DEPTH before any other check.
+MAX_JSON_DEPTH = 32
+
+# Stable check codes. Each error the receipt command reports carries exactly one code, so a negative
+# test vector can name the check it must fail on (see tests/vectors/INDEX.md). Codes are added to the
+# JSON output; exit statuses and the existing fields and messages are unchanged.
+CHECK_CODES = {
+    "E_INPUT_UNREADABLE": "an input file cannot be read, or is not UTF-8 text",
+    "E_NO_LOG": "no log file was given and the JSON has no log_text",
+    "E_JSON_INVALID": "the receipt file is not valid JSON (NaN and the infinities included)",
+    "E_JSON_DEPTH": "the receipt JSON nests deeper than MAX_JSON_DEPTH",
+    "E_SHARE_LOG_FORMAT": "a share / API JSON names a log_format other than idemcore-log/v2",
+    "E_KEY_FILE_INVALID": "the --key file is not JSON or holds no key",
+    "E_DISCLOSURE_UNREADABLE": "the --disclosure file is not JSON",
+    "E_NON_INTEGER_NUMBER": "a JSON number that is not a whole number (a floating-point value)",
+    "E_NOT_OBJECT": "the receipt is not a JSON object",
+    "E_RECEIPT_VERSION": "receipt_version is not r6-draft",
+    "E_MISSING_FIELD": "a required field is missing",
+    "E_FIELD_TYPE": "a field has the wrong JSON type",
+    "E_UNKNOWN_FIELD": "a field that the receipt schema does not define",
+    "E_ATTACHMENTS_FORMAT": "attachments is not a non-empty list of {name, sha256} objects",
+    "E_HASH_FORMAT": "a hash field is not 64 lowercase hex digits",
+    "E_INTEGER_RANGE": "variant, prompt_tokens or output_tokens is above 2^53-1",
+    "E_LOG_FORMAT": "log_format is not idemcore-log/v2",
+    "E_PRIVACY": "privacy is not hash_only or full",
+    "E_TOKEN_COUNTS": "prompt_tokens < 1 or output_tokens < 0",
+    "E_ISSUED_AT_FORMAT": "issued_at is not RFC 3339 UTC (Z)",
+    "E_ISSUED_AT_CALENDAR": "issued_at is not a real calendar date and time",
+    "E_KEY_ID_FORMAT": "key_id is not ed25519: followed by 16 lowercase hex digits",
+    "E_SIGNATURE_FORMAT": "signature is not 86 base64url characters",
+    "E_LOG_INVALID": "the format v2 log fails its own checks",
+    "E_LOG_CHAIN_MISMATCH": "log_chain differs from the log's recomputed CHAIN",
+    "E_POSITION_COUNT": "the log covers a different number of positions than prompt_tokens + output_tokens",
+    "E_KEY_INVALID": "the supplied public key fails its checks",
+    "E_SIGNATURE_INVALID": "the Ed25519 signature does not verify with the given key (a wrong key, a changed "
+                           "receipt, or a signature made with another domain-separation prefix)",
+    "E_CRYPTO_UNAVAILABLE": "a key was given but the cryptography package is not installed",
+    "E_SIGNATURE_NOT_CHECKED": "no --key and no --structural-only: the command fails closed",
+    "E_USAGE": "--key and --structural-only together",
+    "E_STRICT_WARNING": "--strict: a transition warning (T-1 .. T-7) is treated as a failure",
+    "E_DISCLOSURE_NOT_OBJECT": "the disclosure is not a JSON object",
+    "E_DISCLOSURE_SALT_REQUIRED": "hash_only receipt: the disclosure has no salt",
+    "E_DISCLOSURE_SALT_FORMAT": "the disclosure salt is not base64url",
+    "E_DISCLOSURE_PROMPT_MISMATCH": "prompt_hash does not match the disclosed messages",
+    "E_DISCLOSURE_TOKEN_IDS": "output_token_ids is not a list of integers from 0 to 2^32-1",
+    "E_DISCLOSURE_OUTPUT_MISMATCH": "output_token_hash does not match the disclosed output token ids",
+    "E_DISCLOSURE_NO_TEXT_HASH": "output_text disclosed but the receipt has no output_text_hash",
+    "E_DISCLOSURE_TEXT_TYPE": "output_text is not a string",
+    "E_DISCLOSURE_TEXT_MISMATCH": "output_text_hash does not match the disclosed answer text",
+    "E_DISCLOSURE_EMPTY": "the disclosure supplies nothing to check",
+}
+
+
 
 class ExperimentalDisabled(RuntimeError):
     """The r6-draft module is off by default."""
@@ -80,6 +134,7 @@ class ReceiptCheck:
     chain_recomputed: Optional[str] = None
     signature: str = "not checked"  # "ok", "failed", or "not checked" (no key / no cryptography package)
     warnings: List[str] = field(default_factory=list)
+    check_codes: List[str] = field(default_factory=list)  # one stable code per entry of errors, same order
 
 
 def _calendar_ok(m: "re.Match[str]") -> bool:
@@ -91,10 +146,54 @@ def _calendar_ok(m: "re.Match[str]") -> bool:
     return 1 <= d <= days
 
 
+class JsonDepthError(ValueError):
+    """The JSON text nests deeper than MAX_JSON_DEPTH."""
+
+
+def json_depth(text: str) -> int:
+    """Maximum nesting depth of JSON text, counted outside strings (1 for a top-level object or array)."""
+    depth = best = 0
+    in_str = esc = False
+    for ch in text:
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        elif ch in "{[":
+            depth += 1
+            best = max(best, depth)
+        elif ch in "}]":
+            depth -= 1
+    return best
+
+
+def find_non_integer_numbers(obj: Any, path: str = "$") -> List[str]:
+    """Paths of float values in a parsed document (a whole number written with a fraction part or exponent
+    is read as an integer by parse_receipt_json, with warning T-3, and is not reported here)."""
+    out: List[str] = []
+    stack = [(path, obj)]
+    while stack:
+        p, v = stack.pop()
+        if isinstance(v, float):
+            out.append(p)
+        elif isinstance(v, dict):
+            stack.extend((f"{p}.{k}", x) for k, x in v.items())
+        elif isinstance(v, list):
+            stack.extend((f"{p}[{i}]", x) for i, x in enumerate(v))
+    return sorted(out)
+
+
 def parse_receipt_json(text: str) -> Tuple[Any, List[str]]:
     """Parse JSON text. A duplicate object key or an integer written with a fraction part or exponent (20.0,
     2e1) is accepted with the warning T-3 (the last duplicate wins; the number is read as a whole number).
-    NaN and the infinities are errors."""
+    NaN and the infinities are errors. A document deeper than MAX_JSON_DEPTH raises JsonDepthError."""
+    if json_depth(text) > MAX_JSON_DEPTH:
+        raise JsonDepthError(f"JSON nesting is deeper than {MAX_JSON_DEPTH} levels")
     warns: List[str] = []
 
     def pairs(items):
@@ -215,31 +314,42 @@ def check_receipt(receipt: Any, log_text: str, jwk: Optional[Mapping[str, Any]] 
     """Check a parsed receipt against its log text (and, with a JWK, its signature)."""
     _require(experimental)
     warns: List[str] = list(extra_warnings or [])
+    floats = find_non_integer_numbers(receipt)
+    if floats:
+        ver = receipt.get("receipt_version") if isinstance(receipt, dict) else None
+        errs = [f"non-integer number at {p}: canonical JSON allows whole numbers only" for p in floats]
+        return ReceiptCheck(False, ver, errs, warnings=warns, check_codes=["E_NON_INTEGER_NUMBER"] * len(errs))
     errs = check_receipt_format(receipt, experimental=True, warnings=warns)
     ver = receipt.get("receipt_version") if isinstance(receipt, dict) else None
     if errs:
-        return ReceiptCheck(False, ver, errs, warnings=warns)
+        return ReceiptCheck(False, ver, errs, warnings=warns, check_codes=[format_error_code(e) for e in errs])
     lg = check_log(parse_log_text(log_text))
     errs = list(lg.errors)
+    codes = ["E_LOG_INVALID"] * len(errs)
     warns += lg.warnings
     claimed = receipt[R6_DRAFT["commit_field"]]
     if lg.ok and lg.chain_recomputed != claimed:
         errs.append(f"{R6_DRAFT['commit_field']} mismatch: receipt {claimed}, log {lg.chain_recomputed}")
+        codes.append("E_LOG_CHAIN_MISMATCH")
     want = receipt["prompt_tokens"] + receipt["output_tokens"]
     if lg.ok and lg.n_positions != want:
         errs.append(f"log covers {lg.n_positions} positions, receipt says {want}")
+        codes.append("E_POSITION_COUNT")
     raw = None
     if jwk is not None:
         kerrs, kwarns, raw = check_key(jwk)
         errs += kerrs
+        codes += ["E_KEY_INVALID"] * len(kerrs)
         warns += kwarns
     sig = _signature(receipt, raw)
     if sig == "failed":
         errs.append("signature does not verify with the given key")
+        codes.append("E_SIGNATURE_INVALID")
     elif sig == "unavailable":
         errs.append(CRYPTO_REQUIRED)
+        codes.append("E_CRYPTO_UNAVAILABLE")
         sig = "not checked"
-    return ReceiptCheck(not errs, ver, errs, lg.n_positions, claimed, lg.chain_recomputed, sig, warns)
+    return ReceiptCheck(not errs, ver, errs, lg.n_positions, claimed, lg.chain_recomputed, sig, warns, codes)
 
 
 def check_receipt_text(receipt_text: str, log_text: str, jwk: Optional[Mapping[str, Any]] = None, *,
@@ -248,8 +358,13 @@ def check_receipt_text(receipt_text: str, log_text: str, jwk: Optional[Mapping[s
     _require(experimental)
     try:
         receipt, warns = parse_receipt_json(receipt_text)
+    except JsonDepthError as e:
+        return ReceiptCheck(False, None, [str(e)], check_codes=["E_JSON_DEPTH"])
+    except RecursionError:
+        return ReceiptCheck(False, None, [f"JSON nesting is deeper than {MAX_JSON_DEPTH} levels"],
+                            check_codes=["E_JSON_DEPTH"])
     except ValueError as e:
-        return ReceiptCheck(False, None, [f"receipt is not valid JSON: {e}"])
+        return ReceiptCheck(False, None, [f"receipt is not valid JSON: {e}"], check_codes=["E_JSON_INVALID"])
     return check_receipt(receipt, log_text, jwk, experimental=True, extra_warnings=warns)
 
 
@@ -274,3 +389,56 @@ def load_receipt_and_log(receipt_path: str, log_path: Optional[str]):
     """As load_receipt_document, without the warnings."""
     receipt, log_text, _ = load_receipt_document(receipt_path, log_path)
     return receipt, log_text
+
+
+def format_error_code(e: str) -> str:
+    """The check code of an error from check_receipt_format."""
+    if e == "receipt is not a JSON object":
+        return "E_NOT_OBJECT"
+    if e.startswith("receipt_version "):
+        return "E_RECEIPT_VERSION"
+    if e.startswith("missing field "):
+        return "E_MISSING_FIELD"
+    if e.startswith("unknown field "):
+        return "E_UNKNOWN_FIELD"
+    if e.startswith("field attachments must be"):
+        return "E_ATTACHMENTS_FORMAT"
+    if e.startswith("attachments"):
+        return "E_ATTACHMENTS_FORMAT"
+    if e.startswith("field "):
+        return "E_FIELD_TYPE"
+    if "must be 64 lowercase hex" in e:
+        return "E_HASH_FORMAT"
+    if e.endswith("is above 2^53-1"):
+        return "E_INTEGER_RANGE"
+    if e.startswith("log_format must be"):
+        return "E_LOG_FORMAT"
+    if e.startswith("privacy must be"):
+        return "E_PRIVACY"
+    if e == "token counts out of range":
+        return "E_TOKEN_COUNTS"
+    if e.startswith("issued_at must be"):
+        return "E_ISSUED_AT_FORMAT"
+    if e.startswith("issued_at is not"):
+        return "E_ISSUED_AT_CALENDAR"
+    if e.startswith("key_id must be"):
+        return "E_KEY_ID_FORMAT"
+    if e.startswith("signature must be"):
+        return "E_SIGNATURE_FORMAT"
+    return "E_FIELD_TYPE"
+
+
+def input_error_code(e: BaseException) -> str:
+    """The check code of an error raised while loading the receipt, log, key or disclosure file."""
+    if isinstance(e, (JsonDepthError, RecursionError)):
+        return "E_JSON_DEPTH"
+    if isinstance(e, OSError):
+        return "E_INPUT_UNREADABLE"
+    msg = str(e)
+    if msg.startswith("no log given"):
+        return "E_NO_LOG"
+    if msg.startswith("log_format is "):
+        return "E_SHARE_LOG_FORMAT"
+    if isinstance(e, UnicodeDecodeError):
+        return "E_INPUT_UNREADABLE"
+    return "E_JSON_INVALID"

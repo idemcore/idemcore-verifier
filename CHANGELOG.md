@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* `receipt --json`: the result adds `check_codes`, a list of stable codes (one per error, in the same order as `errors`; disclosure errors included). Exit statuses, the existing JSON fields and the text output are unchanged. The codes are listed in `idemcore_verify/receipt_r6.py` (`CHECK_CODES`) and in `tests/vectors/INDEX.md`.
+* `receipt`: a receipt JSON nested deeper than 32 levels (`MAX_JSON_DEPTH`) is rejected (`E_JSON_DEPTH`). A receipt containing a JSON number that is not a whole number is rejected with the code `E_NON_INTEGER_NUMBER` (it was already rejected before).
+* `tests/vectors/`: every negative vector in `INDEX.md` names the check code it must fail on. New negative vectors cover each documented check, including a floating-point number in the receipt, JSON nesting deeper than 32 levels, and a receipt signed with a different domain-separation prefix (with a control receipt signed with the spec prefix). `INDEX.md` adds a per-check coverage table and an Acknowledgements note. `MANIFEST.sha256` lists the SHA-256 of every vector file. `tests/test_vector_checks.py` checks the expected codes, the coverage and the manifest.
+
 * `receipt`: without `--key` the command now fails closed. It prints `FAIL ... signature not checked` and exits 1, instead of printing `OK ... signature not checked`. `--structural-only` (alias `--skip-signature`) checks the fields and the log without the signature and prints `UNVERIFIED (signature not checked)`, never `OK`. `--json` adds `status` (`OK`, `UNVERIFIED` or `FAIL`) and `signature_verified`. `--key` together with `--structural-only` is a usage error (exit 2).
 * `receipt`: `--experimental-r6` is no longer required and is still accepted for compatibility. The library functions still need `experimental=True`.
 * `receipt --disclosure FILE`: checks disclosed `messages`, `output_token_ids` or `output_text` (and `salt` for `hash_only`) against the receipt's commitments.

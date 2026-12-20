@@ -26,6 +26,8 @@ def index_rows():
     rows = []
     with open(os.path.join(VD, "INDEX.md"), encoding="utf-8") as fh:
       for line in fh:
+        if line.startswith("## "):
+            break  # only the vector table at the top; later tables list check codes
         if not line.startswith("| " + BT):
             continue
         rows.append([c.strip() for c in line.strip().strip("|").split("|")])

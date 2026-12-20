@@ -1,0 +1,15 @@
+{
+ "salt": "!!!not base64!!!",
+ "messages": [
+  {
+   "role": "user",
+   "content": "Example question for the disclosure test vector."
+  }
+ ],
+ "output_token_ids": [
+  101,
+  2023,
+  7
+ ],
+ "output_text": "  Example\u00a0answer   text. "
+}
