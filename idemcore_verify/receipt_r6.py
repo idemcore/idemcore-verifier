@@ -111,6 +111,13 @@ CHECK_CODES = {
     "E_DISCLOSURE_TEXT_TYPE": "output_text is not a string",
     "E_DISCLOSURE_TEXT_MISMATCH": "output_text_hash does not match the disclosed answer text",
     "E_DISCLOSURE_EMPTY": "the disclosure supplies nothing to check",
+    "E_DISCLOSURE_SALT_TOO_SHORT": "hash_only receipt: the disclosure salt is shorter than 16 bytes (128 bits)",
+    "E_TRUST_FILE_INVALID": "the --trust file cannot be read or is not a valid trust file",
+    "E_KEY_NOT_TRUSTED": "the receipt's key_id is not listed in the --trust file",
+    "E_KEY_NOT_TRUSTED_AT_ISSUED_AT": "issued_at is before the key's not_before or after its not_after",
+    "E_KEY_REVOKED": "the key was revoked or compromised at or before the receipt's issued_at",
+    "E_RECEIPT_SET_FORMAT": "the receipt set file cannot be read or is not a valid receipt set",
+    "E_DUPLICATE_RECEIPT_ID": "two receipts in the set have the same receipt_id",
 }
 
 

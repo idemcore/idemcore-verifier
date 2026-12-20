@@ -23,6 +23,10 @@ from typing import Any, Dict, List, Mapping
 
 from .keys import decode_b64url
 
+# Minimum length of the per-request salt of a hash_only receipt. A short salt (or a salt with little
+# entropy) lets someone who sees prompt_hash test guesses of a low-entropy prompt offline.
+MIN_SALT_BYTES = 16
+
 _WS = set("\t\n\x0b\x0c\r \u0085\u00a0\u1680" + "".join(chr(c) for c in range(0x2000, 0x200B))
           + "\u2028\u2029\u202f\u205f\u3000\ufeff")
 
@@ -81,6 +85,11 @@ def check_disclosure(receipt: Mapping[str, Any], disclosure: Any) -> Dict[str, A
             return {"ok": False, "checked": [], "errors": ["salt is not base64url"],
                     "check_codes": ["E_DISCLOSURE_SALT_FORMAT"]}
         salt = raw
+        if len(salt) < MIN_SALT_BYTES:
+            return {"ok": False, "checked": [],
+                    "errors": [f"hash_only receipt: the disclosure salt is {len(salt)} bytes; "
+                               f"at least {MIN_SALT_BYTES} bytes (128 bits) are required"],
+                    "check_codes": ["E_DISCLOSURE_SALT_TOO_SHORT"]}
     if "messages" in disclosure:
         checked.append("prompt_hash")
         try:

@@ -56,7 +56,7 @@ class VectorIndex(unittest.TestCase):
             if needs_crypto == "yes" and not HAVE_CRYPTO:
                 continue
             args = shlex.split(cmd.strip(BT))
-            self.assertIn(args[0], ("receipt", "check"), cmd)
+            self.assertIn(args[0], ("receipt", "receipt-set", "check"), cmd)
             with self.subTest(cmd=cmd):
                 rc, out = run(args)
                 self.assertEqual(rc, int(want_exit), out)
