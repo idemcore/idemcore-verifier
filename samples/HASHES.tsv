@@ -234,3 +234,15 @@ n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run9.log	s
 n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run6.log	single	Qwen2.5-7B-Instruct (N1)	-	Google Cloud TPU v6e	-	-	-	d39cc208a23f86a03bb8516b6a0cc3ad17fa479e4c770d01e535459bf337b2b3	-
 n1-chips-2026-12/qwen2.5-7b/google-cloud-tpu-v6e/google-cloud-tpu-v6e_run7.log	single	Qwen2.5-7B-Instruct (N1)	-	Google Cloud TPU v6e	-	-	-	d39cc208a23f86a03bb8516b6a0cc3ad17fa479e4c770d01e535459bf337b2b3	-
 n1-chips-2026-12/qwen2.5-7b/x86-64-host-reference/x86-64-host-reference_run5.log	single	Qwen2.5-7B-Instruct (N1)	-	x86-64 host (reference run)	-	-	-	9a27c60a1a64c101f5ac4f76e8393fc36f3a9ad995edcb3be92af7c48a232adf	-
+muse-glimmer-1.5-30b/nvidia_h100_nvl_suite6.log	single	Muse-Glimmer-1.5-30B	6-prompt suite	NVIDIA H100 NVL	-	-	-	0e7cd9ae88ff2cad6bd38a765bc16b57bc744034a9e2842d099797c1be9895de	-
+muse-glimmer-1.5-30b/nvidia_h100_nvl_suite6_run2.log	single	Muse-Glimmer-1.5-30B	6-prompt suite	NVIDIA H100 NVL, repeat 2	-	-	-	0e7cd9ae88ff2cad6bd38a765bc16b57bc744034a9e2842d099797c1be9895de	-
+muse-glimmer-1.5-30b/nvidia_h100_nvl_suite6_run3.log	single	Muse-Glimmer-1.5-30B	6-prompt suite	NVIDIA H100 NVL, repeat 3	-	-	-	0e7cd9ae88ff2cad6bd38a765bc16b57bc744034a9e2842d099797c1be9895de	-
+muse-glimmer-1.5-30b/amd_mi300x_vf_suite6.log	single	Muse-Glimmer-1.5-30B	6-prompt suite	AMD Instinct MI300X VF	-	-	-	0e7cd9ae88ff2cad6bd38a765bc16b57bc744034a9e2842d099797c1be9895de	-
+muse-glimmer-1.5-30b/amd_mi300x_vf_suite6_run2.log	single	Muse-Glimmer-1.5-30B	6-prompt suite	AMD Instinct MI300X VF, repeat 2	-	-	-	0e7cd9ae88ff2cad6bd38a765bc16b57bc744034a9e2842d099797c1be9895de	-
+muse-glimmer-1.5-30b/amd_mi300x_vf_suite6_run3.log	single	Muse-Glimmer-1.5-30B	6-prompt suite	AMD Instinct MI300X VF, repeat 3	-	-	-	0e7cd9ae88ff2cad6bd38a765bc16b57bc744034a9e2842d099797c1be9895de	-
+muse-glimmer-1.5-30b/nvidia_h100_nvl_long3.log	single	Muse-Glimmer-1.5-30B	3 long-context prompts	NVIDIA H100 NVL	-	-	-	a573073d8afc43bfdfd86fef54db1e20c9d9eedc4bea835f7216bbb155916bc2	-
+muse-glimmer-1.5-30b/nvidia_h100_nvl_long3_run2.log	single	Muse-Glimmer-1.5-30B	3 long-context prompts	NVIDIA H100 NVL, repeat 2	-	-	-	a573073d8afc43bfdfd86fef54db1e20c9d9eedc4bea835f7216bbb155916bc2	-
+muse-glimmer-1.5-30b/nvidia_h100_nvl_long3_run3.log	single	Muse-Glimmer-1.5-30B	3 long-context prompts	NVIDIA H100 NVL, repeat 3	-	-	-	a573073d8afc43bfdfd86fef54db1e20c9d9eedc4bea835f7216bbb155916bc2	-
+muse-glimmer-1.5-30b/amd_mi300x_vf_long3.log	single	Muse-Glimmer-1.5-30B	3 long-context prompts	AMD Instinct MI300X VF	-	-	-	a573073d8afc43bfdfd86fef54db1e20c9d9eedc4bea835f7216bbb155916bc2	-
+muse-glimmer-1.5-30b/amd_mi300x_vf_long3_run2.log	single	Muse-Glimmer-1.5-30B	3 long-context prompts	AMD Instinct MI300X VF, repeat 2	-	-	-	a573073d8afc43bfdfd86fef54db1e20c9d9eedc4bea835f7216bbb155916bc2	-
+muse-glimmer-1.5-30b/amd_mi300x_vf_long3_run3.log	single	Muse-Glimmer-1.5-30B	3 long-context prompts	AMD Instinct MI300X VF, repeat 3	-	-	-	a573073d8afc43bfdfd86fef54db1e20c9d9eedc4bea835f7216bbb155916bc2	-

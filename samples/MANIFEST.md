@@ -6,7 +6,7 @@ All files are format v2 (`FORMAT idemcore-log/v2`, SHA-256). Per-file
 [../EVIDENCE.md](../EVIDENCE.md). Multi-sequence logs (kind `batch`, in `multi-sequence/`) are gzip-compressed (`.log.gz`);
 the verifier reads them directly. Model variants (a) to (d) of Qwen2.5-7B, and (a) of Qwen2.5-0.5B, are distinct published model builds; the folder suffixes use the same letters.
 
-Totals: **235 logs and 234 pairs**. `make verify` (or `python3 -m idemcore_verify samples`) recomputes every `CHAIN` and re-checks every pair.
+Totals: **247 logs and 248 pairs**. `make verify` (or `python3 -m idemcore_verify samples`) recomputes every `CHAIN` and re-checks every pair.
 
 | File | Kind | Model | Workload | Device | Positions |
 |---|---|---|---|---|---|
@@ -251,3 +251,15 @@ Notes:
 * Workload `n1-27b-424`: a fixed test set of 8 payloads with 424 positions in total (payload `pi` 0-7), used for the Qwen3.8-27B logs of the N1 v1.0 engine (measured 2026-12-04). All seven logs in `n1-v1.0-qwen3.8-27b/` are byte-identical and have one `CHAIN`; the two AMD logs equal the NVIDIA H100 log position by position.
 * AMD Instinct MI350X logs were measured on 2026-11-22; Instinct MI300X logs on 2026-12-05.
 * Series `n1-chips-2026-12` (N1): logs of Qwen2.5-1.5B and Qwen2.5-7B-Instruct from AWS Trainium (trn1), AWS Inferentia2 (inf2), NVIDIA A10G, L4 and L40S (AWS), Google Cloud TPU v5e and v6e, Galaxy Z Fold5, a Windows 11 ARM64 laptop (Snapdragon X Plus), ten phones (four Google Pixel, five Samsung Galaxy, one Motorola edge 40 with a MediaTek MT6891Z) and two AMD Radeon cards, measured 2026-12-11 to 2026-12-15. Reference logs are in `x86-64-host-reference`. The 881-position Qwen2.5-1.5B logs all have the same `CHAIN`.
+| muse-glimmer-1.5-30b/nvidia_h100_nvl_suite6.log | single | Muse-Glimmer-1.5-30B | 6-prompt suite | NVIDIA H100 NVL | 4377 |
+| muse-glimmer-1.5-30b/nvidia_h100_nvl_suite6_run2.log | single | Muse-Glimmer-1.5-30B | 6-prompt suite | NVIDIA H100 NVL, repeat 2 | 4377 |
+| muse-glimmer-1.5-30b/nvidia_h100_nvl_suite6_run3.log | single | Muse-Glimmer-1.5-30B | 6-prompt suite | NVIDIA H100 NVL, repeat 3 | 4377 |
+| muse-glimmer-1.5-30b/amd_mi300x_vf_suite6.log | single | Muse-Glimmer-1.5-30B | 6-prompt suite | AMD Instinct MI300X VF | 4377 |
+| muse-glimmer-1.5-30b/amd_mi300x_vf_suite6_run2.log | single | Muse-Glimmer-1.5-30B | 6-prompt suite | AMD Instinct MI300X VF, repeat 2 | 4377 |
+| muse-glimmer-1.5-30b/amd_mi300x_vf_suite6_run3.log | single | Muse-Glimmer-1.5-30B | 6-prompt suite | AMD Instinct MI300X VF, repeat 3 | 4377 |
+| muse-glimmer-1.5-30b/nvidia_h100_nvl_long3.log | single | Muse-Glimmer-1.5-30B | 3 long-context prompts | NVIDIA H100 NVL | 8044 |
+| muse-glimmer-1.5-30b/nvidia_h100_nvl_long3_run2.log | single | Muse-Glimmer-1.5-30B | 3 long-context prompts | NVIDIA H100 NVL, repeat 2 | 8044 |
+| muse-glimmer-1.5-30b/nvidia_h100_nvl_long3_run3.log | single | Muse-Glimmer-1.5-30B | 3 long-context prompts | NVIDIA H100 NVL, repeat 3 | 8044 |
+| muse-glimmer-1.5-30b/amd_mi300x_vf_long3.log | single | Muse-Glimmer-1.5-30B | 3 long-context prompts | AMD Instinct MI300X VF | 8044 |
+| muse-glimmer-1.5-30b/amd_mi300x_vf_long3_run2.log | single | Muse-Glimmer-1.5-30B | 3 long-context prompts | AMD Instinct MI300X VF, repeat 2 | 8044 |
+| muse-glimmer-1.5-30b/amd_mi300x_vf_long3_run3.log | single | Muse-Glimmer-1.5-30B | 3 long-context prompts | AMD Instinct MI300X VF, repeat 3 | 8044 |
