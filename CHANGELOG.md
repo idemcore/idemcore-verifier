@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+* `receipt --disclosure FILE`: for a `hash_only` receipt, a disclosure `salt` shorter than 16 bytes (128 bits) is rejected (`E_DISCLOSURE_SALT_TOO_SHORT`).
+* New `receipt --trust FILE` (experimental): checks that the receipt's key is listed in the trust file and was trusted at `issued_at` (`E_KEY_NOT_TRUSTED`, `E_KEY_NOT_TRUSTED_AT_ISSUED_AT`, `E_KEY_REVOKED`, `E_TRUST_FILE_INVALID`). `--json` adds a `trust` object with the separate claims.
+* New `receipt-set SET.json` (experimental): checks every receipt in a set and rejects two receipts with the same `receipt_id` (`E_DUPLICATE_RECEIPT_ID`, `E_RECEIPT_SET_FORMAT`).
+* `tests/vectors/`: new negative vectors for a short disclosure salt, a duplicate `receipt_id`, a key compromised or revoked at or before `issued_at`, a key not in the trust file, `issued_at` after the key's `not_after`, an invalid trust file, and an optional field present as `null`; new positive vectors for receipt sets and trust files; `r6_draft_canonical_preimage.json` with the expected canonical preimage bytes and digests. `INDEX.md` describes the new checks and credits the suggestions.
+
 * `receipt --json`: the result adds `check_codes`, a list of stable codes (one per error, in the same order as `errors`; disclosure errors included). Exit statuses, the existing JSON fields and the text output are unchanged. The codes are listed in `idemcore_verify/receipt_r6.py` (`CHECK_CODES`) and in `tests/vectors/INDEX.md`.
 * `receipt`: a receipt JSON nested deeper than 32 levels (`MAX_JSON_DEPTH`) is rejected (`E_JSON_DEPTH`). A receipt containing a JSON number that is not a whole number is rejected with the code `E_NON_INTEGER_NUMBER` (it was already rejected before).
 * `tests/vectors/`: every negative vector in `INDEX.md` names the check code it must fail on. New negative vectors cover each documented check, including a floating-point number in the receipt, JSON nesting deeper than 32 levels, and a receipt signed with a different domain-separation prefix (with a control receipt signed with the spec prefix). `INDEX.md` adds a per-check coverage table and an Acknowledgements note. `MANIFEST.sha256` lists the SHA-256 of every vector file. `tests/test_vector_checks.py` checks the expected codes, the coverage and the manifest.

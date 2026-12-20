@@ -1,0 +1,9 @@
+{
+ "keys": [
+  {
+   "key_id": "ed25519:688ac2a5d02d30a6",
+   "revoked_at": "2026-12-04T10:44:30.755Z",
+   "revocation_reason": "compromised"
+  }
+ ]
+}

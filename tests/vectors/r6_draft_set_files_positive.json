@@ -1,0 +1,12 @@
+{
+ "receipts": [
+  {
+   "receipt": "r6_draft_receipt.json",
+   "log": "r6_draft.log"
+  },
+  {
+   "receipt": "r6_draft_receipt_optional.json",
+   "log": "r6_draft.log"
+  }
+ ]
+}

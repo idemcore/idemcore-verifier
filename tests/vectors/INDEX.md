@@ -70,7 +70,30 @@ Without `--key`, `receipt` fails closed (exit 1). `--structural-only` checks the
 | `r6_draft_negative_no_text_hash_receipt.json` | receipt, negative | hash_only disclosure receipt with output_text_hash removed, checked with the hash_only disclosure | `receipt tests/vectors/r6_draft_negative_no_text_hash_receipt.json tests/vectors/r6_draft.log --structural-only --disclosure tests/vectors/r6_draft_disclosure_hash_only.json` | 1 | `receipt has no output_text_hash` | no | `E_DISCLOSURE_NO_TEXT_HASH` | `435b24c7372f606e837ab00a7eeea79bfa492015de43475b03c1ccd606a09065` |
 | `r6_draft_receipt.json` | receipt, negative | --key together with --structural-only (usage error) | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json --structural-only` | 2 | `cannot be used together` | no | `E_USAGE` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
 | `r6_draft_receipt.json` | receipt, negative | the log file does not exist | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/does_not_exist.log --structural-only` | 1 | `No such file or directory` | no | `E_INPUT_UNREADABLE` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
-| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `6bca27f43de353b23db6241371ac6cdc1ee761f5786fe12bfa17281b0a64b7d1` |
+| `r6_draft_disclosure_negative_salt_short.json` | disclosure, negative | hash_only disclosure whose salt is 8 bytes (shorter than the 16-byte minimum) | `receipt tests/vectors/r6_draft_disclosure_hash_only_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_disclosure_key.jwk.json --disclosure tests/vectors/r6_draft_disclosure_negative_salt_short.json` | 1 | `at least 16 bytes` | yes | `E_DISCLOSURE_SALT_TOO_SHORT` | `e10b44dd79d8dd368a8a311723576f4bcf5844c32ce8e10ae7f95406d8dfc554` |
+| `r6_draft_set_positive.json` | receipt set, positive | two receipts with different receipt_id values, each with its log_text, signed with the test key and the optional test key | `receipt-set tests/vectors/r6_draft_set_positive.json --key tests/vectors/r6_draft_set_keys.jwks.json` | 0 | `2 receipts` | yes | - | `547d4d3374cbddbf3c31ec0c40eb18d791e88ba5411f7590a00bb066cf015971` |
+| `r6_draft_set_files_positive.json` | receipt set, positive | the same two receipts, named by file (receipt and log relative to the set file) | `receipt-set tests/vectors/r6_draft_set_files_positive.json --key tests/vectors/r6_draft_set_keys.jwks.json` | 0 | `2 receipts` | yes | - | `b5d008d406e4afc4064e638db84f2656d39b4defb17384a1f07151ac7a3df8f6` |
+| `r6_draft_set_keys.jwks.json` | public key set | the two throwaway test keys (public halves only) for the receipt set vectors | - | - | - | no | - | `f9080c58ed4a6725e83f057caf8760cc479a6a475f3e49b9f3e6d54c4c055ebe` |
+| `r6_draft_set_positive.json` | receipt set, fail-closed | the positive receipt set checked without a key and without --structural-only | `receipt-set tests/vectors/r6_draft_set_positive.json` | 1 | `signature not checked` | no | `E_SIGNATURE_NOT_CHECKED` | `547d4d3374cbddbf3c31ec0c40eb18d791e88ba5411f7590a00bb066cf015971` |
+| `r6_draft_set_negative_duplicate_receipt_id.json` | receipt set, negative | three receipts, each valid and correctly signed; the third repeats the receipt_id of the first | `receipt-set tests/vectors/r6_draft_set_negative_duplicate_receipt_id.json --key tests/vectors/r6_draft_set_keys.jwks.json` | 1 | `already used by` | yes | `E_DUPLICATE_RECEIPT_ID` | `525e8b2aa8bccaad6a11f6633866d33af1a2fbbd6504493ed50c071fd6ee0519` |
+| `r6_draft_set_negative_format.json` | receipt set, negative | receipt set with an empty receipts list | `receipt-set tests/vectors/r6_draft_set_negative_format.json --structural-only` | 1 | `has no receipt` | no | `E_RECEIPT_SET_FORMAT` | `e482ded44de8443546e207fa41358de2e836b24304297298481b36c6cebddbd4` |
+| `r6_draft_trust_active.json` | trust file | trust file listing the test key, valid from 2026-01-01, not revoked | - | - | - | no | - | `45f55e7f981c7782b7aade45374c4a8f55b3ba0310da7e85088cfd71e7e28c07` |
+| `r6_draft_receipt.json` | receipt, positive | r6_draft_receipt checked with the active trust file | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json --trust tests/vectors/r6_draft_trust_active.json` | 0 | `trusted at issued_at yes` | yes | - | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_trust_rotated_after_issued.json` | trust file | trust file: the test key was rotated out on 2026-12-10, after the receipt's issued_at | - | - | - | no | - | `b3192b49738477de77b6554a984e3f88e955e96720d4ee8dbd43a89d3a54f0eb` |
+| `r6_draft_receipt.json` | receipt, positive | r6_draft_receipt checked with a key rotated out after issued_at (still trusted at issued_at) | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json --trust tests/vectors/r6_draft_trust_rotated_after_issued.json` | 0 | `trusted at issued_at yes` | yes | - | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_trust_compromised.json` | trust file | trust file: the test key was compromised on 2026-12-01, before the receipt's issued_at | - | - | - | no | - | `364eeae0d70db07ae34c0b8b6d10ec4cb18b39c3519eb00fa2c758a666b8499a` |
+| `r6_draft_receipt.json` | receipt, negative | r6_draft_receipt (signature valid) checked with a key compromised before issued_at | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json --trust tests/vectors/r6_draft_trust_compromised.json` | 1 | `was revoked (compromised)` | yes | `E_KEY_REVOKED` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_trust_revoked_at_issued.json` | trust file | trust file: the test key was revoked at exactly the receipt's issued_at | - | - | - | no | - | `f60e752cdddfba06f4086e91e8d9199ccab454344f47e6def10aa4f745c1dc42` |
+| `r6_draft_receipt.json` | receipt, negative | r6_draft_receipt (signature valid) checked with a key revoked at issued_at | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json --trust tests/vectors/r6_draft_trust_revoked_at_issued.json` | 1 | `at or before issued_at` | yes | `E_KEY_REVOKED` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_trust_other_key.json` | trust file | trust file that lists only the optional test key | - | - | - | no | - | `0bec22061cc6725b4cbd80915ba1f46453b7873a7344a10e5f0e229fdd46f3e5` |
+| `r6_draft_receipt.json` | receipt, negative | r6_draft_receipt (signature valid) whose key is not listed in the trust file | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json --trust tests/vectors/r6_draft_trust_other_key.json` | 1 | `is not in the trust file` | yes | `E_KEY_NOT_TRUSTED` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_trust_expired.json` | trust file | trust file: the test key's not_after is 2026-12-01, before the receipt's issued_at | - | - | - | no | - | `f3c70b14a6920fd090dba106ae41d5486e5f909efd070f4c0a2031d1e73cee31` |
+| `r6_draft_receipt.json` | receipt, negative | r6_draft_receipt (signature valid) issued after the key's not_after | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json --trust tests/vectors/r6_draft_trust_expired.json` | 1 | `is after the key's not_after` | yes | `E_KEY_NOT_TRUSTED_AT_ISSUED_AT` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_trust_negative_invalid.json` | trust file | trust file whose revoked_at is not a timestamp | - | - | - | no | - | `f0367817382f38ee4f6c15af380691e0bbe65e42c8e3d36c027727d6aa652cca` |
+| `r6_draft_receipt.json` | receipt, negative | r6_draft_receipt checked with an invalid trust file | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json --trust tests/vectors/r6_draft_trust_negative_invalid.json` | 1 | `trust file:` | no | `E_TRUST_FILE_INVALID` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
+| `r6_draft_negative_null_optional_field.json` | receipt, negative | r6_draft_receipt with the optional field request_id present as null (an absent optional field is omitted, never null) | `receipt tests/vectors/r6_draft_negative_null_optional_field.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `field request_id must be str` | no | `E_FIELD_TYPE` | `0a3a589a0ed4b5f59f02a9e0210e9c3d4bc84eee6984f9da48e008fee8bcfc07` |
+| `r6_draft_canonical_preimage.json` | canonical preimage | expected canonical JSON bytes (hex) and SHA-256 of r6_draft_receipt without signature, and of the signing preimage (domain prefix + canonical JSON) | - | - | - | no | - | `2b7df2a9053a03a45031baa9d02b7e824786f7e9ac2d3f9c309a7f8cf2e3974e` |
+| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `5007cc630c0b4df65ac9dc8bef25496c57ee2f41664dcdbaac361525110e992b` |
 
 ## Other public receipt vectors
 
@@ -103,52 +126,59 @@ Parser and domain-separation rules:
 
 ## Vector coverage per check
 
-Positive receipt vectors (exit 0, including `--structural-only`): 7. Each positive vector passes every check below.
+Positive receipt vectors (exit 0, including `--structural-only`): 9. Each positive vector passes every check below.
 
 | Check code | Meaning | Positive vectors | Negative vectors |
 |---|---|---|---|
-| `E_INPUT_UNREADABLE` | an input file cannot be read, or is not UTF-8 text | 7 | 1 |
-| `E_NO_LOG` | no log file was given and the JSON has no log_text | 7 | 1 |
-| `E_JSON_INVALID` | the receipt file is not valid JSON (NaN and the infinities included) | 7 | 1 |
-| `E_JSON_DEPTH` | the receipt JSON nests deeper than MAX_JSON_DEPTH | 7 | 1 |
-| `E_SHARE_LOG_FORMAT` | a share / API JSON names a log_format other than idemcore-log/v2 | 7 | 1 |
-| `E_KEY_FILE_INVALID` | the --key file is not JSON or holds no key | 7 | 1 |
-| `E_DISCLOSURE_UNREADABLE` | the --disclosure file is not JSON | 7 | 1 |
-| `E_NON_INTEGER_NUMBER` | a JSON number that is not a whole number (a floating-point value) | 7 | 1 |
-| `E_NOT_OBJECT` | the receipt is not a JSON object | 7 | 1 |
-| `E_RECEIPT_VERSION` | receipt_version is not r6-draft | 7 | 1 |
-| `E_MISSING_FIELD` | a required field is missing | 7 | 1 |
-| `E_FIELD_TYPE` | a field has the wrong JSON type | 7 | 1 |
-| `E_UNKNOWN_FIELD` | a field that the receipt schema does not define | 7 | 1 |
-| `E_ATTACHMENTS_FORMAT` | attachments is not a non-empty list of {name, sha256} objects | 7 | 1 |
-| `E_HASH_FORMAT` | a hash field is not 64 lowercase hex digits | 7 | 1 |
-| `E_INTEGER_RANGE` | variant, prompt_tokens or output_tokens is above 2^53-1 | 7 | 1 |
-| `E_LOG_FORMAT` | log_format is not idemcore-log/v2 | 7 | 1 |
-| `E_PRIVACY` | privacy is not hash_only or full | 7 | 1 |
-| `E_TOKEN_COUNTS` | prompt_tokens < 1 or output_tokens < 0 | 7 | 1 |
-| `E_ISSUED_AT_FORMAT` | issued_at is not RFC 3339 UTC (Z) | 7 | 1 |
-| `E_ISSUED_AT_CALENDAR` | issued_at is not a real calendar date and time | 7 | 1 |
-| `E_KEY_ID_FORMAT` | key_id is not ed25519: followed by 16 lowercase hex digits | 7 | 1 |
-| `E_SIGNATURE_FORMAT` | signature is not 86 base64url characters | 7 | 1 |
-| `E_LOG_INVALID` | the format v2 log fails its own checks | 7 | 1 |
-| `E_LOG_CHAIN_MISMATCH` | log_chain differs from the log's recomputed CHAIN | 7 | 1 |
-| `E_POSITION_COUNT` | the log covers a different number of positions than prompt_tokens + output_tokens | 7 | 1 |
-| `E_KEY_INVALID` | the supplied public key fails its checks | 7 | 1 |
-| `E_SIGNATURE_INVALID` | the Ed25519 signature does not verify with the given key (a wrong key, a changed receipt, or a signature made with another domain-separation prefix) | 7 | 4 |
-| `E_CRYPTO_UNAVAILABLE` | a key was given but the cryptography package is not installed | 7 | 0 (needs the cryptography package to be absent; covered by a unit test that hides it) |
-| `E_SIGNATURE_NOT_CHECKED` | no --key and no --structural-only: the command fails closed | 7 | 1 |
-| `E_USAGE` | --key and --structural-only together | 7 | 1 |
-| `E_STRICT_WARNING` | --strict: a transition warning (T-1 .. T-7) is treated as a failure | 7 | 1 |
-| `E_DISCLOSURE_NOT_OBJECT` | the disclosure is not a JSON object | 7 | 1 |
-| `E_DISCLOSURE_SALT_REQUIRED` | hash_only receipt: the disclosure has no salt | 7 | 1 |
-| `E_DISCLOSURE_SALT_FORMAT` | the disclosure salt is not base64url | 7 | 1 |
-| `E_DISCLOSURE_PROMPT_MISMATCH` | prompt_hash does not match the disclosed messages | 7 | 1 |
-| `E_DISCLOSURE_TOKEN_IDS` | output_token_ids is not a list of integers from 0 to 2^32-1 | 7 | 1 |
-| `E_DISCLOSURE_OUTPUT_MISMATCH` | output_token_hash does not match the disclosed output token ids | 7 | 1 |
-| `E_DISCLOSURE_NO_TEXT_HASH` | output_text disclosed but the receipt has no output_text_hash | 7 | 1 |
-| `E_DISCLOSURE_TEXT_TYPE` | output_text is not a string | 7 | 1 |
-| `E_DISCLOSURE_TEXT_MISMATCH` | output_text_hash does not match the disclosed answer text | 7 | 1 |
-| `E_DISCLOSURE_EMPTY` | the disclosure supplies nothing to check | 7 | 1 |
+| `E_INPUT_UNREADABLE` | an input file cannot be read, or is not UTF-8 text | 9 | 1 |
+| `E_NO_LOG` | no log file was given and the JSON has no log_text | 9 | 1 |
+| `E_JSON_INVALID` | the receipt file is not valid JSON (NaN and the infinities included) | 9 | 1 |
+| `E_JSON_DEPTH` | the receipt JSON nests deeper than MAX_JSON_DEPTH | 9 | 1 |
+| `E_SHARE_LOG_FORMAT` | a share / API JSON names a log_format other than idemcore-log/v2 | 9 | 1 |
+| `E_KEY_FILE_INVALID` | the --key file is not JSON or holds no key | 9 | 1 |
+| `E_DISCLOSURE_UNREADABLE` | the --disclosure file is not JSON | 9 | 1 |
+| `E_NON_INTEGER_NUMBER` | a JSON number that is not a whole number (a floating-point value) | 9 | 1 |
+| `E_NOT_OBJECT` | the receipt is not a JSON object | 9 | 1 |
+| `E_RECEIPT_VERSION` | receipt_version is not r6-draft | 9 | 1 |
+| `E_MISSING_FIELD` | a required field is missing | 9 | 1 |
+| `E_FIELD_TYPE` | a field has the wrong JSON type | 9 | 2 |
+| `E_UNKNOWN_FIELD` | a field that the receipt schema does not define | 9 | 1 |
+| `E_ATTACHMENTS_FORMAT` | attachments is not a non-empty list of {name, sha256} objects | 9 | 1 |
+| `E_HASH_FORMAT` | a hash field is not 64 lowercase hex digits | 9 | 1 |
+| `E_INTEGER_RANGE` | variant, prompt_tokens or output_tokens is above 2^53-1 | 9 | 1 |
+| `E_LOG_FORMAT` | log_format is not idemcore-log/v2 | 9 | 1 |
+| `E_PRIVACY` | privacy is not hash_only or full | 9 | 1 |
+| `E_TOKEN_COUNTS` | prompt_tokens < 1 or output_tokens < 0 | 9 | 1 |
+| `E_ISSUED_AT_FORMAT` | issued_at is not RFC 3339 UTC (Z) | 9 | 1 |
+| `E_ISSUED_AT_CALENDAR` | issued_at is not a real calendar date and time | 9 | 1 |
+| `E_KEY_ID_FORMAT` | key_id is not ed25519: followed by 16 lowercase hex digits | 9 | 1 |
+| `E_SIGNATURE_FORMAT` | signature is not 86 base64url characters | 9 | 1 |
+| `E_LOG_INVALID` | the format v2 log fails its own checks | 9 | 1 |
+| `E_LOG_CHAIN_MISMATCH` | log_chain differs from the log's recomputed CHAIN | 9 | 1 |
+| `E_POSITION_COUNT` | the log covers a different number of positions than prompt_tokens + output_tokens | 9 | 1 |
+| `E_KEY_INVALID` | the supplied public key fails its checks | 9 | 1 |
+| `E_SIGNATURE_INVALID` | the Ed25519 signature does not verify with the given key (a wrong key, a changed receipt, or a signature made with another domain-separation prefix) | 9 | 4 |
+| `E_CRYPTO_UNAVAILABLE` | a key was given but the cryptography package is not installed | 9 | 0 (needs the cryptography package to be absent; covered by a unit test that hides it) |
+| `E_SIGNATURE_NOT_CHECKED` | no --key and no --structural-only: the command fails closed | 9 | 2 |
+| `E_USAGE` | --key and --structural-only together | 9 | 1 |
+| `E_STRICT_WARNING` | --strict: a transition warning (T-1 .. T-7) is treated as a failure | 9 | 1 |
+| `E_DISCLOSURE_NOT_OBJECT` | the disclosure is not a JSON object | 9 | 1 |
+| `E_DISCLOSURE_SALT_REQUIRED` | hash_only receipt: the disclosure has no salt | 9 | 1 |
+| `E_DISCLOSURE_SALT_FORMAT` | the disclosure salt is not base64url | 9 | 1 |
+| `E_DISCLOSURE_PROMPT_MISMATCH` | prompt_hash does not match the disclosed messages | 9 | 1 |
+| `E_DISCLOSURE_TOKEN_IDS` | output_token_ids is not a list of integers from 0 to 2^32-1 | 9 | 1 |
+| `E_DISCLOSURE_OUTPUT_MISMATCH` | output_token_hash does not match the disclosed output token ids | 9 | 1 |
+| `E_DISCLOSURE_NO_TEXT_HASH` | output_text disclosed but the receipt has no output_text_hash | 9 | 1 |
+| `E_DISCLOSURE_TEXT_TYPE` | output_text is not a string | 9 | 1 |
+| `E_DISCLOSURE_TEXT_MISMATCH` | output_text_hash does not match the disclosed answer text | 9 | 1 |
+| `E_DISCLOSURE_EMPTY` | the disclosure supplies nothing to check | 9 | 1 |
+| `E_DISCLOSURE_SALT_TOO_SHORT` | hash_only receipt: the disclosure salt is shorter than 16 bytes (128 bits) | 9 | 1 |
+| `E_TRUST_FILE_INVALID` | the --trust file cannot be read or is not a valid trust file | 9 | 1 |
+| `E_KEY_NOT_TRUSTED` | the receipt's key_id is not listed in the --trust file | 9 | 1 |
+| `E_KEY_NOT_TRUSTED_AT_ISSUED_AT` | issued_at is before the key's not_before or after its not_after | 9 | 1 |
+| `E_KEY_REVOKED` | the key was revoked or compromised at or before the receipt's issued_at | 9 | 2 |
+| `E_RECEIPT_SET_FORMAT` | the receipt set file cannot be read or is not a valid receipt set | 9 | 1 |
+| `E_DUPLICATE_RECEIPT_ID` | two receipts in the set have the same receipt_id | 9 | 1 |
 `tests/test_vector_checks.py` fails if a documented check code has no negative vector, except `E_CRYPTO_UNAVAILABLE`,
 which depends on the environment rather than on a vector file and is covered by `test_crypto_unavailable_code`.
 
@@ -158,6 +188,32 @@ which depends on the environment rather than on a vector file and is covered by 
 `tests/test_vector_checks.py` checks that every listed hash matches and that every vector file is listed.
 Regenerate it with `sha256sum` over the vector files after changing a vector, and update the SHA-256 column above.
 
+## Salt length, receipt sets and key trust at issued_at
+
+- **Salt length.** For a `hash_only` receipt, the `salt` in a disclosure must decode to at least
+  16 bytes (128 bits). A shorter salt is rejected with `E_DISCLOSURE_SALT_TOO_SHORT` before any commitment is
+  compared. A short or low-entropy salt lets someone who holds `prompt_hash` test guesses of a low-entropy prompt
+  offline (a dictionary attack); the salt itself must also be generated by a CSPRNG.
+- **Receipt sets.** `receipt-set SET.json` checks every receipt in a set (fields, log, `log_chain`, signature
+  with `--key`, and key trust with `--trust`) and rejects two receipts with the same `receipt_id`
+  (`E_DUPLICATE_RECEIPT_ID`). A set is `{"receipts": [...]}`; an item is a share / API object with `receipt`
+  and `log_text`, or `{"receipt": FILE, "log": FILE}` relative to the set file. Without `--key` the command
+  fails closed unless `--structural-only` is given, as for `receipt`.
+- **Key trust at issued_at.** `receipt --trust FILE` (and `receipt-set --trust FILE`) separates the three
+  claims of offline verification: (1) the signature is valid under key K (`signature_verified`), (2) K is listed in the
+  trust file (`key_trusted_for_issuer`), and (3) K was trusted at the receipt's `issued_at`
+  (`key_trusted_at_issued_at`). A trust file is `{"keys": [...]}`; an entry has `key_id` and optionally
+  `not_before`, `not_after`, `revoked_at` and `revocation_reason`. A key not listed is rejected with
+  `E_KEY_NOT_TRUSTED`; `issued_at` before `not_before` or after `not_after` with
+  `E_KEY_NOT_TRUSTED_AT_ISSUED_AT`; a key revoked or compromised at or before `issued_at` with `E_KEY_REVOKED`,
+  even when the signature is valid. A receipt issued before `revoked_at` (for example a key rotated out later) still
+  passes claim 3.
+- **Canonical preimage.** `r6_draft_canonical_preimage.json` gives the expected canonical JSON bytes (hex) and
+  SHA-256 of `r6_draft_receipt.json` without `signature`, and of the signing preimage (domain prefix followed by
+  those bytes), so an independent implementation can compare canonicalization directly. `r6_draft_negative_null_optional_field.json`
+  has the optional field `request_id` present as `null` and is rejected with `E_FIELD_TYPE`: an absent optional
+  field is omitted, never written as null. `tests/test_ossf66_vectors.py` checks both.
+
 ## Acknowledgements
 
 Thanks to [Tom Clancy (@tclancy)](https://github.com/tclancy) for the test-vector suggestions in
@@ -165,3 +221,14 @@ Thanks to [Tom Clancy (@tclancy)](https://github.com/tclancy) for the test-vecto
 counting vectors per check, verifying the vectors against a hash manifest, and the three negative cases for a floating-point
 number in canonical JSON, excessive JSON nesting depth and a wrong domain-separation prefix. This credit records those
 suggestions only and does not imply any endorsement.
+
+Thanks to [Kuang Mi (@kuangmi-bit)](https://github.com/kuangmi-bit) for the suggestions in
+[ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66) to give vectors the expected canonical preimage bytes
+(or their digest), to state how null and absent optional fields are treated in canonicalization, and to separate offline
+verification into signature validity, key trust for the issuer, and key trust at `issued_at`.
+
+Thanks to [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) for the negative cases suggested in
+[ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66): a salted `prompt_hash` open to a dictionary attack on
+low-entropy prompts, two receipts with the same `receipt_id`, and a compromised key after rotation.
+
+These credits record those suggestions only and do not imply any endorsement.

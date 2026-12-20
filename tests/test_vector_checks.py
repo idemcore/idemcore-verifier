@@ -109,7 +109,7 @@ class Coverage(unittest.TestCase):
             if is_negative(c):
                 code = c[7].strip(BT)
                 neg[code] = neg.get(code, 0) + 1
-        npos = sum(1 for c in index_rows() if c[3].strip(BT).startswith("receipt") and c[4] == "0")
+        npos = sum(1 for c in index_rows() if c[3].strip(BT).split(" ")[0] == "receipt" and c[4] == "0")
         seen = set()
         with open(os.path.join(VD, "INDEX.md"), encoding="utf-8") as fh:
             for line in fh:

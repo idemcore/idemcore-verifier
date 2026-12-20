@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Command line: python -m idemcore_verify {check,compare,check-batch,compare-batch,samples,keys,receipt} ..."""
+"""Command line: python -m idemcore_verify {check,compare,check-batch,compare-batch,samples,keys,receipt,receipt-set} ..."""
 from __future__ import annotations
 
 import argparse
@@ -15,6 +15,8 @@ from .samples import run_samples
 from .keys import check_key_set, check_key, decode_b64url, key_id_of
 from .receipt_r6 import check_receipt, load_receipt_document, input_error_code
 from .disclosure import check_disclosure
+from .trust import check_trust_file, check_key_trust
+from .receipt_set import load_set, check_set, SetFormatError
 
 
 def _print_check(path, res, as_json):
@@ -42,6 +44,59 @@ def _pick_key(keys, receipt):
     return keys[0] if keys else None
 
 
+def _receipt_set(a) -> int:
+    def fail(msg, code, rc=1):
+        if a.json:
+            print(json.dumps({"file": a.set, "ok": False, "status": "FAIL", "errors": [msg], "check_codes": [code]}))
+        else:
+            print(f"FAIL {a.set}: {msg}")
+        return rc
+
+    if not a.key and not a.structural_only:
+        return fail("signature not checked: pass --key PUBLIC_KEY.jwk.json to check the Ed25519 signatures, "
+                    "or --structural-only to check without signatures", "E_SIGNATURE_NOT_CHECKED")
+    if a.key and a.structural_only:
+        print(f"FAIL {a.set}: --key and --structural-only cannot be used together")
+        return 2
+    try:
+        items, _ = load_set(a.set)
+    except SetFormatError as e:
+        return fail(str(e), "E_RECEIPT_SET_FORMAT")
+    except (OSError, ValueError, RecursionError) as e:
+        return fail(str(e), "E_RECEIPT_SET_FORMAT" if isinstance(e, ValueError) else "E_INPUT_UNREADABLE")
+    keys = None
+    if a.key:
+        try:
+            with open(a.key, encoding="utf-8") as f:
+                k = json.load(f)
+        except (OSError, ValueError, RecursionError) as e:
+            return fail(f"key file: {e}", "E_KEY_FILE_INVALID")
+        keys = k.get("keys", [k]) if isinstance(k, dict) else k
+        if _pick_key(keys, None) is None:
+            return fail("the key file holds no key", "E_KEY_FILE_INVALID")
+    trust = None
+    if a.trust:
+        trust, terr = _load_trust(a.trust)
+        if terr:
+            return fail(terr, "E_TRUST_FILE_INVALID")
+    pick = (lambda receipt: _pick_key(keys, receipt)) if keys is not None else None
+    out = check_set(items, pick, trust=trust, trust_check=check_key_trust, experimental=True)
+    ok = out["ok"]
+    status = "FAIL" if not ok else ("UNVERIFIED" if not a.key else "OK")
+    if a.json:
+        print(json.dumps({"file": a.set, "ok": ok, "status": status, "items": out["items"],
+                          "errors": out["errors"], "check_codes": out["check_codes"]}))
+    else:
+        label = {"OK": "OK  ", "UNVERIFIED": "UNVERIFIED (signature not checked)", "FAIL": "FAIL"}[status]
+        print(f"{label} {a.set}: {len(out['items'])} receipts")
+        for it in out["items"]:
+            print(f"     {'ok  ' if it['ok'] else 'FAIL'} {it['item']}: receipt_id {it['receipt_id']}, "
+                  f"signature {it['signature']}")
+        for e in out["errors"][:20]:
+            print(f"     - {e}")
+    return 0 if ok else 1
+
+
 def _print_warnings(warnings):
     for w in warnings[:20]:
         print(f"     ! warning {w}")
@@ -61,6 +116,19 @@ def _unreadable(paths):
             print(f"idemcore-verify: cannot read {p}: {e.strerror or e}", file=sys.stderr)
             bad = True
     return bad
+
+
+def _load_trust(path):
+    """(trust doc, error message or None)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError, RecursionError) as e:
+        return None, f"trust file: {e}"
+    errs = check_trust_file(doc)
+    if errs:
+        return None, "trust file: " + "; ".join(errs[:5])
+    return doc, None
 
 
 def main(argv=None) -> int:
@@ -107,6 +175,16 @@ def main(argv=None) -> int:
     rc.add_argument("--disclosure", help="disclosure JSON file (salt, messages, output_token_ids, output_text) "
                     "to check against the receipt's commitments")
     rc.add_argument("--json", action="store_true")
+    rc.add_argument("--trust", help="trust file JSON ({\"keys\": [...]}) with each key's validity window and "
+                    "revocation time; checks that the key is trusted and was trusted at issued_at")
+    rs = sub.add_parser("receipt-set", help="check a set of r6-draft receipts (each as the receipt command does) "
+                        "and reject two receipts with the same receipt_id")
+    rs.add_argument("set", help='receipt set JSON: {"receipts": [...]}')
+    rs.add_argument("--key", help="public key JWK (or JWKS) file for the signature checks")
+    rs.add_argument("--structural-only", dest="structural_only", action="store_true",
+                    help="check without signatures; the result is UNVERIFIED, never OK")
+    rs.add_argument("--trust", help="trust file JSON, as for receipt --trust")
+    rs.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
 
     if a.cmd == "keys":
@@ -172,7 +250,24 @@ def main(argv=None) -> int:
             else:
                 print(f"FAIL {a.receipt}: {e}")
             return 1
+        trust = None
+        if a.trust:
+            trust, terr = _load_trust(a.trust)
+            if terr:
+                if a.json:
+                    print(json.dumps({"file": a.receipt, "ok": False, "status": "FAIL", "errors": [terr],
+                                      "check_codes": ["E_TRUST_FILE_INVALID"]}))
+                else:
+                    print(f"FAIL {a.receipt}: {terr}")
+                return 1
         res = check_receipt(receipt, log_text, jwk, experimental=True, extra_warnings=parse_warnings)
+        tinfo = None
+        if trust is not None and isinstance(receipt, dict):
+            terrs, tcodes, tinfo = check_key_trust(receipt, trust)
+            if terrs:
+                res.errors += terrs
+                res.check_codes += tcodes
+                res.ok = False
         disc = None
         if disclosure is not None and isinstance(receipt, dict):
             disc = check_disclosure(receipt, disclosure)
@@ -186,6 +281,8 @@ def main(argv=None) -> int:
             out["signature_verified"] = res.signature == "ok"
             out["status"] = "FAIL" if not ok else ("UNVERIFIED" if unverified else "OK")
             codes = list(res.check_codes)
+            if tinfo is not None:
+                out["trust"] = tinfo
             if disc is not None:
                 out["disclosure"] = disc
                 codes += list(disc.get("check_codes", []))
@@ -197,6 +294,9 @@ def main(argv=None) -> int:
             label = "FAIL" if not ok else ("UNVERIFIED (signature not checked)" if unverified else "OK  ")
             print(f"{label} {a.receipt}: receipt {res.receipt_version}, log_chain {res.log_chain} "
                   f"(log CHAIN recomputed {res.chain_recomputed}), {res.positions} positions, signature {res.signature}")
+            if tinfo is not None:
+                print(f"     key trust: listed {'yes' if tinfo['key_trusted_for_issuer'] else 'no'}, "
+                      f"trusted at issued_at {'yes' if tinfo['key_trusted_at_issued_at'] else 'no'}")
             if disc is not None:
                 print(f"     disclosure {'ok' if disc['ok'] else 'failed'}: checked {', '.join(disc['checked']) or 'nothing'}")
                 for e in disc["errors"][:20]:
@@ -206,6 +306,8 @@ def main(argv=None) -> int:
             _print_warnings(res.warnings)
         return 0 if ok else 1
 
+    if a.cmd == "receipt-set":
+        return _receipt_set(a)
     if a.cmd == "samples":
         d = a.dir or ("samples" if os.path.isdir("samples") else
                       os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "samples"))
