@@ -1,0 +1,329 @@
+{
+ "description": "Signed refusal binding vectors (draft, for draft-wick-ai-inference-receipt-02). A signed refusal binds mandate_version, request_digest and refusal_reason_code; request_digest is the SHA-256 lowercase hex of the canonical JSON of the refused request. Each vector gives the presented request, the presented refusal, and the expected result. public_key, when absent, is the top-level public_key. Synthetic data only.",
+ "suggested_by": "The replay case for signed refusals (same signature, changed payment amount under the same mandate, expected reject) and the binding of mandate_version, request_digest and refusal_reason_code were suggested by Eshaan Jain (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66.",
+ "signing_domain_prefix": "idemcore-refusal/r1\\n",
+ "signing_domain_prefix_hex": "6964656d636f72652d7265667573616c2f72310a",
+ "public_key": {
+  "kty": "OKP",
+  "crv": "Ed25519",
+  "x": "hDjiSxNIP5aFdC33fhc5mcJOXrG4kIC_yK7LW8ehlRc",
+  "kid": "ed25519:95f0a404c7f698b0"
+ },
+ "canonical_request_hex": "7b22616d6f756e745f6d696e6f72223a31323530302c2263757272656e6379223a22555344222c226d616e646174655f6964223a226d616e646174655f30303030303030303030303030303031222c226d616e646174655f76657273696f6e223a332c227061796565223a226578616d706c652d7061796565222c22726571756573745f6964223a227061795f30303030303030303030303030303031227d",
+ "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+ "signing_preimage_hex": "6964656d636f72652d7265667573616c2f72310a7b226b65795f6964223a22656432353531393a39356630613430346337663639386230222c226d616e646174655f6964223a226d616e646174655f30303030303030303030303030303031222c226d616e646174655f76657273696f6e223a332c227265667573616c5f726561736f6e5f636f6465223a22414d4f554e545f455843454544535f4c494d4954222c227265667573616c5f76657273696f6e223a227265667573616c2d6472616674222c22726571756573745f646967657374223a2261663061303533303765623138633664653038336538313431393335366430323834303661376263366135313264336532633664623561653739626330346562227d",
+ "vectors": [
+  {
+   "id": "valid-signed-refusal",
+   "expect": "accept",
+   "description": "Signed refusal bound to (mandate_version, request_digest, refusal_reason_code), presented with the request it refused.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 12500,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:95f0a404c7f698b0",
+    "signature": "iKG8dpseyrote1i7ALKVTfdRqPh9IYsh4F-sINcpFpfBIfK_VVTw-8ukAWqPYTx9vrmDELjMTCbLU1on49zGAQ"
+   },
+   "expected_check_codes": []
+  },
+  {
+   "id": "replay-same-signature-changed-amount",
+   "expect": "reject",
+   "description": "Same refusal and same signature, presented against a different payment amount (99000 instead of 12500) under the same mandate: request_digest no longer matches.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 99000,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:95f0a404c7f698b0",
+    "signature": "iKG8dpseyrote1i7ALKVTfdRqPh9IYsh4F-sINcpFpfBIfK_VVTw-8ukAWqPYTx9vrmDELjMTCbLU1on49zGAQ"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_REQUEST_MISMATCH"
+   ]
+  },
+  {
+   "id": "replay-request-changed-mandate-version",
+   "expect": "reject",
+   "description": "Same refusal and same signature, presented with the request under mandate_version 4: request_digest and mandate_version no longer match.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 4,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 12500,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:95f0a404c7f698b0",
+    "signature": "iKG8dpseyrote1i7ALKVTfdRqPh9IYsh4F-sINcpFpfBIfK_VVTw-8ukAWqPYTx9vrmDELjMTCbLU1on49zGAQ"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_REQUEST_MISMATCH",
+    "E_REFUSAL_MANDATE_MISMATCH"
+   ]
+  },
+  {
+   "id": "replay-refusal-changed-mandate-version",
+   "expect": "reject",
+   "description": "Same signature, mandate_version in the refusal changed from 3 to 4 while the presented request stays at mandate_version 3: mandate_version differs and the signature no longer verifies, because mandate_version is signed.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 12500,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 4,
+    "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:95f0a404c7f698b0",
+    "signature": "iKG8dpseyrote1i7ALKVTfdRqPh9IYsh4F-sINcpFpfBIfK_VVTw-8ukAWqPYTx9vrmDELjMTCbLU1on49zGAQ"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_MANDATE_MISMATCH",
+    "E_REFUSAL_SIGNATURE_INVALID"
+   ]
+  },
+  {
+   "id": "replay-same-signature-changed-reason-code",
+   "expect": "reject",
+   "description": "Same signature, refusal_reason_code in the refusal changed: the reason code is covered by the signature.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 12500,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+    "refusal_reason_code": "PAYEE_NOT_ALLOWED",
+    "key_id": "ed25519:95f0a404c7f698b0",
+    "signature": "iKG8dpseyrote1i7ALKVTfdRqPh9IYsh4F-sINcpFpfBIfK_VVTw-8ukAWqPYTx9vrmDELjMTCbLU1on49zGAQ"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_SIGNATURE_INVALID"
+   ]
+  },
+  {
+   "id": "expected-reason-code-differs",
+   "expect": "reject",
+   "description": "Valid signed refusal, but the verifier expects a different refusal_reason_code.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 12500,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:95f0a404c7f698b0",
+    "signature": "iKG8dpseyrote1i7ALKVTfdRqPh9IYsh4F-sINcpFpfBIfK_VVTw-8ukAWqPYTx9vrmDELjMTCbLU1on49zGAQ"
+   },
+   "expected_reason_code": "PAYEE_NOT_ALLOWED",
+   "expected_check_codes": [
+    "E_REFUSAL_REASON_MISMATCH"
+   ]
+  },
+  {
+   "id": "unbound-refusal-missing-request-digest",
+   "expect": "reject",
+   "description": "Refusal signed over mandate_id, mandate_version and refusal_reason_code only, with no request_digest: its signature is valid, but it is not bound to any request and can be replayed.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 12500,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:95f0a404c7f698b0",
+    "signature": "NIGEa6J-IUa78ZYnArOb30b3AYSDXyqJwUvY_qTKxi6UqZEeXyjjdWgV4NXRIyuDxisfwqmNGknF0WTev_GlCw"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_UNBOUND"
+   ]
+  },
+  {
+   "id": "strict-ed25519-small-order-identity-key",
+   "expect": "reject",
+   "description": "Bound refusal under the small-order identity public key with the zero signature (R = identity, S = 0); the bare library check accepts it, the strict checks reject it.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 12500,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:01d0fabd251fcbbe",
+    "signature": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "public_key": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "kid": "ed25519:01d0fabd251fcbbe"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_SIGNATURE_INVALID"
+   ]
+  },
+  {
+   "id": "strict-ed25519-small-order-r",
+   "expect": "reject",
+   "description": "Bound refusal under the test key with a signature whose R is the identity and S = 0; rejected by the strict checks.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 12500,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:95f0a404c7f698b0",
+    "signature": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_SIGNATURE_INVALID"
+   ]
+  },
+  {
+   "id": "strict-ed25519-noncanonical-identity-key-sign1",
+   "expect": "reject",
+   "description": "Bound refusal under the non-canonical identity public key (x = 0, sign bit 1), with R equal to that encoding and S = 0.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 12500,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:05e33a7a25dc39ab",
+    "signature": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "public_key": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA",
+    "kid": "ed25519:05e33a7a25dc39ab"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_SIGNATURE_INVALID"
+   ]
+  },
+  {
+   "id": "wrong-domain-prefix-receipt-domain",
+   "expect": "reject",
+   "description": "Bound refusal whose signature was made with the receipt domain prefix idemcore-receipt/r1 instead of idemcore-refusal/r1.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 12500,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:95f0a404c7f698b0",
+    "signature": "4IAa8niummgd0MsZyPgvxXbSNjVaG48JbA2Ir03C5D032nckXVCljxj4c7WsIW6rWtzck-_GpyhpmUPMqwzNCg"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_SIGNATURE_INVALID"
+   ]
+  },
+  {
+   "id": "request-float-amount",
+   "expect": "reject",
+   "description": "Presented request with a floating-point amount: canonical JSON allows whole numbers only.",
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 125.5,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "af0a05307eb18c6de083e81419356d028406a7bc6a512d3e2c6db5ae79bc04eb",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:95f0a404c7f698b0",
+    "signature": "iKG8dpseyrote1i7ALKVTfdRqPh9IYsh4F-sINcpFpfBIfK_VVTw-8ukAWqPYTx9vrmDELjMTCbLU1on49zGAQ"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_NON_INTEGER_NUMBER"
+   ]
+  }
+ ]
+}
