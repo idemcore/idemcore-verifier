@@ -325,6 +325,20 @@ Citation metadata: [CITATION.cff](https://github.com/idemcore/idemcore-verifier/
 * A digest log shows that two runs agree; on its own it does not prove which
   device produced a log or when.
 
+## Acknowledgements
+
+Thanks to the reviewers on [ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66) for their feedback on the inference receipt specification and on this verifier:
+
+* [Tom Clancy (@tclancy)](https://github.com/tclancy) — test-vector structure, per-check coverage, hash manifest, and canonicalization / domain-separation negative cases.
+* [@DarklinuxFr](https://github.com/DarklinuxFr) — early security engineering review covering key lifecycle, identity binding, developer tooling integration, and alignment with OpenSSF E2E Model Lifecycle Provenance / OMS conventions.
+* [Kuang Mi (@kuangmi-bit)](https://github.com/kuangmi-bit) — canonical preimage bytes/digests, null vs. absent optional field semantics, and separating offline verification into signature validity, issuer key trust, and key trust at `issued_at`.
+* [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) — negative cases for salted `prompt_hash`, duplicate `receipt_id`, and compromised-key rotation.
+* [B.T (@taheri-h)](https://github.com/taheri-h) — sharing [prokura-network/prokura-verify](https://github.com/prokura-network/prokura-verify) (Apache-2.0), whose strict Ed25519 vectors surfaced the library-level small-order and non-canonical encoding gaps hardened in [#17](https://github.com/idemcore/idemcore-verifier/pull/17).
+
+Per-vector attribution is recorded in [tests/vectors/INDEX.md](https://github.com/idemcore/idemcore-verifier/blob/main/tests/vectors/INDEX.md).
+
+These credits record review feedback and suggestions only and do not imply endorsement.
+
 ## License
 
 Apache-2.0 for everything in this repository (verifier, spec, methodology,
