@@ -102,7 +102,8 @@ Without `--key`, `receipt` fails closed (exit 1). `--structural-only` checks the
 | `r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json` | receipt, negative | r6_draft_receipt under the identity public key encoded with y = p + 1 (sign bit 1) with a zero-secret forgery; accepted by the bare library check before the strict checks | `receipt tests/vectors/r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_strict_ed25519_noncanonical_key_y_plus_p_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `bc29a4fb4f6af40b43b9c44432c63ae76e750fdb35fd8e841a3900ba58ecf74c` |
 | `r6_draft_strict_ed25519_noncanonical_key_y_plus_p_key.jwk.json` | public key | public key for r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json (small-order or non-canonical Ed25519 encoding, used only as a negative vector) | - | - | - | no | - | `d2144bace298b32aabf7ebf257f0ae69cd88cb50d18b28caf9aa2c0eaa646d4c` |
 | `r6_draft_negative_strict_ed25519_small_order_r.json` | receipt, negative | r6_draft_receipt with the test key and a signature whose R is the identity and S = 0 | `receipt tests/vectors/r6_draft_negative_strict_ed25519_small_order_r.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `0b530db784556fb89f5da39cc3b159cfff059cc6a586c1a26e1d4556f02ed28a` |
-| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `545e48746ad8f89b237887d3dd6043df40bb3b18ed15fcaa1607f265fab27ee7` |
+| `signed_refusal_vectors.json` | signed refusal vectors | signed refusal binding vectors for draft-wick-ai-inference-receipt-02 (valid signed refusal; same signature replayed against a changed payment amount, a changed mandate_version or a changed refusal_reason_code; unbound refusal without request_digest; small-order or non-canonical Ed25519 key or R; receipt domain prefix; floating-point amount); checked by tests/test_signed_refusal.py, not by a command | - | - | - | no | - | `72d1c029d6e126ebb139512af14089c93d967aab2dfb34134805960aac252951` |
+| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `f1332e05f05d5971aedfb80f35c146a984130dbd936b57200ad3de29c1665bc5` |
 
 ## Other public receipt vectors
 
@@ -239,6 +240,46 @@ own; it is rejected together with a small-order A or R. `ed25519_strict_vectors.
 and `tests/test_strict_ed25519.py` checks every one of them, all eight small-order points as A and as R, and the
 receipt-level negative vectors `r6_draft_negative_strict_ed25519_*.json`.
 
+## Signed refusal binding (draft, for draft-wick-ai-inference-receipt-02)
+
+A signed refusal is only meaningful for the exact request it refused. A refusal signed over the mandate alone,
+issued against one payment amount, could be replayed and presented as the refusal of a different amount under
+the same mandate. `idemcore_verify/signed_refusal.py` (`check_signed_refusal`, library only, draft) therefore
+accepts a refusal only when it binds these three values, all covered by one Ed25519 signature:
+
+- `mandate_version`: the version of the mandate the decision was made under;
+- `request_digest`: SHA-256 (lowercase hex) of the canonical JSON of the refused request (the request carries
+  `mandate_id`, `mandate_version`, and the payment fields such as amount and currency);
+- `refusal_reason_code`: the reason the request was refused.
+
+The signature is checked over `idemcore-refusal/r1\n` followed by the canonical JSON of the refusal without
+`signature` (sorted keys, no whitespace, UTF-8, whole numbers only), with the strict Ed25519 acceptance rules
+above. The refusal domain prefix differs from the receipt prefix `idemcore-receipt/r1\n`. The verifier recomputes
+`request_digest` from the presented request and requires it, and `mandate_version`, to match the refusal. Without a
+public key the check fails closed.
+
+`signed_refusal_vectors.json` holds 12 vectors, each with the presented request, the presented refusal and the
+expected result and check codes:
+
+| Vector | Expected | Check codes |
+|---|---|---|
+| `valid-signed-refusal` | accept | - |
+| `replay-same-signature-changed-amount` (same refusal and signature, payment amount changed under the same mandate) | reject | `E_REFUSAL_REQUEST_MISMATCH` |
+| `replay-request-changed-mandate-version` | reject | `E_REFUSAL_REQUEST_MISMATCH`, `E_REFUSAL_MANDATE_MISMATCH` |
+| `replay-refusal-changed-mandate-version` (same signature) | reject | `E_REFUSAL_MANDATE_MISMATCH`, `E_REFUSAL_SIGNATURE_INVALID` |
+| `replay-same-signature-changed-reason-code` | reject | `E_REFUSAL_SIGNATURE_INVALID` |
+| `expected-reason-code-differs` | reject | `E_REFUSAL_REASON_MISMATCH` |
+| `unbound-refusal-missing-request-digest` (signature valid, not bound to a request) | reject | `E_REFUSAL_UNBOUND` |
+| `strict-ed25519-small-order-identity-key` | reject | `E_REFUSAL_SIGNATURE_INVALID` |
+| `strict-ed25519-small-order-r` | reject | `E_REFUSAL_SIGNATURE_INVALID` |
+| `strict-ed25519-noncanonical-identity-key-sign1` | reject | `E_REFUSAL_SIGNATURE_INVALID` |
+| `wrong-domain-prefix-receipt-domain` | reject | `E_REFUSAL_SIGNATURE_INVALID` |
+| `request-float-amount` | reject | `E_REFUSAL_NON_INTEGER_NUMBER` |
+
+The file also gives the canonical request bytes (hex), the `request_digest`, and the signing preimage (hex), so an
+independent implementation can compare directly. `tests/test_signed_refusal.py` checks every vector. This binding
+rule is planned for `draft-wick-ai-inference-receipt-02`.
+
 ## Acknowledgements
 
 Thanks to [Tom Clancy (@tclancy)](https://github.com/tclancy) for the test-vector suggestions in
@@ -264,3 +305,8 @@ Thanks to [B.T (@taheri-h)](https://github.com/taheri-h) for sharing
 `fixtures/ed25519-strict-vectors.json` showed that the library signature check accepted small-order public keys
 and small-order R with S = 0, and non-canonical public key encodings. The strict Ed25519 acceptance rules and
 most vectors in `ed25519_strict_vectors.json` follow that project (Apache-2.0).
+
+Thanks to [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) for the signed-refusal replay suggestion in
+[ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-7923255787): a signed refusal must bind the
+request it refused, through `mandate_version`, `request_digest` and `refusal_reason_code`, with a negative vector that
+replays the same signature against a changed payment amount and expects a reject.
