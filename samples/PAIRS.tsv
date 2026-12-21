@@ -275,3 +275,13 @@ gemma-4-26b-a4b-it/amd_mi300x_vf_long3.log	gemma-4-26b-a4b-it/amd_mi300x_vf_long
 gemma-4-26b-a4b-it/nvidia_h100_nvl_long3.log	gemma-4-26b-a4b-it/amd_mi300x_vf_long3.log	exact	Gemma 4 26B A4B IT, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF, 8551 positions
 gemma-4-26b-a4b-it/nvidia_h100_nvl_long3.log	gemma-4-26b-a4b-it/amd_mi300x_vf_long3_run2.log	exact	Gemma 4 26B A4B IT, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 2), 8551 positions
 gemma-4-26b-a4b-it/nvidia_h100_nvl_long3.log	gemma-4-26b-a4b-it/amd_mi300x_vf_long3_run3.log	exact	Gemma 4 26B A4B IT, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 3), 8551 positions
+gemma-4-31b-it/google_cloud_tpu_v5e_suite6.log	gemma-4-31b-it/google_cloud_tpu_v5e_suite6_run2.log	exact	Gemma 4 31B IT, 6-prompt suite: Google Cloud TPU v5e, repeat 1 vs repeat 2
+gemma-4-31b-it/google_cloud_tpu_v5e_suite6.log	gemma-4-31b-it/google_cloud_tpu_v5e_suite6_run3.log	exact	Gemma 4 31B IT, 6-prompt suite: Google Cloud TPU v5e, repeat 1 vs repeat 3
+gemma-4-31b-it/nvidia_h100_nvl_suite6.log	gemma-4-31b-it/google_cloud_tpu_v5e_suite6.log	exact	Gemma 4 31B IT, 6-prompt suite: NVIDIA H100 NVL vs Google Cloud TPU v5e, 1664 positions
+gemma-4-31b-it/nvidia_h100_nvl_suite6.log	gemma-4-31b-it/google_cloud_tpu_v5e_suite6_run2.log	exact	Gemma 4 31B IT, 6-prompt suite: NVIDIA H100 NVL vs Google Cloud TPU v5e (TPU repeat 2), 1664 positions
+gemma-4-31b-it/nvidia_h100_nvl_suite6.log	gemma-4-31b-it/google_cloud_tpu_v5e_suite6_run3.log	exact	Gemma 4 31B IT, 6-prompt suite: NVIDIA H100 NVL vs Google Cloud TPU v5e (TPU repeat 3), 1664 positions
+gemma-4-31b-it/google_cloud_tpu_v5e_long3.log	gemma-4-31b-it/google_cloud_tpu_v5e_long3_run2.log	exact	Gemma 4 31B IT, 3 long-context prompts: Google Cloud TPU v5e, repeat 1 vs repeat 2
+gemma-4-31b-it/google_cloud_tpu_v5e_long3.log	gemma-4-31b-it/google_cloud_tpu_v5e_long3_run3.log	exact	Gemma 4 31B IT, 3 long-context prompts: Google Cloud TPU v5e, repeat 1 vs repeat 3
+gemma-4-31b-it/nvidia_h100_nvl_long3.log	gemma-4-31b-it/google_cloud_tpu_v5e_long3.log	exact	Gemma 4 31B IT, 3 long-context prompts: NVIDIA H100 NVL vs Google Cloud TPU v5e, 8551 positions
+gemma-4-31b-it/nvidia_h100_nvl_long3.log	gemma-4-31b-it/google_cloud_tpu_v5e_long3_run2.log	exact	Gemma 4 31B IT, 3 long-context prompts: NVIDIA H100 NVL vs Google Cloud TPU v5e (TPU repeat 2), 8551 positions
+gemma-4-31b-it/nvidia_h100_nvl_long3.log	gemma-4-31b-it/google_cloud_tpu_v5e_long3_run3.log	exact	Gemma 4 31B IT, 3 long-context prompts: NVIDIA H100 NVL vs Google Cloud TPU v5e (TPU repeat 3), 8551 positions
