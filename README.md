@@ -57,7 +57,7 @@ Expected output of step 3 on a clone of `main` (tag `v0.4.0`, which matches
 PyPI 0.4.0, has 122 logs and 109 pairs):
 
 ```
-checked 247 logs (1073461 rows) and 248 pairs
+checked 271 logs (1196041 rows) and 276 pairs
 PASS: every published CHAIN recomputes and every pair is bit-identical
 ```
 

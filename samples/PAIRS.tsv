@@ -247,3 +247,31 @@ muse-glimmer-1.5-30b/amd_mi300x_vf_long3.log	muse-glimmer-1.5-30b/amd_mi300x_vf_
 muse-glimmer-1.5-30b/nvidia_h100_nvl_long3.log	muse-glimmer-1.5-30b/amd_mi300x_vf_long3.log	exact	Muse-Glimmer-1.5-30B, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF, 8044 positions
 muse-glimmer-1.5-30b/nvidia_h100_nvl_long3.log	muse-glimmer-1.5-30b/amd_mi300x_vf_long3_run2.log	exact	Muse-Glimmer-1.5-30B, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 2), 8044 positions
 muse-glimmer-1.5-30b/nvidia_h100_nvl_long3.log	muse-glimmer-1.5-30b/amd_mi300x_vf_long3_run3.log	exact	Muse-Glimmer-1.5-30B, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 3), 8044 positions
+gemma-4-31b-it/nvidia_h100_nvl_suite6.log	gemma-4-31b-it/nvidia_h100_nvl_suite6_run2.log	exact	Gemma 4 31B IT, 6-prompt suite: NVIDIA H100 NVL, repeat 1 vs repeat 2
+gemma-4-31b-it/nvidia_h100_nvl_suite6.log	gemma-4-31b-it/nvidia_h100_nvl_suite6_run3.log	exact	Gemma 4 31B IT, 6-prompt suite: NVIDIA H100 NVL, repeat 1 vs repeat 3
+gemma-4-31b-it/amd_mi300x_vf_suite6.log	gemma-4-31b-it/amd_mi300x_vf_suite6_run2.log	exact	Gemma 4 31B IT, 6-prompt suite: AMD Instinct MI300X VF, repeat 1 vs repeat 2
+gemma-4-31b-it/amd_mi300x_vf_suite6.log	gemma-4-31b-it/amd_mi300x_vf_suite6_run3.log	exact	Gemma 4 31B IT, 6-prompt suite: AMD Instinct MI300X VF, repeat 1 vs repeat 3
+gemma-4-31b-it/nvidia_h100_nvl_suite6.log	gemma-4-31b-it/amd_mi300x_vf_suite6.log	exact	Gemma 4 31B IT, 6-prompt suite: NVIDIA H100 NVL vs AMD Instinct MI300X VF, 1664 positions
+gemma-4-31b-it/nvidia_h100_nvl_suite6.log	gemma-4-31b-it/amd_mi300x_vf_suite6_run2.log	exact	Gemma 4 31B IT, 6-prompt suite: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 2), 1664 positions
+gemma-4-31b-it/nvidia_h100_nvl_suite6.log	gemma-4-31b-it/amd_mi300x_vf_suite6_run3.log	exact	Gemma 4 31B IT, 6-prompt suite: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 3), 1664 positions
+gemma-4-31b-it/nvidia_h100_nvl_long3.log	gemma-4-31b-it/nvidia_h100_nvl_long3_run2.log	exact	Gemma 4 31B IT, 3 long-context prompts: NVIDIA H100 NVL, repeat 1 vs repeat 2
+gemma-4-31b-it/nvidia_h100_nvl_long3.log	gemma-4-31b-it/nvidia_h100_nvl_long3_run3.log	exact	Gemma 4 31B IT, 3 long-context prompts: NVIDIA H100 NVL, repeat 1 vs repeat 3
+gemma-4-31b-it/amd_mi300x_vf_long3.log	gemma-4-31b-it/amd_mi300x_vf_long3_run2.log	exact	Gemma 4 31B IT, 3 long-context prompts: AMD Instinct MI300X VF, repeat 1 vs repeat 2
+gemma-4-31b-it/amd_mi300x_vf_long3.log	gemma-4-31b-it/amd_mi300x_vf_long3_run3.log	exact	Gemma 4 31B IT, 3 long-context prompts: AMD Instinct MI300X VF, repeat 1 vs repeat 3
+gemma-4-31b-it/nvidia_h100_nvl_long3.log	gemma-4-31b-it/amd_mi300x_vf_long3.log	exact	Gemma 4 31B IT, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF, 8551 positions
+gemma-4-31b-it/nvidia_h100_nvl_long3.log	gemma-4-31b-it/amd_mi300x_vf_long3_run2.log	exact	Gemma 4 31B IT, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 2), 8551 positions
+gemma-4-31b-it/nvidia_h100_nvl_long3.log	gemma-4-31b-it/amd_mi300x_vf_long3_run3.log	exact	Gemma 4 31B IT, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 3), 8551 positions
+gemma-4-26b-a4b-it/nvidia_h100_nvl_suite6.log	gemma-4-26b-a4b-it/nvidia_h100_nvl_suite6_run2.log	exact	Gemma 4 26B A4B IT, 6-prompt suite: NVIDIA H100 NVL, repeat 1 vs repeat 2
+gemma-4-26b-a4b-it/nvidia_h100_nvl_suite6.log	gemma-4-26b-a4b-it/nvidia_h100_nvl_suite6_run3.log	exact	Gemma 4 26B A4B IT, 6-prompt suite: NVIDIA H100 NVL, repeat 1 vs repeat 3
+gemma-4-26b-a4b-it/amd_mi300x_vf_suite6.log	gemma-4-26b-a4b-it/amd_mi300x_vf_suite6_run2.log	exact	Gemma 4 26B A4B IT, 6-prompt suite: AMD Instinct MI300X VF, repeat 1 vs repeat 2
+gemma-4-26b-a4b-it/amd_mi300x_vf_suite6.log	gemma-4-26b-a4b-it/amd_mi300x_vf_suite6_run3.log	exact	Gemma 4 26B A4B IT, 6-prompt suite: AMD Instinct MI300X VF, repeat 1 vs repeat 3
+gemma-4-26b-a4b-it/nvidia_h100_nvl_suite6.log	gemma-4-26b-a4b-it/amd_mi300x_vf_suite6.log	exact	Gemma 4 26B A4B IT, 6-prompt suite: NVIDIA H100 NVL vs AMD Instinct MI300X VF, 1664 positions
+gemma-4-26b-a4b-it/nvidia_h100_nvl_suite6.log	gemma-4-26b-a4b-it/amd_mi300x_vf_suite6_run2.log	exact	Gemma 4 26B A4B IT, 6-prompt suite: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 2), 1664 positions
+gemma-4-26b-a4b-it/nvidia_h100_nvl_suite6.log	gemma-4-26b-a4b-it/amd_mi300x_vf_suite6_run3.log	exact	Gemma 4 26B A4B IT, 6-prompt suite: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 3), 1664 positions
+gemma-4-26b-a4b-it/nvidia_h100_nvl_long3.log	gemma-4-26b-a4b-it/nvidia_h100_nvl_long3_run2.log	exact	Gemma 4 26B A4B IT, 3 long-context prompts: NVIDIA H100 NVL, repeat 1 vs repeat 2
+gemma-4-26b-a4b-it/nvidia_h100_nvl_long3.log	gemma-4-26b-a4b-it/nvidia_h100_nvl_long3_run3.log	exact	Gemma 4 26B A4B IT, 3 long-context prompts: NVIDIA H100 NVL, repeat 1 vs repeat 3
+gemma-4-26b-a4b-it/amd_mi300x_vf_long3.log	gemma-4-26b-a4b-it/amd_mi300x_vf_long3_run2.log	exact	Gemma 4 26B A4B IT, 3 long-context prompts: AMD Instinct MI300X VF, repeat 1 vs repeat 2
+gemma-4-26b-a4b-it/amd_mi300x_vf_long3.log	gemma-4-26b-a4b-it/amd_mi300x_vf_long3_run3.log	exact	Gemma 4 26B A4B IT, 3 long-context prompts: AMD Instinct MI300X VF, repeat 1 vs repeat 3
+gemma-4-26b-a4b-it/nvidia_h100_nvl_long3.log	gemma-4-26b-a4b-it/amd_mi300x_vf_long3.log	exact	Gemma 4 26B A4B IT, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF, 8551 positions
+gemma-4-26b-a4b-it/nvidia_h100_nvl_long3.log	gemma-4-26b-a4b-it/amd_mi300x_vf_long3_run2.log	exact	Gemma 4 26B A4B IT, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 2), 8551 positions
+gemma-4-26b-a4b-it/nvidia_h100_nvl_long3.log	gemma-4-26b-a4b-it/amd_mi300x_vf_long3_run3.log	exact	Gemma 4 26B A4B IT, 3 long-context prompts: NVIDIA H100 NVL vs AMD Instinct MI300X VF (AMD repeat 3), 8551 positions
