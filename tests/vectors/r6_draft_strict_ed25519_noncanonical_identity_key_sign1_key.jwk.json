@@ -1,0 +1,6 @@
+{
+ "kty": "OKP",
+ "crv": "Ed25519",
+ "x": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA",
+ "kid": "ed25519:05e33a7a25dc39ab"
+}

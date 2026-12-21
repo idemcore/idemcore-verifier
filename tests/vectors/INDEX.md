@@ -93,7 +93,16 @@ Without `--key`, `receipt` fails closed (exit 1). `--structural-only` checks the
 | `r6_draft_receipt.json` | receipt, negative | r6_draft_receipt checked with an invalid trust file | `receipt tests/vectors/r6_draft_receipt.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json --trust tests/vectors/r6_draft_trust_negative_invalid.json` | 1 | `trust file:` | no | `E_TRUST_FILE_INVALID` | `5d1806deb37bf79d0592b0012fc7df9646989bca639a9ce7341923ee73569072` |
 | `r6_draft_negative_null_optional_field.json` | receipt, negative | r6_draft_receipt with the optional field request_id present as null (an absent optional field is omitted, never null) | `receipt tests/vectors/r6_draft_negative_null_optional_field.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `field request_id must be str` | no | `E_FIELD_TYPE` | `0a3a589a0ed4b5f59f02a9e0210e9c3d4bc84eee6984f9da48e008fee8bcfc07` |
 | `r6_draft_canonical_preimage.json` | canonical preimage | expected canonical JSON bytes (hex) and SHA-256 of r6_draft_receipt without signature, and of the signing preimage (domain prefix + canonical JSON) | - | - | - | no | - | `2b7df2a9053a03a45031baa9d02b7e824786f7e9ac2d3f9c309a7f8cf2e3974e` |
-| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `5007cc630c0b4df65ac9dc8bef25496c57ee2f41664dcdbaac361525110e992b` |
+| `ed25519_strict_vectors.json` | Ed25519 strict vectors | strict Ed25519 acceptance vectors (valid signature, S + L, small-order A with S = 0, non-canonical A encodings, valid A with small-order R); checked by tests/test_strict_ed25519.py, not by a command | - | - | - | no | - | `92a09271627182b12de0fa4384fa532998909fac9a5ae766e8936c1754f5fb93` |
+| `r6_draft_negative_strict_ed25519_s_plus_l.json` | receipt, negative | r6_draft_receipt with S replaced by S + L (non-canonical S) | `receipt tests/vectors/r6_draft_negative_strict_ed25519_s_plus_l.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `798c7c8ec5d9e01ab9ba14b20d17e335a521482083b7078d75a2dae252e0deb7` |
+| `r6_draft_negative_strict_ed25519_small_order_identity_key.json` | receipt, negative | r6_draft_receipt under the small-order identity public key with the zero signature (R = identity, S = 0); accepted by the bare library check before the strict checks | `receipt tests/vectors/r6_draft_negative_strict_ed25519_small_order_identity_key.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_strict_ed25519_small_order_identity_key_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `bcfceedd642a0888f2670509bc038362b64e8d9eff2baf793888d0aba06deb12` |
+| `r6_draft_strict_ed25519_small_order_identity_key_key.jwk.json` | public key | public key for r6_draft_negative_strict_ed25519_small_order_identity_key.json (small-order or non-canonical Ed25519 encoding, used only as a negative vector) | - | - | - | no | - | `d9e61e221feaf149a34857645a46aa4319a4a29a8d62902bad52bb92e8fee891` |
+| `r6_draft_negative_strict_ed25519_noncanonical_identity_key_sign1.json` | receipt, negative | r6_draft_receipt under the non-canonical identity public key (x = 0, sign bit 1) with a zero-secret forgery; accepted by the bare library check before the strict checks | `receipt tests/vectors/r6_draft_negative_strict_ed25519_noncanonical_identity_key_sign1.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_strict_ed25519_noncanonical_identity_key_sign1_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `35ed20ff5ac9edec9b94ea8907c8829df583606eec0483d007c32c1980a26920` |
+| `r6_draft_strict_ed25519_noncanonical_identity_key_sign1_key.jwk.json` | public key | public key for r6_draft_negative_strict_ed25519_noncanonical_identity_key_sign1.json (small-order or non-canonical Ed25519 encoding, used only as a negative vector) | - | - | - | no | - | `00a356ae5bda44af55a2db282cba01b01805a4d8e6508fab9872e8c27a2cd08c` |
+| `r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json` | receipt, negative | r6_draft_receipt under the identity public key encoded with y = p + 1 (sign bit 1) with a zero-secret forgery; accepted by the bare library check before the strict checks | `receipt tests/vectors/r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_strict_ed25519_noncanonical_key_y_plus_p_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `bc29a4fb4f6af40b43b9c44432c63ae76e750fdb35fd8e841a3900ba58ecf74c` |
+| `r6_draft_strict_ed25519_noncanonical_key_y_plus_p_key.jwk.json` | public key | public key for r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json (small-order or non-canonical Ed25519 encoding, used only as a negative vector) | - | - | - | no | - | `d2144bace298b32aabf7ebf257f0ae69cd88cb50d18b28caf9aa2c0eaa646d4c` |
+| `r6_draft_negative_strict_ed25519_small_order_r.json` | receipt, negative | r6_draft_receipt with the test key and a signature whose R is the identity and S = 0 | `receipt tests/vectors/r6_draft_negative_strict_ed25519_small_order_r.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `0b530db784556fb89f5da39cc3b159cfff059cc6a586c1a26e1d4556f02ed28a` |
+| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `545e48746ad8f89b237887d3dd6043df40bb3b18ed15fcaa1607f265fab27ee7` |
 
 ## Other public receipt vectors
 
@@ -157,7 +166,7 @@ Positive receipt vectors (exit 0, including `--structural-only`): 9. Each positi
 | `E_LOG_CHAIN_MISMATCH` | log_chain differs from the log's recomputed CHAIN | 9 | 1 |
 | `E_POSITION_COUNT` | the log covers a different number of positions than prompt_tokens + output_tokens | 9 | 1 |
 | `E_KEY_INVALID` | the supplied public key fails its checks | 9 | 1 |
-| `E_SIGNATURE_INVALID` | the Ed25519 signature does not verify with the given key (a wrong key, a changed receipt, or a signature made with another domain-separation prefix) | 9 | 4 |
+| `E_SIGNATURE_INVALID` | the Ed25519 signature does not verify with the given key, or fails the strict Ed25519 acceptance checks (a wrong key, a changed receipt, a signature made with another domain-separation prefix, non-canonical S, a non-canonical point encoding, or a small-order A or R) | 9 | 9 |
 | `E_CRYPTO_UNAVAILABLE` | a key was given but the cryptography package is not installed | 9 | 0 (needs the cryptography package to be absent; covered by a unit test that hides it) |
 | `E_SIGNATURE_NOT_CHECKED` | no --key and no --structural-only: the command fails closed | 9 | 2 |
 | `E_USAGE` | --key and --structural-only together | 9 | 1 |
@@ -214,6 +223,22 @@ Regenerate it with `sha256sum` over the vector files after changing a vector, an
   has the optional field `request_id` present as `null` and is rejected with `E_FIELD_TYPE`: an absent optional
   field is omitted, never written as null. `tests/test_ossf66_vectors.py` checks both.
 
+## Strict Ed25519 acceptance
+
+Before the library signature check, the receipt signature check applies strict Ed25519 acceptance rules
+(standard library only, no new dependency):
+
+- the public key A is 32 bytes and the signature is 64 bytes;
+- S (the last 32 bytes of the signature, little-endian) is smaller than L (RFC 8032 section 5.1.7);
+- A and R (the first 32 bytes of the signature) are canonical RFC 8032 section 5.1.3 encodings: y < p, the
+  encoding is a point on the curve, and x = 0 with the sign bit set is rejected;
+- neither A nor R is one of the eight points of order 1, 2, 4 or 8.
+
+A signature that fails one of these rules is rejected with `E_SIGNATURE_INVALID`. S = 0 is not rejected on its
+own; it is rejected together with a small-order A or R. `ed25519_strict_vectors.json` holds the strict vectors,
+and `tests/test_strict_ed25519.py` checks every one of them, all eight small-order points as A and as R, and the
+receipt-level negative vectors `r6_draft_negative_strict_ed25519_*.json`.
+
 ## Acknowledgements
 
 Thanks to [Tom Clancy (@tclancy)](https://github.com/tclancy) for the test-vector suggestions in
@@ -232,3 +257,10 @@ Thanks to [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) for the
 low-entropy prompts, two receipts with the same `receipt_id`, and a compromised key after rotation.
 
 These credits record those suggestions only and do not imply any endorsement.
+
+Thanks to [B.T (@taheri-h)](https://github.com/taheri-h) for sharing
+[prokura-network/prokura-verify](https://github.com/prokura-network/prokura-verify) (Apache-2.0) in
+[ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66). Comparing against its
+`fixtures/ed25519-strict-vectors.json` showed that the library signature check accepted small-order public keys
+and small-order R with S = 0, and non-canonical public key encodings. The strict Ed25519 acceptance rules and
+most vectors in `ed25519_strict_vectors.json` follow that project (Apache-2.0).

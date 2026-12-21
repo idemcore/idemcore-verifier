@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* `receipt --key` (and `receipt-set --key`): strict Ed25519 acceptance checks run before the library signature check. A signature is rejected with `E_SIGNATURE_INVALID` when S is not smaller than L, when the public key A or the signature point R is not a canonical RFC 8032 encoding (y >= p, not on the curve, or x = 0 with the sign bit set), or when A or R is one of the eight small-order points. Before this change, the library check accepted small-order keys and small-order R with S = 0, and some non-canonical key encodings. Standard library only, no new dependency. Thanks to [B.T (@taheri-h)](https://github.com/taheri-h) and [prokura-network/prokura-verify](https://github.com/prokura-network/prokura-verify) (Apache-2.0).
+* `tests/vectors/`: new `ed25519_strict_vectors.json` (strict Ed25519 vectors, most of them from prokura-network/prokura-verify, plus valid-key cases with small-order R) and five receipt-level negative vectors `r6_draft_negative_strict_ed25519_*.json` with their keys; `INDEX.md` describes the strict checks and credits B.T (@taheri-h). `tests/test_strict_ed25519.py` checks them.
+
 * `receipt --disclosure FILE`: for a `hash_only` receipt, a disclosure `salt` shorter than 16 bytes (128 bits) is rejected (`E_DISCLOSURE_SALT_TOO_SHORT`).
 * New `receipt --trust FILE` (experimental): checks that the receipt's key is listed in the trust file and was trusted at `issued_at` (`E_KEY_NOT_TRUSTED`, `E_KEY_NOT_TRUSTED_AT_ISSUED_AT`, `E_KEY_REVOKED`, `E_TRUST_FILE_INVALID`). `--json` adds a `trust` object with the separate claims.
 * New `receipt-set SET.json` (experimental): checks every receipt in a set and rejects two receipts with the same `receipt_id` (`E_DUPLICATE_RECEIPT_ID`, `E_RECEIPT_SET_FORMAT`).
