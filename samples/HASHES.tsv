@@ -276,3 +276,21 @@ gemma-4-31b-it/google_cloud_tpu_v5e_suite6_run3.log	single	Gemma 4 31B IT	6-prom
 gemma-4-31b-it/google_cloud_tpu_v5e_long3.log	single	Gemma 4 31B IT	3 long-context prompts	Google Cloud TPU v5e	-	-	-	bb7b110a4a745d0d369baf0bdbfcad5bf65a2d6d03a17f0f2e4d54b93cff69af	-
 gemma-4-31b-it/google_cloud_tpu_v5e_long3_run2.log	single	Gemma 4 31B IT	3 long-context prompts	Google Cloud TPU v5e, repeat 2	-	-	-	bb7b110a4a745d0d369baf0bdbfcad5bf65a2d6d03a17f0f2e4d54b93cff69af	-
 gemma-4-31b-it/google_cloud_tpu_v5e_long3_run3.log	single	Gemma 4 31B IT	3 long-context prompts	Google Cloud TPU v5e, repeat 3	-	-	-	bb7b110a4a745d0d369baf0bdbfcad5bf65a2d6d03a17f0f2e4d54b93cff69af	-
+llama-3.1-8b-instruct/nvidia_h100_nvl_suite6.log	single	Llama 3.1 8B Instruct	6-prompt suite	NVIDIA H100 NVL	-	-	-	7efec0a8da2d5a02ad07db6b623b70febff31b26b95901ec286c15019b9f1b0c	-
+llama-3.1-8b-instruct/nvidia_h100_nvl_suite6_run2.log	single	Llama 3.1 8B Instruct	6-prompt suite	NVIDIA H100 NVL, repeat 2	-	-	-	7efec0a8da2d5a02ad07db6b623b70febff31b26b95901ec286c15019b9f1b0c	-
+llama-3.1-8b-instruct/nvidia_h100_nvl_suite6_run3.log	single	Llama 3.1 8B Instruct	6-prompt suite	NVIDIA H100 NVL, repeat 3	-	-	-	7efec0a8da2d5a02ad07db6b623b70febff31b26b95901ec286c15019b9f1b0c	-
+llama-3.1-8b-instruct/amd_mi300x_vf_suite6.log	single	Llama 3.1 8B Instruct	6-prompt suite	AMD Instinct MI300X VF	-	-	-	7efec0a8da2d5a02ad07db6b623b70febff31b26b95901ec286c15019b9f1b0c	-
+llama-3.1-8b-instruct/amd_mi300x_vf_suite6_run2.log	single	Llama 3.1 8B Instruct	6-prompt suite	AMD Instinct MI300X VF, repeat 2	-	-	-	7efec0a8da2d5a02ad07db6b623b70febff31b26b95901ec286c15019b9f1b0c	-
+llama-3.1-8b-instruct/amd_mi300x_vf_suite6_run3.log	single	Llama 3.1 8B Instruct	6-prompt suite	AMD Instinct MI300X VF, repeat 3	-	-	-	7efec0a8da2d5a02ad07db6b623b70febff31b26b95901ec286c15019b9f1b0c	-
+llama-3.1-8b-instruct/google_cloud_tpu_v5e_suite6.log	single	Llama 3.1 8B Instruct	6-prompt suite	Google Cloud TPU v5e	-	-	-	7efec0a8da2d5a02ad07db6b623b70febff31b26b95901ec286c15019b9f1b0c	-
+llama-3.1-8b-instruct/google_cloud_tpu_v5e_suite6_run2.log	single	Llama 3.1 8B Instruct	6-prompt suite	Google Cloud TPU v5e, repeat 2	-	-	-	7efec0a8da2d5a02ad07db6b623b70febff31b26b95901ec286c15019b9f1b0c	-
+llama-3.1-8b-instruct/google_cloud_tpu_v5e_suite6_run3.log	single	Llama 3.1 8B Instruct	6-prompt suite	Google Cloud TPU v5e, repeat 3	-	-	-	7efec0a8da2d5a02ad07db6b623b70febff31b26b95901ec286c15019b9f1b0c	-
+llama-3.1-8b-instruct/nvidia_h100_nvl_long3.log	single	Llama 3.1 8B Instruct	3 long-context prompts	NVIDIA H100 NVL	-	-	-	f1f62aa0691e7460b62917ea8de79da4b178dbb803de87315a547da69afa79df	-
+llama-3.1-8b-instruct/nvidia_h100_nvl_long3_run2.log	single	Llama 3.1 8B Instruct	3 long-context prompts	NVIDIA H100 NVL, repeat 2	-	-	-	f1f62aa0691e7460b62917ea8de79da4b178dbb803de87315a547da69afa79df	-
+llama-3.1-8b-instruct/nvidia_h100_nvl_long3_run3.log	single	Llama 3.1 8B Instruct	3 long-context prompts	NVIDIA H100 NVL, repeat 3	-	-	-	f1f62aa0691e7460b62917ea8de79da4b178dbb803de87315a547da69afa79df	-
+llama-3.1-8b-instruct/amd_mi300x_vf_long3.log	single	Llama 3.1 8B Instruct	3 long-context prompts	AMD Instinct MI300X VF	-	-	-	f1f62aa0691e7460b62917ea8de79da4b178dbb803de87315a547da69afa79df	-
+llama-3.1-8b-instruct/amd_mi300x_vf_long3_run2.log	single	Llama 3.1 8B Instruct	3 long-context prompts	AMD Instinct MI300X VF, repeat 2	-	-	-	f1f62aa0691e7460b62917ea8de79da4b178dbb803de87315a547da69afa79df	-
+llama-3.1-8b-instruct/amd_mi300x_vf_long3_run3.log	single	Llama 3.1 8B Instruct	3 long-context prompts	AMD Instinct MI300X VF, repeat 3	-	-	-	f1f62aa0691e7460b62917ea8de79da4b178dbb803de87315a547da69afa79df	-
+llama-3.1-8b-instruct/google_cloud_tpu_v5e_long3.log	single	Llama 3.1 8B Instruct	3 long-context prompts	Google Cloud TPU v5e	-	-	-	f1f62aa0691e7460b62917ea8de79da4b178dbb803de87315a547da69afa79df	-
+llama-3.1-8b-instruct/google_cloud_tpu_v5e_long3_run2.log	single	Llama 3.1 8B Instruct	3 long-context prompts	Google Cloud TPU v5e, repeat 2	-	-	-	f1f62aa0691e7460b62917ea8de79da4b178dbb803de87315a547da69afa79df	-
+llama-3.1-8b-instruct/google_cloud_tpu_v5e_long3_run3.log	single	Llama 3.1 8B Instruct	3 long-context prompts	Google Cloud TPU v5e, repeat 3	-	-	-	f1f62aa0691e7460b62917ea8de79da4b178dbb803de87315a547da69afa79df	-
