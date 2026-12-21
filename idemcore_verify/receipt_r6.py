@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from .core import MAX_SAFE, V2_TAG, check_log, parse_log_text, transition_warning
+from .ed25519_strict import strict_problem
 from .keys import check_key, decode_b64url, key_id_of
 
 R6_DRAFT: Dict[str, Any] = {
@@ -309,6 +310,9 @@ def _signature(r: Mapping[str, Any], raw: Optional[bytes]) -> str:
     sig, _ = decode_b64url(r["signature"])
     try:
         if sig is None:
+            return "failed"
+        # Strict acceptance (RFC 8032 decoding, S < L, no small-order A or R) before the library check.
+        if strict_problem(raw, sig) is not None:
             return "failed"
         Ed25519PublicKey.from_public_bytes(raw).verify(sig, payload)
         return "ok"
