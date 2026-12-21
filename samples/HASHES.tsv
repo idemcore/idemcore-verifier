@@ -270,3 +270,9 @@ gemma-4-26b-a4b-it/nvidia_h100_nvl_long3_run3.log	single	Gemma 4 26B A4B IT	3 lo
 gemma-4-26b-a4b-it/amd_mi300x_vf_long3.log	single	Gemma 4 26B A4B IT	3 long-context prompts	AMD Instinct MI300X VF	-	-	-	a270554781681a45ce552d2b31b933b44987415b1295757cb077807959556eb6	-
 gemma-4-26b-a4b-it/amd_mi300x_vf_long3_run2.log	single	Gemma 4 26B A4B IT	3 long-context prompts	AMD Instinct MI300X VF, repeat 2	-	-	-	a270554781681a45ce552d2b31b933b44987415b1295757cb077807959556eb6	-
 gemma-4-26b-a4b-it/amd_mi300x_vf_long3_run3.log	single	Gemma 4 26B A4B IT	3 long-context prompts	AMD Instinct MI300X VF, repeat 3	-	-	-	a270554781681a45ce552d2b31b933b44987415b1295757cb077807959556eb6	-
+gemma-4-31b-it/google_cloud_tpu_v5e_suite6.log	single	Gemma 4 31B IT	6-prompt suite	Google Cloud TPU v5e	-	-	-	1f5ebf80db81f9a26796664a9cf776ed17132767f7c7ce336bdd6fd83b811f9b	-
+gemma-4-31b-it/google_cloud_tpu_v5e_suite6_run2.log	single	Gemma 4 31B IT	6-prompt suite	Google Cloud TPU v5e, repeat 2	-	-	-	1f5ebf80db81f9a26796664a9cf776ed17132767f7c7ce336bdd6fd83b811f9b	-
+gemma-4-31b-it/google_cloud_tpu_v5e_suite6_run3.log	single	Gemma 4 31B IT	6-prompt suite	Google Cloud TPU v5e, repeat 3	-	-	-	1f5ebf80db81f9a26796664a9cf776ed17132767f7c7ce336bdd6fd83b811f9b	-
+gemma-4-31b-it/google_cloud_tpu_v5e_long3.log	single	Gemma 4 31B IT	3 long-context prompts	Google Cloud TPU v5e	-	-	-	bb7b110a4a745d0d369baf0bdbfcad5bf65a2d6d03a17f0f2e4d54b93cff69af	-
+gemma-4-31b-it/google_cloud_tpu_v5e_long3_run2.log	single	Gemma 4 31B IT	3 long-context prompts	Google Cloud TPU v5e, repeat 2	-	-	-	bb7b110a4a745d0d369baf0bdbfcad5bf65a2d6d03a17f0f2e4d54b93cff69af	-
+gemma-4-31b-it/google_cloud_tpu_v5e_long3_run3.log	single	Gemma 4 31B IT	3 long-context prompts	Google Cloud TPU v5e, repeat 3	-	-	-	bb7b110a4a745d0d369baf0bdbfcad5bf65a2d6d03a17f0f2e4d54b93cff69af	-
