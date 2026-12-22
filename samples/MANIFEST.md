@@ -6,7 +6,7 @@ All files are format v2 (`FORMAT idemcore-log/v2`, SHA-256). Per-file
 [../EVIDENCE.md](../EVIDENCE.md). Multi-sequence logs (kind `batch`, in `multi-sequence/`) are gzip-compressed (`.log.gz`);
 the verifier reads them directly. Model variants (a) to (d) of Qwen2.5-7B, and (a) of Qwen2.5-0.5B, are distinct published model builds; the folder suffixes use the same letters.
 
-Totals: **295 logs and 310 pairs**. `make verify` (or `python3 -m idemcore_verify samples`) recomputes every `CHAIN` and re-checks every pair.
+Totals: **313 logs and 334 pairs**. `make verify` (or `python3 -m idemcore_verify samples`) recomputes every `CHAIN` and re-checks every pair.
 
 | File | Kind | Model | Workload | Device | Positions |
 |---|---|---|---|---|---|
@@ -311,3 +311,21 @@ Notes:
 | llama-3.1-8b-instruct/google_cloud_tpu_v5e_long3.log | single | Llama 3.1 8B Instruct | 3 long-context prompts | Google Cloud TPU v5e | 8618 |
 | llama-3.1-8b-instruct/google_cloud_tpu_v5e_long3_run2.log | single | Llama 3.1 8B Instruct | 3 long-context prompts | Google Cloud TPU v5e, repeat 2 | 8618 |
 | llama-3.1-8b-instruct/google_cloud_tpu_v5e_long3_run3.log | single | Llama 3.1 8B Instruct | 3 long-context prompts | Google Cloud TPU v5e, repeat 3 | 8618 |
+| llama-3.3-70b-instruct/nvidia_h200_sxm_suite6.log | single | Llama 3.3 70B Instruct | 6-prompt suite | NVIDIA H200 SXM | 1790 |
+| llama-3.3-70b-instruct/nvidia_h200_sxm_suite6_run2.log | single | Llama 3.3 70B Instruct | 6-prompt suite | NVIDIA H200 SXM, repeat 2 | 1790 |
+| llama-3.3-70b-instruct/nvidia_h200_sxm_suite6_run3.log | single | Llama 3.3 70B Instruct | 6-prompt suite | NVIDIA H200 SXM, repeat 3 | 1790 |
+| llama-3.3-70b-instruct/amd_mi300x_vf_suite6.log | single | Llama 3.3 70B Instruct | 6-prompt suite | AMD Instinct MI300X VF | 1790 |
+| llama-3.3-70b-instruct/amd_mi300x_vf_suite6_run2.log | single | Llama 3.3 70B Instruct | 6-prompt suite | AMD Instinct MI300X VF, repeat 2 | 1790 |
+| llama-3.3-70b-instruct/amd_mi300x_vf_suite6_run3.log | single | Llama 3.3 70B Instruct | 6-prompt suite | AMD Instinct MI300X VF, repeat 3 | 1790 |
+| llama-3.3-70b-instruct/google_cloud_tpu_v5e8_suite6.log | single | Llama 3.3 70B Instruct | 6-prompt suite | Google Cloud TPU v5e-8 | 1790 |
+| llama-3.3-70b-instruct/google_cloud_tpu_v5e8_suite6_run2.log | single | Llama 3.3 70B Instruct | 6-prompt suite | Google Cloud TPU v5e-8, repeat 2 | 1790 |
+| llama-3.3-70b-instruct/google_cloud_tpu_v5e8_suite6_run3.log | single | Llama 3.3 70B Instruct | 6-prompt suite | Google Cloud TPU v5e-8, repeat 3 | 1790 |
+| llama-3.3-70b-instruct/nvidia_h200_sxm_long3.log | single | Llama 3.3 70B Instruct | 3 long-context prompts | NVIDIA H200 SXM | 8618 |
+| llama-3.3-70b-instruct/nvidia_h200_sxm_long3_run2.log | single | Llama 3.3 70B Instruct | 3 long-context prompts | NVIDIA H200 SXM, repeat 2 | 8618 |
+| llama-3.3-70b-instruct/nvidia_h200_sxm_long3_run3.log | single | Llama 3.3 70B Instruct | 3 long-context prompts | NVIDIA H200 SXM, repeat 3 | 8618 |
+| llama-3.3-70b-instruct/amd_mi300x_vf_long3.log | single | Llama 3.3 70B Instruct | 3 long-context prompts | AMD Instinct MI300X VF | 8618 |
+| llama-3.3-70b-instruct/amd_mi300x_vf_long3_run2.log | single | Llama 3.3 70B Instruct | 3 long-context prompts | AMD Instinct MI300X VF, repeat 2 | 8618 |
+| llama-3.3-70b-instruct/amd_mi300x_vf_long3_run3.log | single | Llama 3.3 70B Instruct | 3 long-context prompts | AMD Instinct MI300X VF, repeat 3 | 8618 |
+| llama-3.3-70b-instruct/google_cloud_tpu_v5e8_long3.log | single | Llama 3.3 70B Instruct | 3 long-context prompts | Google Cloud TPU v5e-8 | 8618 |
+| llama-3.3-70b-instruct/google_cloud_tpu_v5e8_long3_run2.log | single | Llama 3.3 70B Instruct | 3 long-context prompts | Google Cloud TPU v5e-8, repeat 2 | 8618 |
+| llama-3.3-70b-instruct/google_cloud_tpu_v5e8_long3_run3.log | single | Llama 3.3 70B Instruct | 3 long-context prompts | Google Cloud TPU v5e-8, repeat 3 | 8618 |
