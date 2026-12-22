@@ -280,6 +280,41 @@ The file also gives the canonical request bytes (hex), the `request_digest`, and
 independent implementation can compare directly. `tests/test_signed_refusal.py` checks every vector. This binding
 rule is planned for `draft-wick-ai-inference-receipt-02`.
 
+### Cross-project interop reference (OpenSSF AI/ML Security WG #66)
+
+[B.T (@taheri-h)](https://github.com/taheri-h) published a signed-refusal replay vector pack in
+[prokura-network/prokura-verify `fixtures/interop/ossf-66-signed-refusal-replay`](https://github.com/prokura-network/prokura-verify/tree/main/fixtures/interop/ossf-66-signed-refusal-replay)
+(Apache-2.0), to be cross-checked alongside `signed_refusal_vectors.json`. The two packs cover two complementary layers
+of the same replay problem:
+
+- **Prokura (`nachweis/v1`)**: the mandate and payment layer. A signed `deny` record binds `mandateId`, `mandateSeq`,
+  the full `intent`, `intentHash`, `decision` and `reasons` under the record hash and the server signature.
+- **Idemcore**: deterministic inference and the signed refusal of the inference receipt layer.
+  `signed_refusal_vectors.json` binds `mandate_version`, `request_digest` and `refusal_reason_code` under one
+  Ed25519 signature with the `idemcore-refusal/r1\n` domain prefix.
+
+The packs use different formats, so each is checked by its own verifier; neither verifier reads the other pack.
+
+Independent cross-check of the Prokura pack at prokura-verify commit
+[`c412e1a`](https://github.com/prokura-network/prokura-verify/commit/c412e1a738fe7057c4f14a395b16e642a5aa21f9)
+(2026-12-22), built from source and run with the command in the pack README
+(`prokura-verify FILE --server-key ... --json`):
+
+| File | TypeScript verifier | Python verifier | Published report | SHA-256 of the input |
+|---|---|---|---|---|
+| `refusal-original.json` | `ok: true`, `verdict: verified` (exit 0) | `ok: true`, `verdict: verified` (exit 0) | `verify-original.json`, match | `a3a4340f1284f42876e0b37a2d3be9f38abb8818d4f54bfd399bc46119e0d4aa` |
+| `refusal-mutated-amount.json` | `ok: false`, `verdict: not_verified` (exit 1); `intentHash`, `signature`, `agentSignature` and `exportProof` are `FAIL`, `hash` is `OK` | same | `verify-mutated-amount.json`, match | `7110b99be0b7303c8ea8e904c5fcd8614aba87e051a4ae88bacd7a64184b925f` |
+
+The TypeScript output is byte-identical to the published reports. The Python output has the same fields and values and
+differs only in the order of two keys (identical after parsing the JSON).
+
+This cross-project reference follows the signed-refusal replay suggestion by
+[Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) in
+[ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-7923255787) and builds on the
+test-vector suggestions of [Tom Clancy (@tclancy)](https://github.com/tclancy) and
+[Kuang Mi (@kuangmi-bit)](https://github.com/kuangmi-bit) in the same thread. These credits record those contributions
+only and do not imply any endorsement.
+
 ## Acknowledgements
 
 Thanks to [Tom Clancy (@tclancy)](https://github.com/tclancy) for the test-vector suggestions in
