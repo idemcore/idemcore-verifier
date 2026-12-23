@@ -4,7 +4,7 @@
 The replay case (same signature, changed payment amount under the same mandate, expected reject) and the
 binding of mandate_version, request_digest and refusal_reason_code were suggested by Eshaan Jain
 (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66. Synthetic data only."""
-import base64, hashlib, json, os, sys, unittest
+import base64, copy, hashlib, json, os, sys, unicodedata, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -164,6 +164,79 @@ class SignedRefusalVectors(unittest.TestCase):
                 res = S.check_signed_refusal(ref, req, key)
                 self.assertFalse(res.ok)
                 self.assertIn(code, res.check_codes)
+
+
+    @unittest.skipUnless(HAVE_CRYPTO, "cryptography not installed")
+    def test_canonicalisation_vectors(self):
+        # Canonicalisation: suggested by Eshaan Jain (@eshaanjain26) in
+        # https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8003751576, with the pre-hash rules
+        # stated by B.T (@taheri-h) in https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8005149369
+        path = os.path.join(VD, "signed_refusal_vectors.json")
+        cases = {
+            "replay-integral-float-amount": ("amount_minor", "E_REFUSAL_NON_INTEGER_NUMBER"),
+            "replay-string-amount-format": ("amount", "E_REFUSAL_REQUEST_MISMATCH"),
+            "replay-payee-unicode-nfd": ("payee", "E_REFUSAL_REQUEST_MISMATCH"),
+        }
+        keys = set()
+        for vid, (changed, code) in cases.items():
+            v = self.vec(vid)
+            with self.subTest(v=vid):
+                self.assertEqual(v["expect"], "reject")
+                keys.add(v["public_key"]["kid"])
+                # the refusal is genuinely signed for its own refused request
+                base = S.check_signed_refusal(v["refusal"], v["refused_request"], v["public_key"])
+                self.assertTrue(base.ok, base.as_dict())
+                self.assertEqual(base.signature, "ok")
+                self.assertEqual(base.request_digest, v["refusal"]["request_digest"])
+                # the replay differs from the refused request in exactly one field
+                diff = {k for k in set(v["request"]) | set(v["refused_request"])
+                        if type(v["request"].get(k)) is not type(v["refused_request"].get(k))
+                        or v["request"].get(k) != v["refused_request"].get(k)}
+                self.assertEqual(diff, {changed})
+                res = self.check(v)
+                self.assertFalse(res.ok)
+                self.assertEqual(res.check_codes, [code])
+                # swapping the replay back to the refused request is accepted again
+                back = S.check_signed_refusal(v["refusal"], copy.deepcopy(v["refused_request"]), v["public_key"])
+                self.assertTrue(back.ok, back.as_dict())
+        self.assertEqual(len(keys), 1)
+        self.assertNotEqual(keys, {self.doc["public_key"]["kid"]})
+
+        f = self.vec("replay-integral-float-amount")
+        self.assertIs(type(f["refused_request"]["amount_minor"]), int)
+        self.assertEqual(f["refused_request"]["amount_minor"], 150)
+        self.assertIs(type(f["request"]["amount_minor"]), float)
+        self.assertEqual(f["request"]["amount_minor"], 150.0)
+        self.assertEqual(int(f["request"]["amount_minor"]), f["refused_request"]["amount_minor"])
+        # raw JSON token: the replay writes 150.0, the refused request writes 150
+        with open(path, encoding="utf-8") as fh:
+            raw = fh.read()
+        block = raw[raw.index('"id": "replay-integral-float-amount"'):raw.index('"id": "replay-string-amount-format"')]
+        self.assertIn('"amount_minor": 150.0', block)
+        self.assertIn(chr(34) + "amount_minor" + chr(34) + ": 150,", block)
+
+        s = self.vec("replay-string-amount-format")
+        self.assertEqual(s["refused_request"]["amount"], "150.00")
+        self.assertEqual(s["request"]["amount"], "150.0")
+        self.assertEqual(float(s["request"]["amount"]), float(s["refused_request"]["amount"]))
+        self.assertNotEqual(S.canonical(s["request"]), S.canonical(s["refused_request"]))
+        self.assertEqual(self.check(s).signature, "ok")
+
+        u = self.vec("replay-payee-unicode-nfd")
+        nfc, nfd = u["refused_request"]["payee"], u["request"]["payee"]
+        self.assertEqual([ord(c) for c in nfc], [0x43, 0x61, 0x66, 0xE9])
+        self.assertEqual([ord(c) for c in nfd], [0x43, 0x61, 0x66, 0x65, 0x0301])
+        self.assertNotEqual(nfc, nfd)
+        self.assertEqual(unicodedata.normalize("NFC", nfd), nfc)
+        self.assertEqual(unicodedata.normalize("NFD", nfc), nfd)
+        self.assertNotEqual(nfc.encode("utf-8"), nfd.encode("utf-8"))
+        self.assertEqual(self.check(u).signature, "ok")
+        # the committed file keeps the JSON escape sequences, so tools cannot silently normalise them
+        with open(path, "rb") as fh:
+            rawb = fh.read()
+        self.assertIn(b'"payee": "Caf\\u00e9"', rawb)
+        self.assertIn(b'"payee": "Cafe\\u0301"', rawb)
+        self.assertNotIn(nfc.encode("utf-8"), rawb)
 
 
 if __name__ == "__main__":
