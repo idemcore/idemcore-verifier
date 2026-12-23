@@ -1,6 +1,6 @@
 {
  "description": "Signed refusal binding vectors (draft, for draft-wick-ai-inference-receipt-02). A signed refusal binds mandate_version, request_digest and refusal_reason_code; request_digest is the SHA-256 lowercase hex of the canonical JSON of the refused request. Each vector gives the presented request, the presented refusal, and the expected result. public_key, when absent, is the top-level public_key. Synthetic data only.",
- "suggested_by": "The replay case for signed refusals (same signature, changed payment amount under the same mandate, expected reject) and the binding of mandate_version, request_digest and refusal_reason_code were suggested by Eshaan Jain (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66.",
+ "suggested_by": "The replay case for signed refusals (same signature, changed payment amount under the same mandate, expected reject) and the binding of mandate_version, request_digest and refusal_reason_code were suggested by Eshaan Jain (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66. The canonicalisation vectors (replay-integral-float-amount, replay-string-amount-format and replay-payee-unicode-nfd) follow the canonicalisation suggestion by Eshaan Jain (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8003751576 and the pre-hash normalisation rules stated by B.T (@taheri-h) in https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8005149369.",
  "signing_domain_prefix": "idemcore-refusal/r1\\n",
  "signing_domain_prefix_hex": "6964656d636f72652d7265667573616c2f72310a",
  "public_key": {
@@ -374,6 +374,126 @@
    "expected_check_codes": [
     "E_REFUSAL_NON_INTEGER_NUMBER"
    ]
+  },
+  {
+   "id": "replay-integral-float-amount",
+   "expect": "reject",
+   "description": "Canonicalisation, JSON numbers. The refused request carries amount_minor 150 (integer minor units); the same refusal and signature are presented with amount_minor written as the integral JSON float 150.0. Canonical JSON allows whole numbers only, so 150.0 is rejected with E_REFUSAL_NON_INTEGER_NUMBER before any digest comparison; 150.0 is never normalised to 150. A verifier in a language whose JSON parser reads 150.0 as the integer 150 (for example JavaScript, TypeScript or Go encoding/json into float64 then converted) would see the refused request unchanged and accept the replay, so such verifiers must inspect the raw JSON number tokens. The refused request itself is accepted with this refusal (see refused_request). Signed with the canonicalisation test key.",
+   "refused_request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 150,
+    "currency": "USD"
+   },
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 150.0,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "32589362d6f94708a46e3a44b23ae75ee2236697e3dcbf66a2064a4fa8d35187",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:7340d75c7491a058",
+    "signature": "IAabottjxmDpiKU7T7ieV15rzX7zQB2dkqD15aRn1rz7gSiuACz8tdQVSKZ30vwZvWA2_IPnBmGwF3eP9SwBBw"
+   },
+   "public_key": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "87F0PZ0YfpyVzDmNdfkPeBwDoAiYCNGmCXf4ZNKl6ns",
+    "kid": "ed25519:7340d75c7491a058"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_NON_INTEGER_NUMBER"
+   ]
+  },
+  {
+   "id": "replay-string-amount-format",
+   "expect": "reject",
+   "description": "Canonicalisation, numeric strings. The refused request carries the amount as the decimal string \"150.00\" in an extra field amount; the same refusal and signature are presented with amount rewritten as \"150.0\". Strings are hashed exactly as given, with no numeric normalisation or coercion, so \"150.0\" and \"150.00\" give different request_digest values and the replay is rejected with E_REFUSAL_REQUEST_MISMATCH while the signature still verifies. This matches the nachweis/v1 rule in prokura-verify, where amounts are two-fraction-digit decimal strings. The refused request itself is accepted with this refusal (see refused_request). Signed with the canonicalisation test key.",
+   "refused_request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 150,
+    "currency": "USD",
+    "amount": "150.00"
+   },
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "example-payee",
+    "amount_minor": 150,
+    "currency": "USD",
+    "amount": "150.0"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "dfdc2b3b509d3623908eb3d09694a3a6361b14d2b62d248c6927436b35cd0d63",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:7340d75c7491a058",
+    "signature": "NzhnpUWFYYgdnSEFCU3VXlygDuxB87Ybyv6bMDfvgDCC1I-b6ot08Mg17JG12l8rMwjjVS80kjFV2OEcj1VDAw"
+   },
+   "public_key": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "87F0PZ0YfpyVzDmNdfkPeBwDoAiYCNGmCXf4ZNKl6ns",
+    "kid": "ed25519:7340d75c7491a058"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_REQUEST_MISMATCH"
+   ]
+  },
+  {
+   "id": "replay-payee-unicode-nfd",
+   "expect": "reject",
+   "description": "Canonicalisation, Unicode. The refused request has payee \"Caf\\u00e9\" in NFC (U+00E9); the same refusal and signature are presented with the same name in NFD, \"Cafe\\u0301\" (U+0065 U+0301). Strings are hashed as their UTF-8 code points with no NFC/NFD normalisation (as in RFC 8785), so the two spellings give different request_digest values and the replay is rejected with E_REFUSAL_REQUEST_MISMATCH while the signature still verifies. The refused request itself is accepted with this refusal (see refused_request). Signed with the canonicalisation test key.",
+   "refused_request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "Caf\u00e9",
+    "amount_minor": 150,
+    "currency": "USD"
+   },
+   "request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "Cafe\u0301",
+    "amount_minor": 150,
+    "currency": "USD"
+   },
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "37b82cf3e400acd26bd5da5208476251da91df23b42fd4d4d639cd3f1763cdcd",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:7340d75c7491a058",
+    "signature": "rmBuhsQBK4DaAwoQrRM8E2ZGgyZ5uQpPASwaiwvVrti_4-4WDF2KIR6MF2kRvcFSoDkEX2aTqyHO0ehm2E-2CA"
+   },
+   "public_key": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "87F0PZ0YfpyVzDmNdfkPeBwDoAiYCNGmCXf4ZNKl6ns",
+    "kid": "ed25519:7340d75c7491a058"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_REQUEST_MISMATCH"
+   ]
   }
- ]
+ ],
+ "canonicalisation_public_key_note": "replay-integral-float-amount, replay-string-amount-format and replay-payee-unicode-nfd carry their own public_key, the canonicalisation test key ed25519:7340d75c7491a058. It is a throwaway Ed25519 key; only the public half is stored, the private half was discarded after signing. The top-level public_key and all earlier vectors are unchanged."
 }

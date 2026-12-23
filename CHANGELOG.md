@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+* `tests/vectors/signed_refusal_vectors.json`: three new negative canonicalisation replay vectors,
+`replay-integral-float-amount` (refused `amount_minor` 150, replay written as the integral JSON float 150.0;
+rejected with `E_REFUSAL_NON_INTEGER_NUMBER`), `replay-string-amount-format` (string amount `"150.00"` in the
+refused request, `"150.0"` in the replay) and `replay-payee-unicode-nfd` (payee in NFC in the refused request,
+NFD in the replay); the last two are rejected with `E_REFUSAL_REQUEST_MISMATCH`. Each vector records its own
+`refused_request`, which is accepted with the same refusal, and its own `public_key` (a new throwaway
+canonicalisation test key; the top-level key and all earlier vectors are unchanged). The module docstring of
+`signed_refusal.py` now states the pre-hash rules: no Unicode normalisation of strings, no normalisation of numeric
+strings, every JSON float rejected (including integral floats), and the key-order caveat for keys outside the BMP.
+`INDEX.md`, `MANIFEST.sha256` and `tests/test_signed_refusal.py` are updated. Thanks to [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) for the
+[canonicalisation suggestion](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8003751576) and to [B.T (@taheri-h)](https://github.com/taheri-h) for the [pre-hash normalisation rules](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8005149369).
+
 * `tests/vectors/signed_refusal_vectors.json`: two new negative replay vectors that keep the payment amount unchanged,
 `replay-same-signature-same-amount-changed-payee` and `replay-same-signature-same-amount-changed-currency`; both reuse the
 refusal and signature of `valid-signed-refusal` and are rejected with `E_REFUSAL_REQUEST_MISMATCH`. `INDEX.md` and

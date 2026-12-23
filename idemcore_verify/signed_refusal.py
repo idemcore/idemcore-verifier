@@ -22,6 +22,20 @@ prefix, so a receipt signature can never be read as a refusal signature, or the 
 Canonical JSON: keys sorted, no whitespace, UTF-8, whole numbers only (a floating-point number is
 rejected). The canonical request must contain ``mandate_id`` and ``mandate_version``.
 
+Values before hashing (no normalisation is applied):
+
+* Strings are hashed as their UTF-8 code points, with no Unicode normalisation: NFC and NFD spellings of
+  the same text (for example a payee "Cafe" with an acute accent, written as U+00E9 or as U+0065 U+0301)
+  give different digests. This matches RFC 8785 (JCS), which does not normalise strings either.
+* Numeric strings are not normalised: "150.0" and "150.00" are different strings and give different
+  digests.
+* Every JSON floating-point number is rejected with ``E_REFUSAL_NON_INTEGER_NUMBER``, including integral
+  floats such as 150.0. The check works on the parsed value, so a verifier in a language whose JSON
+  parser reads 150.0 as the integer 150 must inspect the raw JSON number tokens to apply this rule.
+* Keys are sorted by Unicode code point (Python sorted()), which equals the UTF-16 code unit order of
+  RFC 8785 for keys whose characters are all in the Basic Multilingual Plane. Keys containing characters
+  outside the BMP would need UTF-16 code unit ordering to match RFC 8785.
+
 Standard library, except the signature check, which needs the optional ``cryptography`` package, as the
 receipt signature check does. Without a public key the signature is reported as not checked and the
 refusal is never accepted.

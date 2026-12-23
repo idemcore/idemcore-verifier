@@ -133,3 +133,21 @@ its choice output as `hc` or the SHA-256 of the empty string. Then write the
 is a reference writer, and `step_digest()` computes one digest. That is
 enough to test an engine's run-to-run and cross-device reproducibility with
 this tool.
+
+## Signed refusal canonical JSON (draft)
+
+`idemcore_verify/signed_refusal.py` (library only, draft, for
+`draft-wick-ai-inference-receipt-02`) computes `request_digest` as the SHA-256 of the canonical
+JSON of the refused request: keys sorted, no whitespace, UTF-8, whole numbers only. No normalisation is applied before hashing:
+
+* Strings are hashed as their UTF-8 code points, with no NFC/NFD normalisation
+  (as in RFC 8785), so a payee name that differs from NFC to NFD changes the digest.
+* Numeric strings are not normalised: `"150.0"` and `"150.00"` are different strings.
+* Every JSON floating-point number is rejected (`E_REFUSAL_NON_INTEGER_NUMBER`),
+  including integral floats such as `150.0`. A verifier whose JSON parser reads
+  `150.0` as `150` must inspect the raw JSON number tokens.
+* Keys are sorted by Unicode code point, which matches the UTF-16 code unit
+  order of RFC 8785 for keys within the Basic Multilingual Plane.
+
+`tests/vectors/signed_refusal_vectors.json` holds the canonicalisation vectors
+`replay-integral-float-amount`, `replay-string-amount-format` and `replay-payee-unicode-nfd`.

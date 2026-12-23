@@ -102,8 +102,8 @@ Without `--key`, `receipt` fails closed (exit 1). `--structural-only` checks the
 | `r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json` | receipt, negative | r6_draft_receipt under the identity public key encoded with y = p + 1 (sign bit 1) with a zero-secret forgery; accepted by the bare library check before the strict checks | `receipt tests/vectors/r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_strict_ed25519_noncanonical_key_y_plus_p_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `bc29a4fb4f6af40b43b9c44432c63ae76e750fdb35fd8e841a3900ba58ecf74c` |
 | `r6_draft_strict_ed25519_noncanonical_key_y_plus_p_key.jwk.json` | public key | public key for r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json (small-order or non-canonical Ed25519 encoding, used only as a negative vector) | - | - | - | no | - | `d2144bace298b32aabf7ebf257f0ae69cd88cb50d18b28caf9aa2c0eaa646d4c` |
 | `r6_draft_negative_strict_ed25519_small_order_r.json` | receipt, negative | r6_draft_receipt with the test key and a signature whose R is the identity and S = 0 | `receipt tests/vectors/r6_draft_negative_strict_ed25519_small_order_r.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `0b530db784556fb89f5da39cc3b159cfff059cc6a586c1a26e1d4556f02ed28a` |
-| `signed_refusal_vectors.json` | signed refusal vectors | signed refusal binding vectors for draft-wick-ai-inference-receipt-02 (valid signed refusal; same signature replayed against a changed payment amount, the same amount with a changed payee or currency, a changed mandate_version or a changed refusal_reason_code; unbound refusal without request_digest; small-order or non-canonical Ed25519 key or R; receipt domain prefix; floating-point amount); checked by tests/test_signed_refusal.py, not by a command | - | - | - | no | - | `8a7b26e2b1aa03aaeae6c2b711e9e1938ffe8d6da40dfff6d4c7fd3badf45532` |
-| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `3c78cd272a3e2b99410ffdaf8874c9d1a7e5dc58d39ec8faa570ecb891332462` |
+| `signed_refusal_vectors.json` | signed refusal vectors | signed refusal binding vectors for draft-wick-ai-inference-receipt-02 (valid signed refusal; same signature replayed against a changed payment amount, the same amount with a changed payee or currency, a changed mandate_version or a changed refusal_reason_code; unbound refusal without request_digest; small-order or non-canonical Ed25519 key or R; receipt domain prefix; floating-point amount; canonicalisation replays: integral float 150.0, string amount `"150.0"` vs `"150.00"`, NFC vs NFD payee); checked by tests/test_signed_refusal.py, not by a command | - | - | - | no | - | `9dda31e25dd6d90537d48b208017d598e466a2f54a6a3f850af46e3261967d70` |
+| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `d1fb3087b71b638c394a257945e4d50fc64d9bb867bdaa6138217b534f0ad839` |
 
 ## Other public receipt vectors
 
@@ -258,7 +258,7 @@ above. The refusal domain prefix differs from the receipt prefix `idemcore-recei
 `request_digest` from the presented request and requires it, and `mandate_version`, to match the refusal. Without a
 public key the check fails closed.
 
-`signed_refusal_vectors.json` holds 14 vectors, each with the presented request, the presented refusal and the
+`signed_refusal_vectors.json` holds 17 vectors, each with the presented request, the presented refusal and the
 expected result and check codes:
 
 | Vector | Expected | Check codes |
@@ -277,6 +277,9 @@ expected result and check codes:
 | `strict-ed25519-noncanonical-identity-key-sign1` | reject | `E_REFUSAL_SIGNATURE_INVALID` |
 | `wrong-domain-prefix-receipt-domain` | reject | `E_REFUSAL_SIGNATURE_INVALID` |
 | `request-float-amount` | reject | `E_REFUSAL_NON_INTEGER_NUMBER` |
+| `replay-integral-float-amount` (refused `amount_minor` 150, replay written as the integral JSON float 150.0) | reject | `E_REFUSAL_NON_INTEGER_NUMBER` |
+| `replay-string-amount-format` (string amount `"150.00"` in the refused request, `"150.0"` in the replay) | reject | `E_REFUSAL_REQUEST_MISMATCH` |
+| `replay-payee-unicode-nfd` (payee `"Caf\u00e9"` in NFC in the refused request, `"Cafe\u0301"` in NFD in the replay) | reject | `E_REFUSAL_REQUEST_MISMATCH` |
 
 The file also gives the canonical request bytes (hex), the `request_digest`, and the signing preimage (hex), so an
 independent implementation can compare directly. `tests/test_signed_refusal.py` checks every vector. This binding
@@ -323,6 +326,31 @@ merged into `prokura-verify` `main` under
 [`fixtures/interop/ossf-66-signed-refusal-replay`](https://github.com/prokura-network/prokura-verify/tree/main/fixtures/interop/ossf-66-signed-refusal-replay)
 ([comment](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-7986375408)). This credit records the suggestion
 and does not imply any endorsement.
+
+Canonicalisation. Following the suggestion by [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) in
+[ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8003751576), and the pre-hash
+normalisation rules stated by [B.T (@taheri-h)](https://github.com/taheri-h) in
+[the same thread](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8005149369), `signed_refusal_vectors.json`
+adds three negative canonicalisation vectors:
+
+- `replay-integral-float-amount`: the refused request has `amount_minor` 150 (integer minor units), the replay writes
+  the same amount as the integral JSON float 150.0. Every JSON float is rejected with `E_REFUSAL_NON_INTEGER_NUMBER`,
+  including integral floats. A verifier whose JSON parser reads 150.0 as the integer 150 must inspect the raw JSON
+  number tokens.
+- `replay-string-amount-format`: the refused request carries the amount as the string `"150.00"`, the replay as
+  `"150.0"`. Numeric strings are not normalised, so the digests differ and the replay is rejected with
+  `E_REFUSAL_REQUEST_MISMATCH`.
+- `replay-payee-unicode-nfd`: the payee is in NFC in the refused request and in NFD in the replay. Strings are hashed
+  as their UTF-8 code points with no NFC/NFD normalisation, so the replay is rejected with
+  `E_REFUSAL_REQUEST_MISMATCH`.
+
+Each of these vectors records its `refused_request`, which is accepted with the same refusal and signature, so each
+vector tests the canonicalisation change and nothing else. They are signed with a new throwaway canonicalisation
+test key, stored as the per-vector `public_key` (public half; the private half was discarded after
+signing), because the private half of the top-level test key is not stored. The top-level `public_key` and all
+earlier vectors are unchanged. The pre-hash rules are stated in the module docstring of
+`idemcore_verify/signed_refusal.py` and in `SPEC.md`. This credit records the suggestion and does not imply any
+endorsement.
 
 This cross-project reference follows the signed-refusal replay suggestion by
 [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) in
