@@ -102,8 +102,8 @@ Without `--key`, `receipt` fails closed (exit 1). `--structural-only` checks the
 | `r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json` | receipt, negative | r6_draft_receipt under the identity public key encoded with y = p + 1 (sign bit 1) with a zero-secret forgery; accepted by the bare library check before the strict checks | `receipt tests/vectors/r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_strict_ed25519_noncanonical_key_y_plus_p_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `bc29a4fb4f6af40b43b9c44432c63ae76e750fdb35fd8e841a3900ba58ecf74c` |
 | `r6_draft_strict_ed25519_noncanonical_key_y_plus_p_key.jwk.json` | public key | public key for r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json (small-order or non-canonical Ed25519 encoding, used only as a negative vector) | - | - | - | no | - | `d2144bace298b32aabf7ebf257f0ae69cd88cb50d18b28caf9aa2c0eaa646d4c` |
 | `r6_draft_negative_strict_ed25519_small_order_r.json` | receipt, negative | r6_draft_receipt with the test key and a signature whose R is the identity and S = 0 | `receipt tests/vectors/r6_draft_negative_strict_ed25519_small_order_r.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `0b530db784556fb89f5da39cc3b159cfff059cc6a586c1a26e1d4556f02ed28a` |
-| `signed_refusal_vectors.json` | signed refusal vectors | signed refusal binding vectors for draft-wick-ai-inference-receipt-02 (valid signed refusal; same signature replayed against a changed payment amount, a changed mandate_version or a changed refusal_reason_code; unbound refusal without request_digest; small-order or non-canonical Ed25519 key or R; receipt domain prefix; floating-point amount); checked by tests/test_signed_refusal.py, not by a command | - | - | - | no | - | `72d1c029d6e126ebb139512af14089c93d967aab2dfb34134805960aac252951` |
-| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `f1332e05f05d5971aedfb80f35c146a984130dbd936b57200ad3de29c1665bc5` |
+| `signed_refusal_vectors.json` | signed refusal vectors | signed refusal binding vectors for draft-wick-ai-inference-receipt-02 (valid signed refusal; same signature replayed against a changed payment amount, the same amount with a changed payee or currency, a changed mandate_version or a changed refusal_reason_code; unbound refusal without request_digest; small-order or non-canonical Ed25519 key or R; receipt domain prefix; floating-point amount); checked by tests/test_signed_refusal.py, not by a command | - | - | - | no | - | `8a7b26e2b1aa03aaeae6c2b711e9e1938ffe8d6da40dfff6d4c7fd3badf45532` |
+| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `3c78cd272a3e2b99410ffdaf8874c9d1a7e5dc58d39ec8faa570ecb891332462` |
 
 ## Other public receipt vectors
 
@@ -258,13 +258,15 @@ above. The refusal domain prefix differs from the receipt prefix `idemcore-recei
 `request_digest` from the presented request and requires it, and `mandate_version`, to match the refusal. Without a
 public key the check fails closed.
 
-`signed_refusal_vectors.json` holds 12 vectors, each with the presented request, the presented refusal and the
+`signed_refusal_vectors.json` holds 14 vectors, each with the presented request, the presented refusal and the
 expected result and check codes:
 
 | Vector | Expected | Check codes |
 |---|---|---|
 | `valid-signed-refusal` | accept | - |
 | `replay-same-signature-changed-amount` (same refusal and signature, payment amount changed under the same mandate) | reject | `E_REFUSAL_REQUEST_MISMATCH` |
+| `replay-same-signature-same-amount-changed-payee` (same refusal and signature, same amount and currency, payee changed) | reject | `E_REFUSAL_REQUEST_MISMATCH` |
+| `replay-same-signature-same-amount-changed-currency` (same refusal and signature, same amount and payee, currency changed) | reject | `E_REFUSAL_REQUEST_MISMATCH` |
 | `replay-request-changed-mandate-version` | reject | `E_REFUSAL_REQUEST_MISMATCH`, `E_REFUSAL_MANDATE_MISMATCH` |
 | `replay-refusal-changed-mandate-version` (same signature) | reject | `E_REFUSAL_MANDATE_MISMATCH`, `E_REFUSAL_SIGNATURE_INVALID` |
 | `replay-same-signature-changed-reason-code` | reject | `E_REFUSAL_SIGNATURE_INVALID` |
@@ -307,6 +309,18 @@ Independent cross-check of the Prokura pack at prokura-verify commit
 
 The TypeScript output is byte-identical to the published reports. The Python output has the same fields and values and
 differs only in the order of two keys (identical after parsing the JSON).
+
+Field-level binding. Following the suggestion by [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) in
+[ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-7980057631), `signed_refusal_vectors.json`
+adds two negative vectors that keep the payment amount unchanged: `replay-same-signature-same-amount-changed-payee`
+(same amount and currency, different payee) and `replay-same-signature-same-amount-changed-currency` (same amount and
+payee, different currency). Both reuse the refusal and signature of `valid-signed-refusal` unchanged, and both are
+rejected with `E_REFUSAL_REQUEST_MISMATCH` while the signature itself still verifies, because `request_digest` is the
+SHA-256 of the canonical JSON of the whole refused request. A verifier that bound the amount and the
+mandate but not the other payment fields would accept these two replays. This addition lines up with the same-amount, different-payee vector that
+[B.T (@taheri-h)](https://github.com/taheri-h) is adding to the Prokura pack
+([comment](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-7986375408)). This credit records the suggestion
+and does not imply any endorsement.
 
 This cross-project reference follows the signed-refusal replay suggestion by
 [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) in

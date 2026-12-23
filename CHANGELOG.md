@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+* `tests/vectors/signed_refusal_vectors.json`: two new negative replay vectors that keep the payment amount unchanged,
+`replay-same-signature-same-amount-changed-payee` and `replay-same-signature-same-amount-changed-currency`; both reuse the
+refusal and signature of `valid-signed-refusal` and are rejected with `E_REFUSAL_REQUEST_MISMATCH`. `INDEX.md` and
+`MANIFEST.sha256` are updated. Thanks to [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) for the
+[field-level binding suggestion](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-7980057631).
+
 * `tests/vectors/INDEX.md`: new cross-project interop reference for the signed-refusal replay vector pack in prokura-network/prokura-verify `fixtures/interop/ossf-66-signed-refusal-replay` (Apache-2.0), with the result of an independent cross-check at prokura-verify commit `c412e1a`. Thanks to [B.T (@taheri-h)](https://github.com/taheri-h), [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26), [Tom Clancy (@tclancy)](https://github.com/tclancy) and [Kuang Mi (@kuangmi-bit)](https://github.com/kuangmi-bit).
 
 * New `idemcore_verify/signed_refusal.py` (library only, draft, for `draft-wick-ai-inference-receipt-02`): `check_signed_refusal` accepts a signed refusal only when it binds `mandate_version`, `request_digest` (SHA-256 of the canonical JSON of the refused request) and `refusal_reason_code`, the refusal matches the presented request's `request_digest` and `mandate_version`, and the Ed25519 signature verifies over the domain prefix `idemcore-refusal/r1\n` with the strict Ed25519 acceptance rules. A refusal without `request_digest` is rejected (`E_REFUSAL_UNBOUND`).

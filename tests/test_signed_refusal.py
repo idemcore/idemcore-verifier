@@ -83,6 +83,30 @@ class SignedRefusalVectors(unittest.TestCase):
         self.assertEqual(amount["request"]["mandate_version"], good["request"]["mandate_version"])
 
     @unittest.skipUnless(HAVE_CRYPTO, "cryptography not installed")
+    def test_field_level_binding_same_amount_changed_payee_or_currency(self):
+        # Same amount, different payee (or currency): suggested by Eshaan Jain (@eshaanjain26) in
+        # https://github.com/ossf/ai-ml-security/issues/66#issuecomment-7980057631
+        good = self.vec("valid-signed-refusal")
+        for vid, changed in (("replay-same-signature-same-amount-changed-payee", "payee"),
+                             ("replay-same-signature-same-amount-changed-currency", "currency")):
+            v = self.vec(vid)
+            with self.subTest(v=vid):
+                self.assertEqual(v["expect"], "reject")
+                self.assertEqual(v["refusal"], good["refusal"])
+                self.assertEqual(v["request"]["amount_minor"], good["request"]["amount_minor"])
+                self.assertEqual(v["request"]["mandate_id"], good["request"]["mandate_id"])
+                self.assertEqual(v["request"]["mandate_version"], good["request"]["mandate_version"])
+                diff = {k for k in set(v["request"]) | set(good["request"])
+                        if v["request"].get(k) != good["request"].get(k)}
+                self.assertEqual(diff, {changed})
+                self.assertNotEqual(hashlib.sha256(S.canonical(v["request"])).hexdigest(),
+                                    v["refusal"]["request_digest"])
+                res = self.check(v)
+                self.assertFalse(res.ok)
+                self.assertEqual(res.signature, "ok")   # the signature is genuine; the binding rejects it
+                self.assertEqual(res.check_codes, ["E_REFUSAL_REQUEST_MISMATCH"])
+
+    @unittest.skipUnless(HAVE_CRYPTO, "cryptography not installed")
     def test_unbound_refusal_signature_is_valid_but_rejected(self):
         v = self.vec("unbound-refusal-missing-request-digest")
         self.assertNotIn("request_digest", v["refusal"])
