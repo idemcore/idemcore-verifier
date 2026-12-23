@@ -317,8 +317,10 @@ adds two negative vectors that keep the payment amount unchanged: `replay-same-s
 payee, different currency). Both reuse the refusal and signature of `valid-signed-refusal` unchanged, and both are
 rejected with `E_REFUSAL_REQUEST_MISMATCH` while the signature itself still verifies, because `request_digest` is the
 SHA-256 of the canonical JSON of the whole refused request. A verifier that bound the amount and the
-mandate but not the other payment fields would accept these two replays. This addition lines up with the same-amount, different-payee vector that
-[B.T (@taheri-h)](https://github.com/taheri-h) is adding to the Prokura pack
+mandate but not the other payment fields would accept these two replays. This addition lines up with the same-amount, different-payee fixture
+(`refusal-mutated-payee.json` and `verify-mutated-payee.json`) that [B.T (@taheri-h)](https://github.com/taheri-h)
+merged into `prokura-verify` `main` under
+[`fixtures/interop/ossf-66-signed-refusal-replay`](https://github.com/prokura-network/prokura-verify/tree/main/fixtures/interop/ossf-66-signed-refusal-replay)
 ([comment](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-7986375408)). This credit records the suggestion
 and does not imply any endorsement.
 
