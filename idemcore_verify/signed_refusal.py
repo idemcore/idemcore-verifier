@@ -36,6 +36,28 @@ Values before hashing (no normalisation is applied):
   RFC 8785 for keys whose characters are all in the Basic Multilingual Plane. Keys containing characters
   outside the BMP would need UTF-16 code unit ordering to match RFC 8785.
 
+Raw JSON text (``check_signed_refusal_json``):
+
+``check_signed_refusal``(refusal, request, ...) works on values that a JSON parser has already turned into
+Python objects, and some differences exist only in the JSON text. ``check_signed_refusal_json``(refusal_text,
+request_text, ...) therefore reads the raw JSON text of the refusal and of the presented request with
+``loads_strict_json`` and then applies the same checks:
+
+* Duplicate object keys, at any nesting depth in objects or arrays, are rejected with
+  ``E_REFUSAL_DUPLICATE_KEY``; no occurrence is picked. Parsers disagree on duplicates (last-wins parsers keep
+  the last value, first-wins parsers the first), so a request that carries ``amount_minor`` twice, 150 then
+  151, could verify against 150 in one implementation and against 151 in another. The error names the JSON
+  path of each repeated key, for example ``request$.amount_minor`` or ``refusal$.meta.items[0].amount_minor``.
+* Number tokens are read by Python's parser: a token with a fraction part or an exponent is a float, so 150.0,
+  1.5e2 and 15e1 are all rejected with ``E_REFUSAL_NON_INTEGER_NUMBER``, even though 1.5e2 and 15e1 have the
+  integral value 150 or 15 and most parsers return them as such.
+* NaN, Infinity and -Infinity are not valid JSON and are rejected with ``E_REFUSAL_INVALID_JSON``, as is any
+  text that is not valid JSON.
+
+A caller that has already parsed the JSON into dicts (for example with ``json.loads``) cannot see duplicate
+keys any more, because the parser has already kept one value. Such callers should pass the original text to
+``check_signed_refusal_json``.
+
 Standard library, except the signature check, which needs the optional ``cryptography`` package, as the
 receipt signature check does. Without a public key the signature is reported as not checked and the
 refusal is never accepted.
@@ -46,7 +68,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional, Tuple, Union
 
 from .ed25519_strict import strict_problem
 from .keys import check_key, decode_b64url, key_id_of
@@ -68,6 +90,8 @@ MAX_SAFE = 2 ** 53 - 1
 
 CHECK_CODES = {
     "E_REFUSAL_NOT_OBJECT": "the refusal or the presented request is not a JSON object",
+    "E_REFUSAL_INVALID_JSON": "the refusal or the presented request text is not valid JSON (including NaN or Infinity)",
+    "E_REFUSAL_DUPLICATE_KEY": "the refusal or the presented request text repeats an object key (no occurrence is picked)",
     "E_REFUSAL_NON_INTEGER_NUMBER": "a JSON number that is not a whole number (canonical JSON allows whole numbers only)",
     "E_REFUSAL_VERSION": "refusal_version is not refusal-draft",
     "E_REFUSAL_MISSING_FIELD": "a required refusal field other than request_digest is missing",
@@ -241,3 +265,94 @@ def check_signed_refusal(refusal: Any, request: Any, jwk: Optional[Mapping[str, 
     res.signature = "ok" if ok else "failed"
     res.ok = not res.errors
     return res
+
+
+class StrictJSONError(ValueError):
+    """The text is not valid JSON (including NaN, Infinity and -Infinity)."""
+
+
+class DuplicateKeyError(ValueError):
+    """The JSON text repeats an object key. ``paths`` lists the JSON path of each repeated key."""
+
+    def __init__(self, paths: List[str]):
+        super().__init__("duplicate object key at " + ", ".join(paths))
+        self.paths = list(paths)
+
+
+class _Pairs:
+    __slots__ = ("items",)
+
+    def __init__(self, items: List[Tuple[str, Any]]):
+        self.items = items
+
+
+def loads_strict_json(text: Union[str, bytes]) -> Any:
+    """Parse JSON text, rejecting duplicate object keys at any depth and the constants NaN, Infinity, -Infinity.
+
+    Number tokens keep Python's reading: a token with a fraction part or an exponent becomes a float, so 150.0,
+    1.5e2 and 15e1 are floats and are rejected later with ``E_REFUSAL_NON_INTEGER_NUMBER``. Raises
+    ``StrictJSONError`` for invalid JSON and ``DuplicateKeyError`` (with the JSON paths, such as
+    ``$.amount_minor``) for repeated keys. ``bytes`` are decoded as UTF-8."""
+    if isinstance(text, (bytes, bytearray)):
+        try:
+            text = bytes(text).decode("utf-8")
+        except UnicodeDecodeError as e:
+            raise StrictJSONError(f"not valid UTF-8: {e}") from None
+
+    def pconst(s: str) -> Any:
+        raise StrictJSONError(f"{s} is not valid JSON")
+
+    try:
+        tree = json.loads(text, object_pairs_hook=_Pairs, parse_float=float, parse_constant=pconst)
+    except StrictJSONError:
+        raise
+    except RecursionError:
+        raise StrictJSONError("JSON nesting is too deep") from None
+    except ValueError as e:
+        raise StrictJSONError(f"not valid JSON: {e}") from None
+
+    dups: List[str] = []
+
+    def build(node: Any, path: str) -> Any:
+        if isinstance(node, _Pairs):
+            out: Dict[str, Any] = {}
+            for k, v in node.items:
+                if k in out and f"{path}.{k}" not in dups:
+                    dups.append(f"{path}.{k}")
+                out[k] = build(v, f"{path}.{k}")
+            return out
+        if isinstance(node, list):
+            return [build(v, f"{path}[{i}]") for i, v in enumerate(node)]
+        return node
+
+    value = build(tree, "$")
+    if dups:
+        raise DuplicateKeyError(sorted(dups))
+    return value
+
+
+def check_signed_refusal_json(refusal_text: Union[str, bytes], request_text: Union[str, bytes],
+                              jwk: Optional[Mapping[str, Any]] = None, *,
+                              expected_reason_code: Optional[str] = None) -> RefusalCheck:
+    """Like ``check_signed_refusal``, from the raw JSON text of the refusal and of the presented request.
+
+    The text is parsed with ``loads_strict_json``: invalid JSON (including NaN and Infinity) is rejected with
+    ``E_REFUSAL_INVALID_JSON``, a repeated object key at any depth with ``E_REFUSAL_DUPLICATE_KEY``, and a
+    number token with a fraction part or an exponent (150.0, 1.5e2, 15e1) with
+    ``E_REFUSAL_NON_INTEGER_NUMBER``. Otherwise the parsed values are checked by ``check_signed_refusal``."""
+    res = RefusalCheck(False)
+    parsed: Dict[str, Any] = {}
+    for label, text in (("refusal", refusal_text), ("request", request_text)):
+        try:
+            parsed[label] = loads_strict_json(text)
+        except DuplicateKeyError as e:
+            for p in e.paths:
+                res.errors.append(f"duplicate object key at {label}{p}: rejected, no occurrence is picked")
+                res.check_codes.append("E_REFUSAL_DUPLICATE_KEY")
+        except StrictJSONError as e:
+            res.errors.append(f"{label} text is not valid JSON: {e}")
+            res.check_codes.append("E_REFUSAL_INVALID_JSON")
+    if res.errors:
+        return res
+    return check_signed_refusal(parsed["refusal"], parsed["request"], jwk,
+                                expected_reason_code=expected_reason_code)

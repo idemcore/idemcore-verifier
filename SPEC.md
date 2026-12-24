@@ -151,3 +151,16 @@ JSON of the refused request: keys sorted, no whitespace, UTF-8, whole numbers on
 
 `tests/vectors/signed_refusal_vectors.json` holds the canonicalisation vectors
 `replay-integral-float-amount`, `replay-string-amount-format` and `replay-payee-unicode-nfd`.
+
+Raw JSON text: `check_signed_refusal` works on values a JSON parser has already produced. Some differences exist
+in the JSON text, so `check_signed_refusal_json(refusal_text, request_text, ...)` reads the raw text of the
+refusal and of the presented request first:
+
+* Duplicate object keys, at any depth, are rejected (`E_REFUSAL_DUPLICATE_KEY`); no occurrence is picked,
+  because last-wins and first-wins parsers would pick different values.
+* A number token with a fraction part or an exponent is a float, so `150.0`, `1.5e2` and `15e1` are rejected
+  (`E_REFUSAL_NON_INTEGER_NUMBER`).
+* `NaN`, `Infinity` and `-Infinity` are rejected as invalid JSON (`E_REFUSAL_INVALID_JSON`).
+
+`tests/vectors/signed_refusal_vectors.json` also holds the raw-token vectors `replay-duplicate-key-amount`
+and `replay-exponent-form-amount`, whose presented request is stored as raw JSON text in `request_json`.

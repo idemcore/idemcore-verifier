@@ -34,7 +34,11 @@ class SignedRefusalVectors(unittest.TestCase):
         return next(v for v in self.doc["vectors"] if v["id"] == vid)
 
     def check(self, v):
-        return S.check_signed_refusal(v["refusal"], v["request"], v.get("public_key", self.doc["public_key"]),
+        key = v.get("public_key", self.doc["public_key"])
+        if "request_json" in v:   # raw-token vectors: the presented request is stored as JSON text
+            return S.check_signed_refusal_json(json.dumps(v["refusal"]), v["request_json"], key,
+                                               expected_reason_code=v.get("expected_reason_code"))
+        return S.check_signed_refusal(v["refusal"], v["request"], key,
                                       expected_reason_code=v.get("expected_reason_code"))
 
     def test_domain_prefix(self):
@@ -237,6 +241,160 @@ class SignedRefusalVectors(unittest.TestCase):
         self.assertIn(b'"payee": "Caf\\u00e9"', rawb)
         self.assertIn(b'"payee": "Cafe\\u0301"', rawb)
         self.assertNotIn(nfc.encode("utf-8"), rawb)
+
+
+    @unittest.skipUnless(HAVE_CRYPTO, "cryptography not installed")
+    def test_raw_token_vectors(self):
+        # Raw-token rows (duplicate keys, exponent form): suggested by Eshaan Jain (@eshaanjain26) in
+        # https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8018170839
+        path = os.path.join(VD, "signed_refusal_vectors.json")
+        with open(path, encoding="utf-8") as fh:
+            raw = fh.read()
+        cases = {
+            "replay-duplicate-key-amount": "E_REFUSAL_DUPLICATE_KEY",
+            "replay-exponent-form-amount": "E_REFUSAL_NON_INTEGER_NUMBER",
+        }
+        for vid, code in cases.items():
+            v = self.vec(vid)
+            with self.subTest(v=vid):
+                self.assertEqual(v["expect"], "reject")
+                self.assertNotIn("request", v)          # stored as raw JSON text, not as a parsed object
+                self.assertIsInstance(v["request_json"], str)
+                self.assertEqual(v["public_key"]["kid"], "ed25519:7340d75c7491a058")
+                # the refusal is genuinely signed for its own refused request, which is accepted
+                base = S.check_signed_refusal(v["refusal"], v["refused_request"], v["public_key"])
+                self.assertTrue(base.ok, base.as_dict())
+                self.assertEqual(base.signature, "ok")
+                self.assertEqual(v["refused_request"]["amount_minor"], 150)
+                base_text = S.check_signed_refusal_json(json.dumps(v["refusal"]), json.dumps(v["refused_request"]),
+                                                        v["public_key"])
+                self.assertTrue(base_text.ok, base_text.as_dict())
+                # same refusal and signature as replay-integral-float-amount
+                self.assertEqual(v["refusal"], self.vec("replay-integral-float-amount")["refusal"])
+                res = self.check(v)
+                self.assertFalse(res.ok, res.as_dict())
+                self.assertEqual(res.check_codes, [code], res.as_dict())
+                self.assertEqual(res.check_codes, v["expected_check_codes"])
+
+        d = self.vec("replay-duplicate-key-amount")
+        text = d["request_json"]
+        self.assertEqual(text.count('"amount_minor"'), 2)
+        self.assertLess(text.index('"amount_minor": 150,'), text.index('"amount_minor": 151,'))
+        # the committed file keeps both occurrences as written (not re-dumped through a parser)
+        self.assertIn('\\"amount_minor\\": 150,\\n  \\"amount_minor\\": 151,', raw)
+        # a last-wins parser keeps 151, a first-wins parser keeps 150: neither is picked, the text is rejected
+        self.assertEqual(json.loads(text)["amount_minor"], 151)
+        first = json.loads(text, object_pairs_hook=lambda kv: dict(reversed(kv)))["amount_minor"]
+        self.assertEqual(first, 150)
+        res = self.check(d)
+        self.assertTrue(any("request$.amount_minor" in e for e in res.errors), res.errors)
+        # the parsed dict API cannot see the duplicate any more (documented limitation)
+        self.assertEqual(S.check_signed_refusal(d["refusal"], json.loads(text), d["public_key"]).check_codes,
+                         ["E_REFUSAL_REQUEST_MISMATCH"])
+
+        e = self.vec("replay-exponent-form-amount")
+        self.assertIn('"amount_minor": 1.5e2,', e["request_json"])
+        self.assertIn('\\"amount_minor\\": 1.5e2,', raw)
+        parsed = json.loads(e["request_json"])
+        self.assertIs(type(parsed["amount_minor"]), float)
+        self.assertEqual(parsed["amount_minor"], 150.0)
+        # 1.5e2 is rejected exactly like the integral float 150.0, through the dict API as well
+        via_dict = S.check_signed_refusal(e["refusal"], parsed, e["public_key"])
+        self.assertEqual(via_dict.check_codes, ["E_REFUSAL_NON_INTEGER_NUMBER"])
+        f = self.vec("replay-integral-float-amount")
+        self.assertEqual(via_dict.check_codes, self.check(f).check_codes)
+
+    @unittest.skipUnless(HAVE_CRYPTO, "cryptography not installed")
+    def test_raw_json_duplicate_keys_rejected_everywhere(self):
+        v = self.vec("replay-integral-float-amount")
+        key = v["public_key"]
+        ref_text = json.dumps(v["refusal"])
+        req_text = json.dumps(v["refused_request"])
+        self.assertTrue(S.check_signed_refusal_json(ref_text, req_text, key).ok)
+        self.assertTrue(S.check_signed_refusal_json(ref_text.encode("utf-8"), req_text.encode("utf-8"), key).ok)
+
+        def with_dup(obj, key_name, first, second):
+            body = json.dumps(obj)[1:-1]
+            one = json.dumps(key_name) + ": " + json.dumps(obj[key_name])
+            assert one in body
+            return "{" + body.replace(one, json.dumps(key_name) + ": " + first + ", " + json.dumps(key_name) + ": " + second, 1) + "}"
+
+        # duplicate key in the refusal itself (mandate_version 3 twice)
+        dup_ref = with_dup(v["refusal"], "mandate_version", "3", "3")
+        res = S.check_signed_refusal_json(dup_ref, req_text, key)
+        self.assertFalse(res.ok)
+        self.assertEqual(res.check_codes, ["E_REFUSAL_DUPLICATE_KEY"])
+        self.assertTrue(any("refusal$.mandate_version" in e for e in res.errors), res.errors)
+
+        # duplicate key nested in an object inside an array of the request
+        nested = dict(v["refused_request"], meta={"items": [{"note": "a"}]})
+        nested_text = json.dumps(nested).replace('{"note": "a"}', '{"note": "a", "note": "b"}')
+        self.assertIn('"note": "a", "note": "b"', nested_text)
+        res = S.check_signed_refusal_json(ref_text, nested_text, key)
+        self.assertFalse(res.ok)
+        self.assertEqual(res.check_codes, ["E_REFUSAL_DUPLICATE_KEY"])
+        self.assertTrue(any("request$.meta.items[0].note" in e for e in res.errors), res.errors)
+
+        # duplicate written with an escape is the same key
+        esc = req_text.replace('"currency": "USD"', '"currency": "USD", "currency": "USD"')
+        self.assertEqual(S.check_signed_refusal_json(ref_text, esc, key).check_codes, ["E_REFUSAL_DUPLICATE_KEY"])
+        esc2 = req_text.replace('"currency": "USD"', '"currency": "USD", "curr\\u0065ncy": "USD"')
+        self.assertEqual(S.check_signed_refusal_json(ref_text, esc2, key).check_codes, ["E_REFUSAL_DUPLICATE_KEY"])
+
+        # duplicates in both documents are both reported
+        res = S.check_signed_refusal_json(dup_ref, self.vec("replay-duplicate-key-amount")["request_json"], key)
+        self.assertEqual(res.check_codes, ["E_REFUSAL_DUPLICATE_KEY", "E_REFUSAL_DUPLICATE_KEY"])
+
+        # three occurrences are reported once
+        three = req_text.replace('"amount_minor": 150', '"amount_minor": 150, "amount_minor": 151, "amount_minor": 152')
+        res = S.check_signed_refusal_json(ref_text, three, key)
+        self.assertEqual(res.check_codes, ["E_REFUSAL_DUPLICATE_KEY"])
+
+    @unittest.skipUnless(HAVE_CRYPTO, "cryptography not installed")
+    def test_raw_json_number_tokens_and_invalid_json(self):
+        v = self.vec("replay-integral-float-amount")
+        key = v["public_key"]
+        ref_text = json.dumps(v["refusal"])
+        req_text = json.dumps(v["refused_request"])
+        for tok in ("150.0", "1.5e2", "1.5E2", "15e1", "2e1", "1.50e2", "150e0"):
+            t = req_text.replace('"amount_minor": 150', '"amount_minor": ' + tok)
+            self.assertNotEqual(t, req_text)
+            with self.subTest(tok=tok):
+                res = S.check_signed_refusal_json(ref_text, t, key)
+                self.assertFalse(res.ok)
+                self.assertEqual(res.check_codes, ["E_REFUSAL_NON_INTEGER_NUMBER"])
+                res2 = S.check_signed_refusal(v["refusal"], json.loads(t), key)
+                self.assertEqual(res2.check_codes, ["E_REFUSAL_NON_INTEGER_NUMBER"])
+        # exponent in the refusal itself
+        t = ref_text.replace('"mandate_version": 3', '"mandate_version": 3e0')
+        self.assertEqual(S.check_signed_refusal_json(t, req_text, key).check_codes, ["E_REFUSAL_NON_INTEGER_NUMBER"])
+        # plain integers, including a negative one and a large exponent-free one, are not floats
+        self.assertIs(type(S.loads_strict_json('{"a": -150, "b": 1}')["a"]), int)
+
+        for bad in ("NaN", "Infinity", "-Infinity", '{"amount_minor": NaN}', "{", "", "[1,]"):
+            with self.subTest(bad=bad):
+                res = S.check_signed_refusal_json(ref_text, bad, key)
+                self.assertFalse(res.ok)
+                self.assertEqual(res.check_codes, ["E_REFUSAL_INVALID_JSON"])
+                res = S.check_signed_refusal_json(bad, req_text, key)
+                self.assertEqual(res.check_codes, ["E_REFUSAL_INVALID_JSON"])
+        res = S.check_signed_refusal_json(ref_text, req_text.replace("150", "Infinity"), key)
+        self.assertEqual(res.check_codes, ["E_REFUSAL_INVALID_JSON"])
+        # a valid JSON document that is not an object is still E_REFUSAL_NOT_OBJECT
+        self.assertEqual(S.check_signed_refusal_json(ref_text, "[]", key).check_codes, ["E_REFUSAL_NOT_OBJECT"])
+        # invalid UTF-8 bytes
+        self.assertEqual(S.check_signed_refusal_json(ref_text, b"\xff", key).check_codes, ["E_REFUSAL_INVALID_JSON"])
+        for code in ("E_REFUSAL_INVALID_JSON", "E_REFUSAL_DUPLICATE_KEY"):
+            self.assertIn(code, S.CHECK_CODES)
+
+        # expected_reason_code is passed through
+        ok = S.check_signed_refusal_json(ref_text, req_text, key, expected_reason_code="AMOUNT_EXCEEDS_LIMIT")
+        self.assertTrue(ok.ok, ok.as_dict())
+        bad = S.check_signed_refusal_json(ref_text, req_text, key, expected_reason_code="OTHER_REASON")
+        self.assertEqual(bad.check_codes, ["E_REFUSAL_REASON_MISMATCH"])
+        # no key fails closed, as for the dict API
+        self.assertEqual(S.check_signed_refusal_json(ref_text, req_text, None).check_codes,
+                         ["E_REFUSAL_SIGNATURE_NOT_CHECKED"])
 
 
 if __name__ == "__main__":
