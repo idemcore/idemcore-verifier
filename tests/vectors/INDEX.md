@@ -377,6 +377,54 @@ refusal and signature, and reuses the refusal, signature and canonicalisation te
 `idemcore_verify/signed_refusal.py` and in `SPEC.md`. This credit records the suggestion and does not imply any
 endorsement.
 
+Canonicalisation and raw-token rows from prokura-verify. [B.T (@taheri-h)](https://github.com/taheri-h) added four
+rows to the Prokura pack in
+[prokura-verify commit `ecd108b`](https://github.com/prokura-network/prokura-verify/commit/ecd108b54449b21b4f4b23f435cfec0a83623231)
+and announced them in
+[ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8031882018). The rows follow the
+canonicalisation and raw-token suggestions by [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) in the same
+thread. The independent cross-check is reported in
+[this reply](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8032676773).
+
+| File in `fixtures/interop/ossf-66-signed-refusal-replay/` | Case | Prokura expected | SHA-256 of the input |
+|---|---|---|---|
+| `refusal-original-nfc-payee.json` | signed `deny`, payee display name NFC `Café` (U+00E9) | verified | `84bc7d5167c65663561c90bb56135106610f3798b69f450a41adf71873dd36b7` |
+| `refusal-mutated-amount-format.json` | amount rewritten from the string `"150.00"` to `"150.0"` | not verified | `c534babb47aa67f9f236a87bfb405bb508acbdabf301f0f5d6032fa6d3669143` |
+| `refusal-mutated-payee-nfd.json` | payee display name rewritten from NFC to NFD (`e` + U+0301) | not verified | `2783d5eb0f2a845dd89fab789b2b1053d543dc99c50035d3d86284c8bfe9d336` |
+| `refusal-duplicate-amount-key.json` | raw JSON writes `intent.amount` twice, `"150.00"` then `"151.00"` | not verified (last-wins parse, then integrity) | `3cb3bd90a4e5e01b0186a769d670316a928cf8537a6cb03838b406cc575de746` |
+
+Both `prokura-verify` engines (TypeScript and Python), built from `ecd108b` and run with the command in the pack README,
+give `verdict: verified` (exit 0) for the NFC payee row and `verdict: not_verified` (exit 1) for the other three rows.
+Each output matches the published `verify-*.json` report.
+
+Mapping from `nachweis/v1` to `refusal-draft`. `idemcore-verifier` does not read `nachweis/v1` bundles: a bundle passed
+directly is rejected with `E_REFUSAL_VERSION`. The request-binding check was therefore run on a mapping of each file:
+`records[0].intent` is the presented request, and the signed refusal is bound to `records[0].intent` of the matching
+original file (`refusal-original.json`, or `refusal-original-nfc-payee.json` for the NFD row). The Prokura intent names
+the mandate `mandateId` and has no `mandate_version`, so the mapping copies `mandateId` to `mandate_id` and adds
+`mandate_version` 1 to the refused and the presented request alike. The refusal is signed with a fresh throwaway key,
+because the Prokura signatures cover a different preimage. The Prokura record hash, record signature and export proof
+are not checked by `idemcore-verifier`. Under this mapping, the canonical digest of the original Prokura intents equals
+the `intentHash` stored in the bundle.
+
+| File | Prokura expected | dict API `check_signed_refusal` | raw text `check_signed_refusal_json` |
+|---|---|---|---|
+| `refusal-original-nfc-payee.json` | verified | accept | accept |
+| `refusal-mutated-amount-format.json` | not verified | reject, `E_REFUSAL_REQUEST_MISMATCH` | reject, `E_REFUSAL_REQUEST_MISMATCH` |
+| `refusal-mutated-payee-nfd.json` | not verified | reject, `E_REFUSAL_REQUEST_MISMATCH` | reject, `E_REFUSAL_REQUEST_MISMATCH` |
+| `refusal-duplicate-amount-key.json` | not verified | reject, `E_REFUSAL_REQUEST_MISMATCH` (last-wins parse keeps `"151.00"`) | reject, `E_REFUSAL_DUPLICATE_KEY` at `request$.amount` |
+
+Duplicate key and parser order. The raw-text entry point rejects the repeated `intent.amount` before any value is
+picked, so its result does not depend on parser order. The dict API sees the value a parser kept: after a last-wins
+parse it rejects the row with `E_REFUSAL_REQUEST_MISMATCH`, but after a first-wins parse the kept amount is `"150.00"`
+and the request binding matches, so the dict API accepts the request. A duplicate whose two values are equal is also
+accepted by the dict API and still rejected by `check_signed_refusal_json` with `E_REFUSAL_DUPLICATE_KEY`. This is the
+documented limit of the dict API (see Raw tokens above); callers that need the duplicate-key check pass the original
+text to `check_signed_refusal_json`. Passed as raw text, the whole bundle is rejected with `E_REFUSAL_DUPLICATE_KEY`
+at `request$.records[0].intent.amount` (`loads_strict_json` reports `$.records[0].intent.amount`).
+
+These credits record the suggestions and do not imply any endorsement.
+
 This cross-project reference follows the signed-refusal replay suggestion by
 [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) in
 [ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-7923255787) and builds on the
