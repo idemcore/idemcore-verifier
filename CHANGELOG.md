@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+* `idemcore_verify/signed_refusal.py`: new raw-JSON entry point `check_signed_refusal_json(refusal_text, request_text, jwk=None, *, expected_reason_code=None)`
+  and strict parser `loads_strict_json`. Duplicate object keys at any depth are rejected with `E_REFUSAL_DUPLICATE_KEY`
+  (no occurrence is picked), number tokens with a fraction part or an exponent (150.0, 1.5e2, 15e1) with
+  `E_REFUSAL_NON_INTEGER_NUMBER`, and invalid JSON including NaN and Infinity with `E_REFUSAL_INVALID_JSON`.
+  `check_signed_refusal` on parsed dicts is unchanged. `tests/vectors/signed_refusal_vectors.json`: two new negative
+  raw-token replay vectors, `replay-duplicate-key-amount` (replay JSON text carries `amount_minor` twice, 150 then 151;
+  rejected with `E_REFUSAL_DUPLICATE_KEY`) and `replay-exponent-form-amount` (replay JSON text writes `amount_minor`
+  as 1.5e2; rejected with `E_REFUSAL_NON_INTEGER_NUMBER`). Their presented request is stored as raw JSON text in
+  `request_json`. `SPEC.md`, `INDEX.md`, `MANIFEST.sha256` and `tests/test_signed_refusal.py` are updated. Thanks to
+  [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) for the
+  [raw-token suggestion](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8018170839).
+
 * `tests/vectors/signed_refusal_vectors.json`: three new negative canonicalisation replay vectors,
 `replay-integral-float-amount` (refused `amount_minor` 150, replay written as the integral JSON float 150.0;
 rejected with `E_REFUSAL_NON_INTEGER_NUMBER`), `replay-string-amount-format` (string amount `"150.00"` in the
