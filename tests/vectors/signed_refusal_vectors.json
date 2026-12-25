@@ -1,6 +1,6 @@
 {
  "description": "Signed refusal binding vectors (draft, for draft-wick-ai-inference-receipt-02). A signed refusal binds mandate_version, request_digest and refusal_reason_code; request_digest is the SHA-256 lowercase hex of the canonical JSON of the refused request. Each vector gives the presented request, the presented refusal, and the expected result. public_key, when absent, is the top-level public_key. Synthetic data only.",
- "suggested_by": "The replay case for signed refusals (same signature, changed payment amount under the same mandate, expected reject) and the binding of mandate_version, request_digest and refusal_reason_code were suggested by Eshaan Jain (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66. The canonicalisation vectors (replay-integral-float-amount, replay-string-amount-format and replay-payee-unicode-nfd) follow the canonicalisation suggestion by Eshaan Jain (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8003751576 and the pre-hash normalisation rules stated by B.T (@taheri-h) in https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8005149369. The raw-token vectors (replay-duplicate-key-amount and replay-exponent-form-amount) follow the raw-token suggestion by Eshaan Jain (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8018170839.",
+ "suggested_by": "The replay case for signed refusals (same signature, changed payment amount under the same mandate, expected reject) and the binding of mandate_version, request_digest and refusal_reason_code were suggested by Eshaan Jain (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66. The canonicalisation vectors (replay-integral-float-amount, replay-string-amount-format and replay-payee-unicode-nfd) follow the canonicalisation suggestion by Eshaan Jain (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8003751576 and the pre-hash normalisation rules stated by B.T (@taheri-h) in https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8005149369. The raw-token vectors (replay-duplicate-key-amount and replay-exponent-form-amount) follow the raw-token suggestion by Eshaan Jain (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8018170839. The Unicode-escape vectors (accept-payee-unicode-escape and replay-duplicate-key-unicode-escape) follow the escape-form boundary raised by Eshaan Jain (@eshaanjain26) in https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8052183891.",
  "signing_domain_prefix": "idemcore-refusal/r1\\n",
  "signing_domain_prefix_hex": "6964656d636f72652d7265667573616c2f72310a",
  "public_key": {
@@ -557,7 +557,69 @@
    "expected_check_codes": [
     "E_REFUSAL_NON_INTEGER_NUMBER"
    ]
+  },
+  {
+   "id": "accept-payee-unicode-escape",
+   "expect": "accept",
+   "description": "Escape form of the same code point. The refused request has payee \"Caf\\u00e9\" in NFC (U+00E9); the same refusal and signature are presented with a request whose JSON text writes the payee with the JSON Unicode escape \"Caf\\u00e9\". Decoding the escape gives the identical string, the same code point sequence U+0043 U+0061 U+0066 U+00E9, so unlike the NFC and NFD pair of replay-payee-unicode-nfd (different code points) the canonical JSON and request_digest are unchanged and the request is accepted. The signed content is the same; the JSON encoding differs. The escape exists in the JSON text, so the presented request is stored as raw text in request_json (checked with check_signed_refusal_json); the same text parsed to a dict is accepted by check_signed_refusal. The same request written with the literal character U+00E9 is accepted as well. The refused request itself is accepted with this refusal (see refused_request). Reuses the refusal, signature and canonicalisation test key of replay-payee-unicode-nfd.",
+   "refused_request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "Caf\u00e9",
+    "amount_minor": 150,
+    "currency": "USD"
+   },
+   "request_json": "{\n  \"mandate_id\": \"mandate_0000000000000001\",\n  \"mandate_version\": 3,\n  \"request_id\": \"pay_0000000000000001\",\n  \"payee\": \"Caf\\u00e9\",\n  \"amount_minor\": 150,\n  \"currency\": \"USD\"\n}",
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "37b82cf3e400acd26bd5da5208476251da91df23b42fd4d4d639cd3f1763cdcd",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:7340d75c7491a058",
+    "signature": "rmBuhsQBK4DaAwoQrRM8E2ZGgyZ5uQpPASwaiwvVrti_4-4WDF2KIR6MF2kRvcFSoDkEX2aTqyHO0ehm2E-2CA"
+   },
+   "public_key": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "87F0PZ0YfpyVzDmNdfkPeBwDoAiYCNGmCXf4ZNKl6ns",
+    "kid": "ed25519:7340d75c7491a058"
+   },
+   "expected_check_codes": []
+  },
+  {
+   "id": "replay-duplicate-key-unicode-escape",
+   "expect": "reject",
+   "description": "Raw token, duplicate object key written with a Unicode escape. The refused request carries payee \"Caf\\u00e9\" once; the same refusal and signature are presented with a request whose JSON text carries the payee twice, once as the key \"payee\" and once as the key \"pay\\u0065e\", with the same value both times. JSON decodes \"pay\\u0065e\" to \"payee\", so the two keys are the same key, and the request is rejected outright with E_REFUSAL_DUPLICATE_KEY; no occurrence is picked. Because both values are equal, a parser that keeps either occurrence produces the refused request itself, so the parsed dict API check_signed_refusal accepts it: the duplicate can be seen in the JSON text. The presented request is stored as raw text in request_json (checked with check_signed_refusal_json). The refused request itself is accepted with this refusal (see refused_request). Reuses the refusal, signature and canonicalisation test key of replay-payee-unicode-nfd.",
+   "refused_request": {
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_id": "pay_0000000000000001",
+    "payee": "Caf\u00e9",
+    "amount_minor": 150,
+    "currency": "USD"
+   },
+   "request_json": "{\n  \"mandate_id\": \"mandate_0000000000000001\",\n  \"mandate_version\": 3,\n  \"request_id\": \"pay_0000000000000001\",\n  \"payee\": \"Caf\\u00e9\",\n  \"pay\\u0065e\": \"Caf\\u00e9\",\n  \"amount_minor\": 150,\n  \"currency\": \"USD\"\n}",
+   "refusal": {
+    "refusal_version": "refusal-draft",
+    "mandate_id": "mandate_0000000000000001",
+    "mandate_version": 3,
+    "request_digest": "37b82cf3e400acd26bd5da5208476251da91df23b42fd4d4d639cd3f1763cdcd",
+    "refusal_reason_code": "AMOUNT_EXCEEDS_LIMIT",
+    "key_id": "ed25519:7340d75c7491a058",
+    "signature": "rmBuhsQBK4DaAwoQrRM8E2ZGgyZ5uQpPASwaiwvVrti_4-4WDF2KIR6MF2kRvcFSoDkEX2aTqyHO0ehm2E-2CA"
+   },
+   "public_key": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "87F0PZ0YfpyVzDmNdfkPeBwDoAiYCNGmCXf4ZNKl6ns",
+    "kid": "ed25519:7340d75c7491a058"
+   },
+   "expected_check_codes": [
+    "E_REFUSAL_DUPLICATE_KEY"
+   ]
   }
  ],
- "canonicalisation_public_key_note": "replay-integral-float-amount, replay-string-amount-format, replay-payee-unicode-nfd, replay-duplicate-key-amount and replay-exponent-form-amount carry their own public_key, the canonicalisation test key ed25519:7340d75c7491a058. It is a throwaway Ed25519 key; only the public half is stored, the private half was discarded after signing. The top-level public_key and all earlier vectors are unchanged."
+ "canonicalisation_public_key_note": "replay-integral-float-amount, replay-string-amount-format, replay-payee-unicode-nfd, replay-duplicate-key-amount, replay-exponent-form-amount, accept-payee-unicode-escape and replay-duplicate-key-unicode-escape carry their own public_key, the canonicalisation test key ed25519:7340d75c7491a058. It is a throwaway Ed25519 key; only the public half is stored, the private half was discarded after signing. The top-level public_key and all earlier vectors are unchanged."
 }

@@ -397,5 +397,87 @@ class SignedRefusalVectors(unittest.TestCase):
                          ["E_REFUSAL_SIGNATURE_NOT_CHECKED"])
 
 
+    @unittest.skipUnless(HAVE_CRYPTO, "cryptography not installed")
+    def test_unicode_escape_vectors(self):
+        # Escape form of the same code point: raised by Eshaan Jain (@eshaanjain26) in
+        # https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8052183891
+        path = os.path.join(VD, "signed_refusal_vectors.json")
+        with open(path, "rb") as fh:
+            rawb = fh.read()
+        nfd = self.vec("replay-payee-unicode-nfd")
+
+        # Boundary 1: the payee written with the JSON escape \u00e9 is the same string and is accepted
+        a = self.vec("accept-payee-unicode-escape")
+        self.assertEqual(a["expect"], "accept")
+        self.assertNotIn("request", a)              # stored as raw JSON text, not as a parsed object
+        self.assertIsInstance(a["request_json"], str)
+        self.assertEqual(a["refusal"], nfd["refusal"])
+        self.assertEqual(a["refused_request"], nfd["refused_request"])
+        self.assertEqual(a["public_key"]["kid"], "ed25519:7340d75c7491a058")
+        base = S.check_signed_refusal(a["refusal"], a["refused_request"], a["public_key"])
+        self.assertTrue(base.ok, base.as_dict())
+        text = a["request_json"]
+        self.assertIn('"payee": "Caf\\u00e9"', text)          # the escape, as six characters
+        self.assertNotIn("Caf\u00e9", text)                  # not the literal character
+        # the committed file keeps the escape inside request_json (doubled backslash in the file bytes)
+        block = rawb[rawb.index(b'"id": "accept-payee-unicode-escape"'):rawb.index(b'"id": "replay-duplicate-key-unicode-escape"')]
+        self.assertIn(b'\\"payee\\": \\"Caf\\\\u00e9\\"', block)
+        decoded = S.loads_strict_json(text)
+        self.assertEqual([ord(c) for c in decoded["payee"]], [0x43, 0x61, 0x66, 0xE9])
+        self.assertEqual(decoded, a["refused_request"])
+        self.assertEqual(S.canonical(decoded), S.canonical(a["refused_request"]))
+        # unlike NFC vs NFD, which are different code point sequences
+        self.assertNotEqual(nfd["request"]["payee"], nfd["refused_request"]["payee"])
+        res = self.check(a)                                   # raw-text entry point
+        self.assertTrue(res.ok, res.as_dict())
+        self.assertEqual(res.check_codes, [])
+        self.assertEqual(res.signature, "ok")
+        via_dict = S.check_signed_refusal(a["refusal"], decoded, a["public_key"])
+        self.assertTrue(via_dict.ok, via_dict.as_dict())
+        # the same request written with the literal character U+00E9 is accepted as well
+        literal = text.replace('"Caf\\u00e9"', '"Caf\u00e9"')
+        self.assertNotEqual(literal, text)
+        self.assertIn("Caf\u00e9", literal)
+        self.assertEqual(S.loads_strict_json(literal), decoded)
+        lit = S.check_signed_refusal_json(json.dumps(a["refusal"]), literal.encode("utf-8"), a["public_key"])
+        self.assertTrue(lit.ok, lit.as_dict())
+        # the NFD spelling stays rejected, escape or not: the escape form is not a normalisation
+        nfd_text = text.replace('"Caf\\u00e9"', '"Cafe\\u0301"')
+        self.assertEqual(S.check_signed_refusal_json(json.dumps(a["refusal"]), nfd_text, a["public_key"]).check_codes,
+                         ["E_REFUSAL_REQUEST_MISMATCH"])
+
+        # Boundary 2: a duplicate key whose second copy is written with a \u escape is the same key
+        b = self.vec("replay-duplicate-key-unicode-escape")
+        self.assertEqual(b["expect"], "reject")
+        self.assertNotIn("request", b)
+        self.assertEqual(b["refusal"], nfd["refusal"])
+        self.assertEqual(b["refused_request"], nfd["refused_request"])
+        dtext = b["request_json"]
+        self.assertIn('"payee": "Caf\\u00e9"', dtext)
+        self.assertIn('"pay\\u0065e": "Caf\\u00e9"', dtext)
+        self.assertEqual(json.loads('"pay\\u0065e"'), "payee")
+        block = rawb[rawb.index(b'"id": "replay-duplicate-key-unicode-escape"'):]
+        self.assertIn(b'\\"pay\\\\u0065e\\": \\"Caf\\\\u00e9\\"', block)
+        res = self.check(b)
+        self.assertFalse(res.ok, res.as_dict())
+        self.assertEqual(res.check_codes, ["E_REFUSAL_DUPLICATE_KEY"])
+        self.assertEqual(res.check_codes, b["expected_check_codes"])
+        self.assertTrue(any("request$.payee" in e for e in res.errors), res.errors)
+        with self.assertRaises(S.DuplicateKeyError) as cm:
+            S.loads_strict_json(dtext)
+        self.assertEqual(cm.exception.paths, ["$.payee"])
+        # both values are equal, so a parser that keeps either occurrence yields the refused request,
+        # and the parsed dict API accepts it (documented limitation of the dict API)
+        self.assertEqual(json.loads(dtext), b["refused_request"])
+        first = json.loads(dtext, object_pairs_hook=lambda kv: dict(reversed(kv)))
+        self.assertEqual(first, b["refused_request"])
+        self.assertTrue(S.check_signed_refusal(b["refusal"], json.loads(dtext), b["public_key"]).ok)
+        # the same duplicate with the escape on the first copy is rejected too
+        swapped = dtext.replace('"payee": "Caf\\u00e9",\n  "pay\\u0065e"', '"pay\\u0065e": "Caf\\u00e9",\n  "payee"')
+        self.assertNotEqual(swapped, dtext)
+        self.assertEqual(S.check_signed_refusal_json(json.dumps(b["refusal"]), swapped, b["public_key"]).check_codes,
+                         ["E_REFUSAL_DUPLICATE_KEY"])
+
+
 if __name__ == "__main__":
     unittest.main()

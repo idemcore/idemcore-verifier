@@ -102,8 +102,8 @@ Without `--key`, `receipt` fails closed (exit 1). `--structural-only` checks the
 | `r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json` | receipt, negative | r6_draft_receipt under the identity public key encoded with y = p + 1 (sign bit 1) with a zero-secret forgery; accepted by the bare library check before the strict checks | `receipt tests/vectors/r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_strict_ed25519_noncanonical_key_y_plus_p_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `bc29a4fb4f6af40b43b9c44432c63ae76e750fdb35fd8e841a3900ba58ecf74c` |
 | `r6_draft_strict_ed25519_noncanonical_key_y_plus_p_key.jwk.json` | public key | public key for r6_draft_negative_strict_ed25519_noncanonical_key_y_plus_p.json (small-order or non-canonical Ed25519 encoding, used only as a negative vector) | - | - | - | no | - | `d2144bace298b32aabf7ebf257f0ae69cd88cb50d18b28caf9aa2c0eaa646d4c` |
 | `r6_draft_negative_strict_ed25519_small_order_r.json` | receipt, negative | r6_draft_receipt with the test key and a signature whose R is the identity and S = 0 | `receipt tests/vectors/r6_draft_negative_strict_ed25519_small_order_r.json tests/vectors/r6_draft.log --key tests/vectors/r6_draft_test_key.jwk.json` | 1 | `signature does not verify` | yes | `E_SIGNATURE_INVALID` | `0b530db784556fb89f5da39cc3b159cfff059cc6a586c1a26e1d4556f02ed28a` |
-| `signed_refusal_vectors.json` | signed refusal vectors | signed refusal binding vectors for draft-wick-ai-inference-receipt-02 (valid signed refusal; same signature replayed against a changed payment amount, the same amount with a changed payee or currency, a changed mandate_version or a changed refusal_reason_code; unbound refusal without request_digest; small-order or non-canonical Ed25519 key or R; receipt domain prefix; floating-point amount; canonicalisation replays: integral float 150.0, string amount `"150.0"` vs `"150.00"`, NFC vs NFD payee; raw-token replays: duplicate key `amount_minor` 150 then 151, exponent form 1.5e2); checked by tests/test_signed_refusal.py, not by a command | - | - | - | no | - | `a9505b146c422e8ae2e842b732553fd8406a6328bbe30b50ab88513fdcb023d0` |
-| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `2a8fd1b2ae70586c051304556abb07486bb6d48ecc7318df0ffbd57141b66df8` |
+| `signed_refusal_vectors.json` | signed refusal vectors | signed refusal binding vectors for draft-wick-ai-inference-receipt-02 (valid signed refusal; same signature replayed against a changed payment amount, the same amount with a changed payee or currency, a changed mandate_version or a changed refusal_reason_code; unbound refusal without request_digest; small-order or non-canonical Ed25519 key or R; receipt domain prefix; floating-point amount; canonicalisation replays: integral float 150.0, string amount `"150.0"` vs `"150.00"`, NFC vs NFD payee; raw-token replays: duplicate key `amount_minor` 150 then 151, exponent form 1.5e2; Unicode-escape rows: payee `"Caf\u00e9"` accepted, duplicate key `payee` / `pay\u0065e` rejected); checked by tests/test_signed_refusal.py, not by a command | - | - | - | no | - | `0c59c890c879f8bd5f52f56e037e537cc0eb2779f878aa950d2003b5f2466ddc` |
+| `MANIFEST.sha256` | manifest | SHA-256 of every vector file in this directory (not INDEX.md or itself) | - | - | - | no | - | `55a07a4c0ca8c62c4ece705e81fe45f8f396f98ebe38b6e56b69fdb4fc044e34` |
 
 ## Other public receipt vectors
 
@@ -258,7 +258,7 @@ above. The refusal domain prefix differs from the receipt prefix `idemcore-recei
 `request_digest` from the presented request and requires it, and `mandate_version`, to match the refusal. Without a
 public key the check fails closed.
 
-`signed_refusal_vectors.json` holds 19 vectors, each with the presented request, the presented refusal and the
+`signed_refusal_vectors.json` holds 21 vectors, each with the presented request, the presented refusal and the
 expected result and check codes:
 
 | Vector | Expected | Check codes |
@@ -282,6 +282,8 @@ expected result and check codes:
 | `replay-payee-unicode-nfd` (payee `"Caf\u00e9"` in NFC in the refused request, `"Cafe\u0301"` in NFD in the replay) | reject | `E_REFUSAL_REQUEST_MISMATCH` |
 | `replay-duplicate-key-amount` (refused `amount_minor` 150, replay JSON text carries `amount_minor` twice, 150 then 151) | reject | `E_REFUSAL_DUPLICATE_KEY` |
 | `replay-exponent-form-amount` (refused `amount_minor` 150, replay JSON text writes `amount_minor` as 1.5e2) | reject | `E_REFUSAL_NON_INTEGER_NUMBER` |
+| `accept-payee-unicode-escape` (payee `"Caf\u00e9"` in NFC in the refused request, presented JSON text writes the same payee with the JSON Unicode escape `\u00e9`) | accept | - |
+| `replay-duplicate-key-unicode-escape` (payee `"Caf\u00e9"` in the refused request, presented JSON text carries the key `payee` and the key `pay\u0065e`, same value) | reject | `E_REFUSAL_DUPLICATE_KEY` |
 
 The file also gives the canonical request bytes (hex), the `request_digest`, and the signing preimage (hex), so an
 independent implementation can compare directly. `tests/test_signed_refusal.py` checks every vector. This binding
@@ -376,6 +378,27 @@ refusal and signature, and reuses the refusal, signature and canonicalisation te
 `replay-integral-float-amount`. The raw-token rules are stated in the module docstring of
 `idemcore_verify/signed_refusal.py` and in `SPEC.md`. This credit records the suggestion and does not imply any
 endorsement.
+
+Unicode escapes. Following the escape-form boundary raised by [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) in
+[ossf/ai-ml-security#66](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8052183891),
+`signed_refusal_vectors.json` adds two Unicode-escape rows:
+
+- `accept-payee-unicode-escape`: the refused request has payee `"Caf\u00e9"` in NFC (U+00E9); the presented
+  request's JSON text writes the same payee with the JSON Unicode escape `"Caf\u00e9"`. Decoding the escape gives
+  the identical string, the same code point sequence, unlike the NFC and NFD pair of `replay-payee-unicode-nfd`,
+  which are different code points. The canonical JSON and `request_digest` are unchanged, so the request is
+  accepted by the raw-text entry point `check_signed_refusal_json` and by the dict API `check_signed_refusal`.
+- `replay-duplicate-key-unicode-escape`: the presented request's JSON text carries the payee twice, as the key
+  `payee` and as the key `pay\u0065e`, with the same value. JSON decodes `pay\u0065e` to `payee`, so the keys are
+  the same key and the raw-text entry point rejects the request with `E_REFUSAL_DUPLICATE_KEY`. Both values are
+  equal, so a parser that keeps either occurrence yields the refused request and the dict API accepts it; the
+  duplicate can be seen in the JSON text.
+
+In both rows the escape exists in the JSON text, so the presented request is stored as raw JSON text in
+`request_json` and is checked with `check_signed_refusal_json`. Each row records its `refused_request`, which is
+accepted with the same refusal, and reuses the refusal, signature and canonicalisation test key of
+`replay-payee-unicode-nfd`. The verifier code is unchanged. This credit records the suggestion and does not imply
+any endorsement.
 
 Canonicalisation and raw-token rows from prokura-verify. [B.T (@taheri-h)](https://github.com/taheri-h) added four
 rows to the Prokura pack in
