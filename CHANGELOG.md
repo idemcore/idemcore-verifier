@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+* `tests/vectors/signed_refusal_vectors.json`: two new Unicode-escape rows, `accept-payee-unicode-escape`
+  (the presented request's JSON text writes the NFC payee with the JSON Unicode escape `\u00e9` for U+00E9;
+  accepted, because decoding the escape gives the identical string) and `replay-duplicate-key-unicode-escape`
+  (the presented request's JSON text carries the key `payee` and the key `pay\u0065e` with the same value;
+  rejected with `E_REFUSAL_DUPLICATE_KEY` by `check_signed_refusal_json`). Both store the presented request as raw
+  JSON text in `request_json` and reuse the refusal, signature and canonicalisation test key of
+  `replay-payee-unicode-nfd`. The verifier code is unchanged. `INDEX.md`, `MANIFEST.sha256` and
+  `tests/test_signed_refusal.py` are updated. Thanks to [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) for the
+  [escape-form boundary](https://github.com/ossf/ai-ml-security/issues/66#issuecomment-8052183891).
+
 * `idemcore_verify/signed_refusal.py`: new raw-JSON entry point `check_signed_refusal_json(refusal_text, request_text, jwk=None, *, expected_reason_code=None)`
   and strict parser `loads_strict_json`. Duplicate object keys at any depth are rejected with `E_REFUSAL_DUPLICATE_KEY`
   (no occurrence is picked), number tokens with a fraction part or an exponent (150.0, 1.5e2, 15e1) with
