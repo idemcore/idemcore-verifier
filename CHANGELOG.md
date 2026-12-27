@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* `receipt` (r6-draft): receipts from vision and OCR models carry the optional SHA-256 fields
+  `input_commitment_sha256`, `output_commitment_sha256` and `output_tokens_sha256`. They are accepted when
+  present (with or without `--experimental-r6`) and must be 64 lowercase hex digits; fields the schema does not
+  define are still rejected. Their `attachments` entries may also carry the image metadata `id`, `bytes`,
+  `mime`, `width`, `height`, `uploaded_at` and `exif`, which is checked when present. Text receipts and
+  attachments with exactly `name` and `sha256` are checked as before. Regression test:
+  `tests/test_vlm_receipt.py` with two real image receipts and their logs in `tests/fixtures/`.
+
 * `tests/vectors/signed_refusal_vectors.json`: two new Unicode-escape rows, `accept-payee-unicode-escape`
   (the presented request's JSON text writes the NFC payee with the JSON Unicode escape `\u00e9` for U+00E9;
   accepted, because decoding the escape gives the identical string) and `replay-duplicate-key-unicode-escape`

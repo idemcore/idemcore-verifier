@@ -45,10 +45,16 @@ R6_DRAFT: Dict[str, Any] = {
         "params_hash": str, "variant": int, "decoding": str, "prompt_tokens": int, "output_tokens": int,
         "output_token_hash": str, "log_format": str, "log_chain": str, "log_ref": str, "key_id": str, "signature": str,
     },
-    "optional": {"finish_reason": str, "request_id": str, "output_text_hash": str},
+    "optional": {"finish_reason": str, "request_id": str, "output_text_hash": str,
+                 # multimodal (vision and OCR) receipts: optional SHA-256 commitments, each present or absent on its own
+                 "input_commitment_sha256": str, "output_commitment_sha256": str, "output_tokens_sha256": str},
     "optional_lists": ("attachments",),
     "hash_fields": ("weights_hash", "prompt_hash", "params_hash", "output_token_hash", "log_chain"),
-    "optional_hash_fields": ("output_text_hash",),
+    "optional_hash_fields": ("output_text_hash", "input_commitment_sha256", "output_commitment_sha256",
+                             "output_tokens_sha256"),
+    # r6-draft attachment entries: name and sha256, plus the image metadata signed with vision and OCR receipts
+    "attachment_meta": ("id", "bytes", "mime", "width", "height", "uploaded_at", "exif"),
+    "attachment_mimes": ("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"),
     "int_fields": ("variant", "prompt_tokens", "output_tokens"),
     "nonempty_fields": ("receipt_id", "model_id", "engine_build", "engine_version"),   # empty: T-4
     "signing_domain": b"idemcore-receipt/r1\n",
@@ -281,9 +287,51 @@ def check_receipt_format(r: Any, *, experimental: bool = False, warnings: Option
     if r["variant"] < 0:
         warns.append(transition_warning("T-5", "variant is negative"))
     for i, a in enumerate(r.get("attachments", [])):
-        if (not isinstance(a, dict) or set(a) != {"name", "sha256"} or not isinstance(a["name"], str)
-                or not isinstance(a["sha256"], str) or not _HEX64.fullmatch(a["sha256"])):
-            errs.append(f"attachments[{i}] must be an object with name (string) and sha256 (64 lowercase hex)")
+        errs.extend(_attachment_errors(i, a))
+    return errs
+
+
+_ATT_ID = re.compile(r"^att_[0-9a-f]{24}$")
+_ATT_UPLOADED = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,6})?Z", re.ASCII)
+
+
+def _attachment_errors(i: int, a: Any) -> List[str]:
+    """Errors of one attachments entry. Text receipts carry exactly name and sha256; vision and OCR receipts
+    may also carry the image metadata id, bytes, mime, width, height, uploaded_at and exif."""
+    at = f"attachments[{i}]"
+    base = f"{at} must be an object with name (string) and sha256 (64 lowercase hex)"
+    if not isinstance(a, dict) or "name" not in a or "sha256" not in a:
+        return [base]
+    meta = R6_DRAFT["attachment_meta"]
+    if any(k not in ("name", "sha256") and k not in meta for k in a):
+        return [base + ", plus the image fields " + ", ".join(meta)]
+    if set(a) == {"name", "sha256"} and (not isinstance(a["name"], str) or not isinstance(a["sha256"], str)
+                                         or not _HEX64.fullmatch(a["sha256"])):
+        return [base]   # unchanged message for text attachments
+    errs: List[str] = []
+    if not isinstance(a["name"], str):
+        errs.append(f"{at}.name must be a string")
+    if not isinstance(a["sha256"], str) or not _HEX64.fullmatch(a["sha256"]):
+        errs.append(f"{at}.sha256 must be 64 lowercase hex")
+    if "id" in a and (not isinstance(a["id"], str) or not _ATT_ID.fullmatch(a["id"])):
+        errs.append(f"{at}.id must be att_ followed by 24 lowercase hex")
+    for k in ("bytes", "width", "height"):
+        if k in a and (not isinstance(a[k], int) or isinstance(a[k], bool) or a[k] < 1 or a[k] > MAX_SAFE):
+            errs.append(f"{at}.{k} must be a positive integer")
+    if "mime" in a and (not isinstance(a["mime"], str) or a["mime"] not in R6_DRAFT["attachment_mimes"]):
+        errs.append(f"{at}.mime is not a supported image format")
+    if "uploaded_at" in a and (not isinstance(a["uploaded_at"], str) or not _ATT_UPLOADED.fullmatch(a["uploaded_at"])):
+        errs.append(f"{at}.uploaded_at must be RFC 3339 UTC (Z)")
+    if "exif" in a:
+        e = a["exif"]
+        if not isinstance(e, dict) or not e:
+            errs.append(f"{at}.exif must be a non-empty object")
+        else:
+            for k, x in e.items():
+                if k not in ("datetime_original", "make", "model"):
+                    errs.append(f"{at}.exif: unknown field {k}")
+                elif not isinstance(x, str) or not x or len(x) > 64:
+                    errs.append(f"{at}.exif.{k} must be a string (max 64)")
     return errs
 
 
