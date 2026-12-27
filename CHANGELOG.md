@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.2 (2026-12-27)
+
 * `receipt` (r6-draft): receipts from vision and OCR models carry the optional SHA-256 fields
   `input_commitment_sha256`, `output_commitment_sha256` and `output_tokens_sha256`. They are accepted when
   present (with or without `--experimental-r6`) and must be 64 lowercase hex digits; fields the schema does not
