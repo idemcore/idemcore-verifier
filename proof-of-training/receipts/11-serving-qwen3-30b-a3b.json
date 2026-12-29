@@ -1,0 +1,44 @@
+{
+ "commitments": {},
+ "comparison": "identical",
+ "date": "2026-12-29",
+ "format": "idemcore-pot-public-receipt/v1",
+ "id": "serving-qwen3-30b-a3b",
+ "model": {
+  "active_params": "3.3B",
+  "kind": "mixture-of-experts",
+  "name": "Qwen3-30B-A3B",
+  "total_params": "30.5B"
+ },
+ "receipt_sha256": "b614a5f8292a0baeb5466238785e48160c1e2d67005e01a581d5050db3ac0351",
+ "results": {
+  "output_changed_after_hot_swap": true,
+  "repeated_requests_adapted": "3/3",
+  "repeated_requests_base": "3/3",
+  "streamed_equals_nonstreamed": true
+ },
+ "runs": [
+  {
+   "chip": "AMD Instinct MI300X",
+   "digests": {
+    "adapted_output_sha256": "6d22e26b8691aedda3d4781869b078ad9fb69ab2c6f08da2e3c7721ba6573fce",
+    "adapter_sha256": "ff5c64b2ce201492e7b38f82c8c7dc41b99013c98781667d17966aac234af629",
+    "base_output_sha256": "b74d9a9de9e3bbd235eb1162570207df138fcd0f56fbc36c82e9fec63ae5c52d"
+   },
+   "run": "amd"
+  },
+  {
+   "chip": "NVIDIA L40S",
+   "digests": {
+    "adapted_output_sha256": "6d22e26b8691aedda3d4781869b078ad9fb69ab2c6f08da2e3c7721ba6573fce",
+    "adapter_sha256": "ff5c64b2ce201492e7b38f82c8c7dc41b99013c98781667d17966aac234af629",
+    "base_output_sha256": "b74d9a9de9e3bbd235eb1162570207df138fcd0f56fbc36c82e9fec63ae5c52d"
+   },
+   "run": "nvidia"
+  }
+ ],
+ "scope": "Functional checks on a test server using the LoRA workload's base model, not the compressed models and not production traffic.",
+ "tier": "serving",
+ "verdict": "PASS",
+ "workload": "deterministic-serving"
+}

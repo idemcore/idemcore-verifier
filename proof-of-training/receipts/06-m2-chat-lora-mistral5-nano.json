@@ -1,0 +1,33 @@
+{
+ "commitments": {
+  "dataset_merkle_root": "08faa74f5989453346681be4dd70ce577566968bc38dd097183cfc8a3ca69a86"
+ },
+ "comparison": "single-device",
+ "date": "2026-12-29",
+ "format": "idemcore-pot-public-receipt/v1",
+ "id": "m2-chat-lora-mistral5-nano",
+ "model": {
+  "active_params": "6.7B",
+  "kind": "mixture-of-experts",
+  "name": "Mistral 5 Nano",
+  "release": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+  "total_params": "95.2B"
+ },
+ "receipt_sha256": "e2d945f4222e3c4fa4f7f0679fd51dd65e57364b619dd29760df4829a4e31e1a",
+ "runs": [
+  {
+   "chip": "AMD Instinct MI300X",
+   "digests": {
+    "adapter_resumed_step20_sha256": "31c2413c3fcd1e6abd80aec4146513611c5b6ad57d638a82e25f93277836316b",
+    "adapter_seq1024_sha256": "af1776c64b920183c33cad9fe350cb895a590f00f22ea1d43cf45728ebc7d016",
+    "adapter_seq2048_sha256": "762f88cd8bafe5fd96e00c16ec0df92c660f1611224e967bdeb8e602cb852e34",
+    "adapter_step20_sha256": "31c2413c3fcd1e6abd80aec4146513611c5b6ad57d638a82e25f93277836316b"
+   },
+   "run": "amd"
+  }
+ ],
+ "scope": "20-step chat fine-tuning; resume after 10 steps in a new process; 3-step runs at 1024 and 2048 tokens. Single device; no cross-vendor comparison.",
+ "tier": "M2",
+ "verdict": "PASS",
+ "workload": "deterministic-lora"
+}

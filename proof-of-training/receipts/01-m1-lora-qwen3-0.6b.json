@@ -1,0 +1,64 @@
+{
+ "commitments": {
+  "dataset_merkle_root": "d625dd3db58e563decda07a17834e4e3c7c4a2083759e60f94a34dc56fb1268d"
+ },
+ "comparison": "identical",
+ "date": "2026-12-28",
+ "format": "idemcore-pot-public-receipt/v1",
+ "id": "m1-lora-qwen3-0.6b",
+ "model": {
+  "kind": "dense",
+  "name": "Qwen3-0.6B"
+ },
+ "receipt_sha256": "4ca53e99daa8ba6b88697172123c8e2f5aace0d88ee6da1819cd5065798af7de",
+ "results": {
+  "identical_runs_step20": "6/6",
+  "original_receipt_check": "PASS",
+  "original_tamper_test": "rejected",
+  "training_examples": 16
+ },
+ "runs": [
+  {
+   "chip": "AMD Instinct MI300X",
+   "digests": {
+    "adapter_step20_sha256": "2f01572d6708670b13b8833d639ead16401dc3524ed5b22de5dd43d88214121c"
+   },
+   "run": "amd"
+  },
+  {
+   "chip": "NVIDIA L40S",
+   "digests": {
+    "adapter_step20_sha256": "2f01572d6708670b13b8833d639ead16401dc3524ed5b22de5dd43d88214121c"
+   },
+   "run": "nvidia"
+  }
+ ],
+ "scope": "Short reproducibility runs on 16 training examples. Not a measure of fine-tuning quality.",
+ "sequences": {
+  "adapter_step20_sha256": [
+   "f71bcebdbf08422f36135a6e72d5e35d79c663fa7ca33d27f85308a8b180aa93",
+   "4b502f4dda0294c443313ee5b890c3b70f99b971ea4c7c66b6b3ab745e6443bd",
+   "01bb777eb46b350ad0e15c7fdcb8cbf90bf661cbfda366f24dea0c10945ddd22",
+   "733f560a28c2f807c412e220b8f73e101daa3e467c2a35be4e3ae0ac341c3f3f",
+   "1f2c7a2c33f8d597afb9a85362d2d8f3628361a415535a0f80dfcb0826e6134c",
+   "8f838516ae532e6750b7f461fbf01f69f044cf0515521adf216f6f9655021609",
+   "d5be3f935c6caee56221e2ee454ddb4b97cd9ca88e42974f7e97755b59980ee5",
+   "077b8920741f2ce86fe818bdb0794a8ba7fdd3851a3347ef3ea68d5518b3ff00",
+   "ce2f54bca9a682ce0bb0dfde4211586af35a61c3d279bad73708d12134dd96b7",
+   "094360a3b77e14f0fffac4ea47cc2f1d038a8a502721278c9bead9e4b28096cc",
+   "27d839566916a8a32c0f20a6e22cbb5d64e95dc0aad30f454d8fc467dd0e7eec",
+   "83032045ccc5f090bf7d797a3f0a3120ad651d8d89a4fbd916dfe1adc4860a51",
+   "029f68ffacbfa61575702dbfc502a5625fa71f309d8ef230248963e200593888",
+   "bc7440ba4024ec5af22e49fa50ecbd711dcdf09db9362f3bfc6be7c1ca6e4097",
+   "72d98ed589db7300b77bf4c64d0d76d123478f4f883fd2c8e5849c002210902d",
+   "ca68a83f66b9ffd0b00bf0ee10c032fecc4197256da433063aaff7a6914fa23c",
+   "598e8e48ec0bd2b3d96a063279854045e8223bc7f32420f7c482b155f916ca1e",
+   "9361c82c44c8ee6badc17fc3dcb1959ea089a26ee73b7acb9624bf4c0f4cc4ef",
+   "c19d7de5054acc5ca098a2bfbed2a59a2089342c414eb8dc3db63ca6b21ee80e",
+   "2f01572d6708670b13b8833d639ead16401dc3524ed5b22de5dd43d88214121c"
+  ]
+ },
+ "tier": "M1",
+ "verdict": "PASS",
+ "workload": "deterministic-lora"
+}

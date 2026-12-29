@@ -1,0 +1,109 @@
+{
+ "commitments": {},
+ "comparison": "identical",
+ "date": "2026-12-30",
+ "format": "idemcore-pot-public-receipt/v1",
+ "id": "m3-qat-qwen3-30b-a3b",
+ "model": {
+  "active_params": "3.3B",
+  "kind": "mixture-of-experts",
+  "name": "Qwen3-30B-A3B",
+  "total_params": "30.5B"
+ },
+ "receipt_sha256": "a7462adee9f1ce015757807047c34f6b10459b3f7bfe1fbeb0b8f59a646b5898",
+ "results": {
+  "batch16_tokens_matching": "208/208",
+  "batch1_steps_matching": "96/96",
+  "compressed_weights_gb": "14.85",
+  "gsm8k": {
+   "compressed_correct": 96,
+   "items": 100,
+   "reference_correct": 95,
+   "verdict": "PASS"
+  },
+  "humaneval": {
+   "compressed_correct": 149,
+   "items": 164,
+   "reference_correct": 151,
+   "verdict": "PASS"
+  },
+  "mmlu_pro": {
+   "compressed_correct": 132,
+   "items": 200,
+   "reference_correct": 129,
+   "verdict": "PASS"
+  },
+  "reference_weights_gb": "61.06",
+  "relative_decode_batch1": "1.22x",
+  "relative_decode_batch16": "1.38x",
+  "wikitext2_ppl_compressed": "10.0287",
+  "wikitext2_ppl_reference": "10.3981"
+ },
+ "runs": [
+  {
+   "chip": "AMD Instinct MI300X",
+   "digests": {
+    "batch16_steps_merkle_root": "d76849cfab492b2755e0049d01d3f661ec51e222d484a69671e92dc849088b52",
+    "batch1_steps_merkle_root": "6b1a1202251f441d9802444ec8cd876e38170739f9784c71bc7a4d5654c60879",
+    "initial_outputs_merkle_root": "df587968f6f23549679ea7ebbbdcfe52c4f52849f552b052a965c7abccbaa652",
+    "weights_merkle_root": "befe386651dde1ed8a2f92ca448e7761d0a401a5d69becedc67b5690582ab9a7",
+    "weights_sha256": "4d08d178317aaf61d4a631184263eb489c9591500acc522fba1abe993cb0ac20",
+    "wikitext2_outputs_sha256": "c9e092abbe55c80bd3f913cc40d198ca709262113fca320d76ed0fb2002c0a0e"
+   },
+   "run": "amd"
+  },
+  {
+   "chip": "NVIDIA L40S",
+   "digests": {
+    "batch16_steps_merkle_root": "d76849cfab492b2755e0049d01d3f661ec51e222d484a69671e92dc849088b52",
+    "batch1_steps_merkle_root": "6b1a1202251f441d9802444ec8cd876e38170739f9784c71bc7a4d5654c60879",
+    "initial_outputs_merkle_root": "df587968f6f23549679ea7ebbbdcfe52c4f52849f552b052a965c7abccbaa652",
+    "weights_merkle_root": "befe386651dde1ed8a2f92ca448e7761d0a401a5d69becedc67b5690582ab9a7",
+    "weights_sha256": "4d08d178317aaf61d4a631184263eb489c9591500acc522fba1abe993cb0ac20",
+    "wikitext2_outputs_sha256": "c9e092abbe55c80bd3f913cc40d198ca709262113fca320d76ed0fb2002c0a0e"
+   },
+   "run": "nvidia"
+  }
+ ],
+ "scope": "0-ULP covers inference with fixed weights on short contexts only. The compression procedure is not claimed to be bit-reproducible. Accuracy measured on MI300X; acceptance means a drop of at most 2.0 points. Differences are within noise and selection bias is possible. Speed ratios are short-context and relative to our own reference implementation.",
+ "tier": "M3",
+ "trees": {
+  "batch16_steps_merkle_root": {
+   "count": 12,
+   "leaves": [
+    "0476d916463cfed1f429555d96e56cba2906b78ec41b868728f26a092b90a253",
+    "db12377c7d27502706423d1cc376c06651d7ce0a1ab9be7ed151b94db5be07f5",
+    "8e95b547ba8c33c007705ed78858604eaa72d57c05d7e33a904a932d458268a6",
+    "5b37a916172befa16763b63e54c0d4600908b8f92ee0985131457a3376ea47ad",
+    "30113c0ee1410a3bb2fb5804256109675abcb467f64037973300d0fd4f772d0e",
+    "09b1796dfed84f889d359e3c7b0f7dddc15146adb7c4836786c9d4e04348a765",
+    "87fcd5fad54f013b0d6d2175c7a8bb7a6717d0d12c4a9c92e941f75ffb51973d",
+    "9fdc41e7335372df865f6dd9fec292dfbd5834914c0b4b21cc43d6cb8e2eb58e",
+    "f1b76893f1b59f0a25d7efa3feb1a3d33233d5d2e508b4e45fbd6f91d452838e",
+    "f8d81c6920eec5bf022b917498af89cbcb33436a65f82a0f461bf74cb17f3d19",
+    "9f5fb456d1c9b5e9a8c14edbbc8139bf59c26d84a1760cc84658a8615d3b4926",
+    "92766d4c5f90e358e48cf6d0015d2a52bee97e68558cdbcbf71619fffa5c6daf"
+   ]
+  },
+  "batch1_steps_merkle_root": {
+   "count": 4,
+   "leaves": [
+    "fd895f2f85af64d572aa3a8d6e41c165e51ed203ece88574eb16acec1433cdb3",
+    "0745df7c9a387105ff4dc0d9fbfa0301ca1a16a23659095e918c4cbb3bfe921a",
+    "5132e00a94ab161b3eb2efb012a8fdfee9ac189775e44a64ee501630bb022e7f",
+    "46d35339e189e2067a81efb723117c002dbdc5439619e280abcecd3c030dda28"
+   ]
+  },
+  "initial_outputs_merkle_root": {
+   "count": 4,
+   "leaves": [
+    "aacd4406ea12a62bb1e95badeabc965754e79fdeb43b79ac9d13fa3adf28d6b7",
+    "06b7308a15734e7dd05e0e0415ad2bff7af2276f698dd41bc434e2668afa89cf",
+    "f7be9511d11f1e91f9f2776a745a1ee480a9c054b7b2799ac4258ae2360c970e",
+    "41341d445b9c28f7559f05c30ee532fae77db47ca6f4986e5976713db964a5bf"
+   ]
+  }
+ },
+ "verdict": "PASS",
+ "workload": "compressed-moe-qat"
+}
