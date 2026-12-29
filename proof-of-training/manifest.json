@@ -1,0 +1,66 @@
+{
+ "bundle_merkle_root": "92798790dbeae0055fd80f5c9e4be8a64ff8f2431936742b760f3573f0566b5b",
+ "format": "idemcore-pot-manifest/v1",
+ "receipts": [
+  {
+   "file": "01-m1-lora-qwen3-0.6b.json",
+   "file_sha256": "7dc4a444fb09da8398eeba5aff9735426197a1ce0c9b8d633f68fcea69afcac0",
+   "receipt_sha256": "4ca53e99daa8ba6b88697172123c8e2f5aace0d88ee6da1819cd5065798af7de"
+  },
+  {
+   "file": "02-m1-lora-mistral-7b-v0.3.json",
+   "file_sha256": "ea01640aeb82a58fdd1cfab9da479910f6183d42960e14feb1dd228c5e5930e8",
+   "receipt_sha256": "15c9130f0dc2b2cecf35ac883c93bf8d0a604a0438b988eeb39570e74946775d"
+  },
+  {
+   "file": "03-m2-lora-qwen3-30b-a3b.json",
+   "file_sha256": "f2c710251b5f772f100d4184d41c019c4d0a55cee6491ee2fdef34516ab13790",
+   "receipt_sha256": "c3015d5a0a96de2e9a999e5d2d7ddb6b66697da9386beb18dee00748ae4cedb7"
+  },
+  {
+   "file": "04-m2-lora-mistral5-nano.json",
+   "file_sha256": "e8c7bd118cd12ed07d791ad8a0555c9cb1154f43c38e976ce458e35f900221e7",
+   "receipt_sha256": "25c3e630d0760c9f75f3d30cb7f5fcecb48161b0c734a02c98d2795955197376"
+  },
+  {
+   "file": "05-m2-chat-lora-qwen3-30b-a3b.json",
+   "file_sha256": "2a82eefd0c2f000994737aa369dc126b44a3ace270fe84620a577c1bb596b499",
+   "receipt_sha256": "b7bb629febbbdf18c33d82d477d6ef0b67b0750ec9619c87d1f7f1426cff0d8d"
+  },
+  {
+   "file": "06-m2-chat-lora-mistral5-nano.json",
+   "file_sha256": "702640eb837510a9c8ac01f86f8dcc929890c0ef93fcc7cd10632fe078274e94",
+   "receipt_sha256": "e2d945f4222e3c4fa4f7f0679fd51dd65e57364b619dd29760df4829a4e31e1a"
+  },
+  {
+   "file": "07-m3-full-parameter-qwen3-0.6b.json",
+   "file_sha256": "da86d1f4655828a4d0991f77bf54f4c525be5d35e0d03a90a678f12edd63b444",
+   "receipt_sha256": "d6ac2f5a99652b8ab07fe97c9fb04a95a6a8885503c1c8fab90fdb7cf1bad4f2"
+  },
+  {
+   "file": "08-m3-handoff-qwen3-0.6b.json",
+   "file_sha256": "d43cbc6081721d395f74f20fb26e8de022d7b91d26331ebe6b4d9a2ad8245a65",
+   "receipt_sha256": "9f1291689a26132f37d4bb700aedf40232d7eb6216cd95639a42487dc045fb4b"
+  },
+  {
+   "file": "09-m3-qat-qwen3-30b-a3b.json",
+   "file_sha256": "0af8cbe2ba3963e112b6fa80273d4cb6fbd605ed00b55f24d92fdd5434e88e99",
+   "receipt_sha256": "a7462adee9f1ce015757807047c34f6b10459b3f7bfe1fbeb0b8f59a646b5898"
+  },
+  {
+   "file": "10-m3-qat-mistral5-nano.json",
+   "file_sha256": "8808496c26174aa41ca36eac5fa1662c85f3cd7a3d94ef62b91fe2239be070d9",
+   "receipt_sha256": "47643c0445bb1a3e88c631cb90b8d4534e90e46735926f55d3f1a23153fa66a0"
+  },
+  {
+   "file": "11-serving-qwen3-30b-a3b.json",
+   "file_sha256": "9e9afb33402a62581d28d8d67cbb69b897c1f094b7abb3e34f45ea5746f9ae07",
+   "receipt_sha256": "b614a5f8292a0baeb5466238785e48160c1e2d67005e01a581d5050db3ac0351"
+  },
+  {
+   "file": "12-serving-mistral5-nano.json",
+   "file_sha256": "0bb7cf4243147070ffac8b3675b4fce95e0501d2bffa94b913bc11b8f23e7e39",
+   "receipt_sha256": "f9e69873512804e909c1609fdfe0e224762c48d195349d4add1199ebbef0cb2f"
+  }
+ ]
+}

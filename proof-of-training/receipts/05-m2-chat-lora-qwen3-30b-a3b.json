@@ -1,0 +1,42 @@
+{
+ "commitments": {
+  "dataset_merkle_root": "1beaf34cb8631a1098f8b19009b6f0181b7f93eddd0699e1e8241174c3c1a9e7"
+ },
+ "comparison": "identical",
+ "date": "2026-12-29",
+ "format": "idemcore-pot-public-receipt/v1",
+ "id": "m2-chat-lora-qwen3-30b-a3b",
+ "model": {
+  "active_params": "3.3B",
+  "kind": "mixture-of-experts",
+  "name": "Qwen3-30B-A3B",
+  "total_params": "30.5B"
+ },
+ "receipt_sha256": "b7bb629febbbdf18c33d82d477d6ef0b67b0750ec9619c87d1f7f1426cff0d8d",
+ "runs": [
+  {
+   "chip": "AMD Instinct MI300X",
+   "digests": {
+    "adapter_resumed_step20_sha256": "ff5c64b2ce201492e7b38f82c8c7dc41b99013c98781667d17966aac234af629",
+    "adapter_seq1024_sha256": "e74f44c9cb5daa773cb88961976f522a98e75b2fcb6abc8adbed442603d2ec88",
+    "adapter_seq2048_sha256": "a7b83dc33992ecf38f74f25fd038e6995fe32a251d953f30ab6d16ad9e831c0a",
+    "adapter_step20_sha256": "ff5c64b2ce201492e7b38f82c8c7dc41b99013c98781667d17966aac234af629"
+   },
+   "run": "amd"
+  },
+  {
+   "chip": "NVIDIA L40S",
+   "digests": {
+    "adapter_resumed_step20_sha256": "ff5c64b2ce201492e7b38f82c8c7dc41b99013c98781667d17966aac234af629",
+    "adapter_seq1024_sha256": "e74f44c9cb5daa773cb88961976f522a98e75b2fcb6abc8adbed442603d2ec88",
+    "adapter_seq2048_sha256": "a7b83dc33992ecf38f74f25fd038e6995fe32a251d953f30ab6d16ad9e831c0a",
+    "adapter_step20_sha256": "ff5c64b2ce201492e7b38f82c8c7dc41b99013c98781667d17966aac234af629"
+   },
+   "run": "nvidia"
+  }
+ ],
+ "scope": "20-step chat fine-tuning; resume after 10 steps in a new process; 3-step runs at 1024 and 2048 tokens.",
+ "tier": "M2",
+ "verdict": "PASS",
+ "workload": "deterministic-lora"
+}
