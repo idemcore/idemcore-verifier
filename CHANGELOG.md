@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+## 1.1.1 (2026-12-31)
+
+* **Closed-shape declared-state entrance (`idemcore_verify/appraisal.py`, `idemcore-verify appraise --state`):**
+  fixes a fail-open bug in `v1.1.0` where an empty JSON object (`{}`), single-field deletions from clean `P01`/`V01`,
+  unknown enum values, wrong-typed or `null` required fields, or unknown extra fields evaluated to `ALLOW`. Added
+  explicit required-field manifests (`DON_REQUIRED_FIELDS` 13 fields; `PIN_REQUIRED_FIELDS` 11 fields; optional
+  `--state-shape auto|don|pin`). Any empty state, missing required field, unknown enum value, wrong type, `null`
+  required field, or unknown extra field now fails closed to `NOT_EVALUABLE` with explicit `reason_code` naming the
+  offending field (never `ALLOW`).
+
+* **Unparseable escalation deadline:** an unparseable `deadline` (e.g. `"tomorrow"` or an invalid calendar date)
+  with a named `reviewer` now returns `NOT_EVALUABLE` (`escalation_owner_or_deadline_missing`,
+  `escalation.status="unparseable_deadline"`), never `ESCALATE` pending indefinitely.
+
+* **Expired escalation timeout default:** keeps `REFUSE` as the strict fail-closed security default when an
+  escalation deadline lapses, while preserving `STALE` as an explicit opt-in receiver-policy knob via
+  `escalation_timeout_outcome="STALE"` (both outcomes are fail-closed and never auto-allow).
+
+* **Regression tests (`tests/test_appraisal.py`):** adds 40+ closed-shape probes covering empty `{}`, all 13
+  single-field deletions from clean `P01`, all 11 single-field deletions from clean `V01`, unknown enum values,
+  wrong-typed / `null` fields, extra unknown fields, and unparseable escalation deadlines.
+
+* **Credit:** Thanks to **Xinghua Zhao** (SynomosAI, Author of LGD, ORCID `0009-0001-0512-1237`) for independently
+  running `v1.1.0` (`fe4623e`) and reporting the fail-open declared-state entrance and unparseable-deadline boundary.
+
 ## 1.1.0 (2026-12-30)
 
 * **Baseline preservation:** commit `2cf910fa86b733fa2304fcdb2fc5c27847a0463c` remains untouched and pinned

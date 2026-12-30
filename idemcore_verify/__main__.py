@@ -11,7 +11,7 @@ import sys
 
 from .core import (check_batch_log, check_log, compare_batch, compare_logs, parse_batch_log, parse_log)
 from . import __version__
-from .appraisal import PROFILES, appraise_receipt, appraise_state
+from .appraisal import PROFILES, STATE_SHAPES, appraise_receipt, appraise_state
 from .samples import run_samples
 from .keys import check_key_set, check_key, decode_b64url, key_id_of
 from .receipt_r6 import check_receipt, load_receipt_document, input_error_code
@@ -190,7 +190,9 @@ def main(argv=None) -> int:
                             "emits issuer_verification and the 12-field receiver_appraisal separately")
     ap_cmd.add_argument("receipt", nargs="?", help="r6-draft receipt JSON (omit when using --state)")
     ap_cmd.add_argument("log", nargs="?", help="format v2 log file (omit when receipt JSON has log_text)")
-    ap_cmd.add_argument("--state", help="declared receiver-reliance state JSON (synthetic/policy check)")
+    ap_cmd.add_argument("--state", help="declared receiver-reliance state JSON (closed-shape synthetic/policy check)")
+    ap_cmd.add_argument("--state-shape", dest="state_shape", choices=STATE_SHAPES, default="auto",
+                        help="declared-state shape manifest: auto (default), don (13 fields), or pin (11 fields)")
     ap_cmd.add_argument("--key", help="public key JWK (or JWKS) file for issuer signature check")
     ap_cmd.add_argument("--trust", help="trust file JSON for key validity/revocation check")
     ap_cmd.add_argument("--disclosure", help="disclosure JSON file")
@@ -213,7 +215,7 @@ def main(argv=None) -> int:
             except (OSError, ValueError) as e:
                 print(f"idemcore-verify: cannot read state {a.state}: {e}", file=sys.stderr)
                 return 2
-            out = appraise_state(state_doc, profile=a.profile, appraised_at=a.appraised_at)
+            out = appraise_state(state_doc, profile=a.profile, state_shape=a.state_shape, appraised_at=a.appraised_at)
         else:
             if not a.receipt:
                 print("idemcore-verify appraise: pass RECEIPT [LOG] or --state STATE.json", file=sys.stderr)

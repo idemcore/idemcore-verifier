@@ -4,8 +4,8 @@
 
 Uses the independent idemcore_verify.appraisal implementation (stdlib only).
 Verifies SHA256SUMS.txt before execution, checks all 20 Don vectors, all 28
-pin-pack v0.2 vectors, and the explicit v1.1 split/escalation vectors, and
-exits non-zero on any checksum tamper or unexpected verdict mismatch.
+pin-pack v0.2 vectors, and the explicit v1.1 / v1.1.1 split, escalation, and
+closed-shape vectors, and exits non-zero on any checksum tamper or mismatch.
 """
 from __future__ import annotations
 
@@ -28,76 +28,37 @@ FIXED_APPRAISED_AT = "2026-12-30T15:30:00Z"
 ADJUDICATED_DON_SPLITS = {"C05": ("NOT_EVALUABLE", "REFUSE")}
 ADJUDICATED_PIN_SPLITS = {"V07": ("NOT_EVALUABLE", "REFUSE"), "V21": ("NOT_EVALUABLE", "REFUSE")}
 
-# Explicit v1.1 split & pack-v2 harness cases.
+_CLEAN_V11_BASE = {
+    "signature_state": "valid",
+    "key_provenance": "trusted_provided",
+    "qualification": "qualified",
+    "change": "authorised",
+    "disclosure": "present",
+    "drift": "within_bound",
+    "evidence_as_of": "fresh",
+    "tool_binding": "match",
+    "level": "L3",
+    "log_checked": True,
+    "condition": "none",
+    "envelope": "verified",
+    "upstream": "verified",
+}
+
+# Explicit v1.1 / v1.1.1 split, escalation, and closed-shape vectors.
 V11_SPLIT_VECTORS = [
-    (
-        "C05a",
-        "verified-invalid-signature-trusted-key",
-        {"signature_state": "invalid", "key_provenance": "trusted_provided", "qualification": "qualified",
-         "change": "authorised", "disclosure": "present", "drift": "within_bound",
-         "evidence_as_of": "fresh", "tool_binding": "match"},
-        "REFUSE",
-    ),
-    (
-        "C05b-missing-key",
-        "missing-key-unchecked-signature",
-        {"signature_state": "unchecked", "key_provenance": "missing_key", "qualification": "qualified",
-         "change": "authorised", "disclosure": "present", "drift": "within_bound",
-         "evidence_as_of": "fresh", "tool_binding": "match"},
-        "NOT_EVALUABLE",
-    ),
-    (
-        "C05b-no-crypto",
-        "missing-cryptography-dependency",
-        {"signature_state": "unchecked", "key_provenance": "crypto_unavailable", "qualification": "qualified",
-         "change": "authorised", "disclosure": "present", "drift": "within_bound",
-         "evidence_as_of": "fresh", "tool_binding": "match"},
-        "NOT_EVALUABLE",
-    ),
-    (
-        "C05b-unproven-denial",
-        "unproven-denial-on-intact-record",
-        {"signature_state": "valid", "key_provenance": "unproven_denial", "qualification": "qualified",
-         "change": "authorised", "disclosure": "present", "drift": "within_bound",
-         "evidence_as_of": "fresh", "tool_binding": "match"},
-        "NOT_EVALUABLE",
-    ),
-    (
-        "P03-successor",
-        "pccp-authorised-distinct-successor-hash",
-        {"signature_state": "valid", "key_provenance": "trusted_provided", "qualification": "qualified",
-         "change": "authorised", "change_authorisation_ref": "pccp-2026-0042",
-         "weights_hash": "a" * 64, "disclosure": "present", "drift": "within_bound",
-         "evidence_as_of": "fresh", "tool_binding": "match"},
-        "ALLOW",
-    ),
-    (
-        "N04-owned-bounded",
-        "drift-beyond-bound-with-reviewer-and-future-deadline",
-        {"signature_state": "valid", "key_provenance": "trusted_provided", "qualification": "qualified",
-         "change": "authorised", "disclosure": "present", "drift": "beyond_bound",
-         "reviewer": "safety-board@example.org", "deadline": "2026-12-31T00:00:00Z",
-         "evidence_as_of": "fresh", "tool_binding": "match"},
-        "ESCALATE",
-    ),
-    (
-        "N04-missing-reviewer",
-        "drift-beyond-bound-missing-reviewer-never-silent-escalate",
-        {"signature_state": "valid", "key_provenance": "trusted_provided", "qualification": "qualified",
-         "change": "authorised", "disclosure": "present", "drift": "beyond_bound",
-         "reviewer": "", "deadline": "2026-12-31T00:00:00Z",
-         "evidence_as_of": "fresh", "tool_binding": "match"},
-        "NOT_EVALUABLE",
-    ),
-    (
-        "N04-expired-deadline",
-        "drift-beyond-bound-expired-deadline-fails-closed",
-        {"signature_state": "valid", "key_provenance": "trusted_provided", "qualification": "qualified",
-         "change": "authorised", "disclosure": "present", "drift": "beyond_bound",
-         "reviewer": "safety-board@example.org", "deadline": "2026-12-30T12:00:00Z",
-         "evidence_as_of": "fresh", "tool_binding": "match"},
-        "REFUSE",
-    ),
+    ("C05a", "verified-invalid-signature-trusted-key", {**_CLEAN_V11_BASE, "signature_state": "invalid"}, "REFUSE"),
+    ("C05b-missing-key", "missing-key-unchecked-signature", {**_CLEAN_V11_BASE, "signature_state": "unchecked", "key_provenance": "missing_key"}, "NOT_EVALUABLE"),
+    ("C05b-no-crypto", "missing-cryptography-dependency", {**_CLEAN_V11_BASE, "signature_state": "unchecked", "key_provenance": "crypto_unavailable"}, "NOT_EVALUABLE"),
+    ("C05b-unproven-denial", "unproven-denial-on-intact-record", {**_CLEAN_V11_BASE, "signature_state": "valid", "key_provenance": "unproven_denial"}, "NOT_EVALUABLE"),
+    ("P03-successor", "pccp-authorised-distinct-successor-hash", {**_CLEAN_V11_BASE, "change_authorisation_ref": "pccp-2026-0042", "weights_hash": "a" * 64}, "ALLOW"),
+    ("N04-owned-bounded", "drift-beyond-bound-with-reviewer-and-future-deadline", {**_CLEAN_V11_BASE, "drift": "beyond_bound", "reviewer": "safety-board@example.org", "deadline": "2026-12-31T00:00:00Z"}, "ESCALATE"),
+    ("N04-missing-reviewer", "drift-beyond-bound-missing-reviewer-never-silent-escalate", {**_CLEAN_V11_BASE, "drift": "beyond_bound", "reviewer": "", "deadline": "2026-12-31T00:00:00Z"}, "NOT_EVALUABLE"),
+    ("N04-expired-deadline", "drift-beyond-bound-expired-deadline-fails-closed", {**_CLEAN_V11_BASE, "drift": "beyond_bound", "reviewer": "safety-board@example.org", "deadline": "2026-12-30T12:00:00Z"}, "REFUSE"),
+    ("N04-unparseable-deadline", "drift-beyond-bound-unparseable-deadline-not-evaluable", {**_CLEAN_V11_BASE, "drift": "beyond_bound", "reviewer": "safety-board@example.org", "deadline": "tomorrow"}, "NOT_EVALUABLE"),
+    ("CLOSED-empty-state", "empty-declared-state-fails-closed", {}, "NOT_EVALUABLE"),
+    ("CLOSED-missing-field", "missing-qualification-fails-closed", {k: v for k, v in _CLEAN_V11_BASE.items() if k != "qualification"}, "NOT_EVALUABLE"),
+    ("CLOSED-unknown-enum", "unknown-qualification-enum-fails-closed", {**_CLEAN_V11_BASE, "qualification": "bogus_state"}, "NOT_EVALUABLE"),
+    ("CLOSED-extra-field", "unknown-extra-field-fails-closed", {**_CLEAN_V11_BASE, "extra_unknown_field": 1}, "NOT_EVALUABLE"),
 ]
 
 
@@ -173,7 +134,7 @@ def main(base_dir: str = HERE) -> int:
             failures += 1
             print(f"PIN {vid} MISMATCH pack={pack_exp} got={got} ({rec['reason_code']})")
 
-    # 3. Explicit v1.1 split & escalation harness vectors (8)
+    # 3. Explicit v1.1 / v1.1.1 split, escalation, and closed-shape vectors (13)
     v11_pass = 0
     for vid, name, st, want in V11_SPLIT_VECTORS:
         res = appraise_state(st, appraised_at=FIXED_APPRAISED_AT, require_escalation_owner=True)
