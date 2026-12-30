@@ -350,3 +350,12 @@ Contact: dev@idemcore.net · Website: <https://idemcore.net>
 issue with the "Hash mismatch" template.
 
 Copyright 2026 Don Wick.
+
+## Receiver-Reliance Appraisal (`v1.1.0`, Opt-In)
+
+Starting in `v1.1.0` (additive on top of the pinned Zenodo v1.0 baseline commit `2cf910fa86b733fa2304fcdb2fc5c27847a0463c`), `idemcore-verify` includes an opt-in receiver-reliance appraisal module (`idemcore_verify/appraisal.py`, CLI `idemcore-verify appraise`) that stays strictly outside the issuer's signature (`signed_by_issuer: false`):
+
+- Emits `issuer_verification` and the agreed 12-field unsigned `receiver_appraisal` record separately.
+- Enforces deterministic precedence: `REFUSE > NOT_EVALUABLE > STALE > ESCALATE > ALLOW_CONDITIONAL > ALLOW`.
+- Implements the explicit `C05 / V07 / V21` split (verified invalid signature under a trusted key -> `REFUSE`; missing key, missing `cryptography`, or unproven denial on an intact record -> `NOT_EVALUABLE`), mandatory `reviewer` + `deadline` for `ESCALATE`, and optional `training_provenance_ref` (`draft-wick-ai-inference-receipt-03` Section 7.4).
+- Vendors Xinghua Zhao's (`ORCID: 0009-0001-0512-1237`) receiver-appraisal vectors verbatim under `vectors/receiver_appraisal/` with `SHA256SUMS.txt` and deterministic runner `python3 vectors/receiver_appraisal/run_appraisal_vectors.py`.

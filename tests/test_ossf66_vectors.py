@@ -9,6 +9,17 @@ from idemcore_verify.__main__ import main
 from idemcore_verify.disclosure import MIN_SALT_BYTES, check_disclosure
 from idemcore_verify import receipt_r6 as R
 
+import importlib.util
+
+def _require_cryptography(tc: unittest.TestCase) -> None:
+    if importlib.util.find_spec("cryptography") is not None:
+        return
+    reason = "requires optional extra: pip install 'idemcore-verify[receipt]'"
+    if "pytest" in sys.modules:
+        import pytest  # type: ignore
+        pytest.importorskip("cryptography", reason=reason)
+    tc.skipTest(reason)
+
 VD = os.path.join(HERE, "vectors")
 
 
@@ -68,6 +79,7 @@ class KeyTrust(unittest.TestCase):
                     os.path.join(VD, trust), "--json", *extra])
 
     def test_three_claims_reported_separately(self):
+        _require_cryptography(self)
         rc, out = self.rcpt("r6_draft_trust_active.json")
         res = json.loads(out)
         self.assertEqual(rc, 0, out)
@@ -76,11 +88,13 @@ class KeyTrust(unittest.TestCase):
                                         "key_trusted_at_issued_at": True})
 
     def test_rotation_after_issued_at_still_trusted(self):
+        _require_cryptography(self)
         rc, out = self.rcpt("r6_draft_trust_rotated_after_issued.json")
         self.assertEqual(rc, 0, out)
         self.assertEqual(json.loads(out)["trust"]["revoked_at"], "2026-12-10T00:00:00Z")
 
     def test_compromised_before_issued_at_rejected_with_valid_signature(self):
+        _require_cryptography(self)
         rc, out = self.rcpt("r6_draft_trust_compromised.json")
         res = json.loads(out)
         self.assertEqual(rc, 1, out)

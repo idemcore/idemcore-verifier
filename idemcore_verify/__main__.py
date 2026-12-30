@@ -11,6 +11,7 @@ import sys
 
 from .core import (check_batch_log, check_log, compare_batch, compare_logs, parse_batch_log, parse_log)
 from . import __version__
+from .appraisal import PROFILES, appraise_receipt, appraise_state
 from .samples import run_samples
 from .keys import check_key_set, check_key, decode_b64url, key_id_of
 from .receipt_r6 import check_receipt, load_receipt_document, input_error_code
@@ -185,7 +186,75 @@ def main(argv=None) -> int:
                     help="check without signatures; the result is UNVERIFIED, never OK")
     rs.add_argument("--trust", help="trust file JSON, as for receipt --trust")
     rs.add_argument("--json", action="store_true")
+    ap_cmd = sub.add_parser("appraise", help="opt-in receiver-reliance appraisal (outside issuer signature): "
+                            "emits issuer_verification and the 12-field receiver_appraisal separately")
+    ap_cmd.add_argument("receipt", nargs="?", help="r6-draft receipt JSON (omit when using --state)")
+    ap_cmd.add_argument("log", nargs="?", help="format v2 log file (omit when receipt JSON has log_text)")
+    ap_cmd.add_argument("--state", help="declared receiver-reliance state JSON (synthetic/policy check)")
+    ap_cmd.add_argument("--key", help="public key JWK (or JWKS) file for issuer signature check")
+    ap_cmd.add_argument("--trust", help="trust file JSON for key validity/revocation check")
+    ap_cmd.add_argument("--disclosure", help="disclosure JSON file")
+    ap_cmd.add_argument("--policy", help="receiver-local policy JSON (qualification, evidence_as_of, drift, etc.)")
+    ap_cmd.add_argument("--upstream-bundle", dest="upstream_bundle",
+                        help="local upstream training/OMS provenance bundle JSON to check training_provenance_ref")
+    ap_cmd.add_argument("--profile", choices=PROFILES, default="draft-04-proposal",
+                        help="appraisal profile (default: draft-04-proposal; legacy: draft-03)")
+    ap_cmd.add_argument("--appraised-at", dest="appraised_at",
+                        help="explicit RFC 3339 UTC timestamp for deterministic replay")
+    ap_cmd.add_argument("--strict", action="store_true", help="treat transition warnings as failure")
+    ap_cmd.add_argument("--json", action="store_true", help="emit JSON output")
     a = ap.parse_args(argv)
+
+    if a.cmd == "appraise":
+        if a.state:
+            try:
+                with open(a.state, encoding="utf-8") as fh:
+                    state_doc = json.load(fh)
+            except (OSError, ValueError) as e:
+                print(f"idemcore-verify: cannot read state {a.state}: {e}", file=sys.stderr)
+                return 2
+            out = appraise_state(state_doc, profile=a.profile, appraised_at=a.appraised_at)
+        else:
+            if not a.receipt:
+                print("idemcore-verify appraise: pass RECEIPT [LOG] or --state STATE.json", file=sys.stderr)
+                return 2
+            pol_doc = None
+            if a.policy:
+                try:
+                    with open(a.policy, encoding="utf-8") as fh:
+                        pol_doc = json.load(fh)
+                except (OSError, ValueError) as e:
+                    print(f"idemcore-verify: cannot read policy {a.policy}: {e}", file=sys.stderr)
+                    return 2
+            up_doc = None
+            if a.upstream_bundle:
+                try:
+                    with open(a.upstream_bundle, encoding="utf-8") as fh:
+                        up_doc = json.load(fh)
+                except (OSError, ValueError) as e:
+                    print(f"idemcore-verify: cannot read upstream bundle {a.upstream_bundle}: {e}", file=sys.stderr)
+                    return 2
+            out = appraise_receipt(
+                a.receipt,
+                a.log,
+                key_path=a.key,
+                trust_path=a.trust,
+                disclosure_path=a.disclosure,
+                policy=pol_doc,
+                upstream_bundle=up_doc,
+                profile=a.profile,
+                appraised_at=a.appraised_at,
+                strict=a.strict,
+            )
+        verdict = out["receiver_appraisal"]["receiver_verdict"]
+        if a.json:
+            print(json.dumps(out, sort_keys=True))
+        else:
+            rec = out["receiver_appraisal"]
+            print(f"{verdict} ({rec['reason_code']}) profile={out['profile']} signed_by_issuer=false")
+            if out.get("secondary_reason_codes"):
+                print("  secondary: " + ", ".join(out["secondary_reason_codes"]))
+        return 0 if verdict in ("ALLOW", "ALLOW_CONDITIONAL") else 1
 
     if a.cmd == "keys":
         try:

@@ -63,6 +63,8 @@ class NegativeVectorCheckCodes(unittest.TestCase):
                 continue
             cmd = shlex.split(cells[3].strip(BT))
             want = cells[7].strip(BT)
+            if "--key" in cmd and not HAVE_CRYPTO and want not in ("E_CRYPTO_UNAVAILABLE", "E_USAGE", "E_KEY_FILE_INVALID", "E_KEY_INVALID"):
+                continue
             with self.subTest(cmd=cells[3], expected=want):
                 if want == "E_USAGE":
                     rc, out = run(cmd)
@@ -82,7 +84,7 @@ class NegativeVectorCheckCodes(unittest.TestCase):
                     for c in res["check_codes"]:
                         self.assertIn(c, CHECK_CODES)
                 n += 1
-        self.assertGreater(n, 30)
+        self.assertGreater(n, 30 if HAVE_CRYPTO else 25)
 
     def test_positive_vectors_report_no_check_code(self):
         for cells in index_rows():

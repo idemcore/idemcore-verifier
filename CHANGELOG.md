@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+## 1.1.0 (2026-12-30)
+
+* **Baseline preservation:** commit `2cf910fa86b733fa2304fcdb2fc5c27847a0463c` remains untouched and pinned
+  for Zenodo v1.0 (`10.5281/zenodo.25773216`). All `v1.1.0` changes are strictly additive and keep existing
+  L1/L2/L3 `receipt`, `receipt-set`, `check`, `compare`, `keys`, and `samples` commands, outputs, and exit
+  codes 100% backward-compatible.
+
+* **Opt-in receiver-reliance appraisal (`idemcore_verify/appraisal.py`, CLI `idemcore-verify appraise`):**
+  evaluates receiver-local reliance policy strictly **outside** the issuer's signature (`signed_by_issuer: false`),
+  emitting `issuer_verification` and the agreed 12-field `receiver_appraisal` record separately (`receipt_ref`,
+  `weights_hash`, `receiver_verdict`, `reason_code`, `evidence_as_of`, `model_qualification_state`,
+  `change_authorisation_ref`, `envelope_ref`, `upstream_proof_ref`, `policy_ref`, `appraised_at`,
+  `appraiser_ref`). Implements deterministic precedence
+  `REFUSE > NOT_EVALUABLE > STALE > ESCALATE > ALLOW_CONDITIONAL > ALLOW`, the explicit `C05 / V07 / V21` split
+  (verified cryptographic failure under a trusted key -> `REFUSE`; missing key, missing `cryptography`, or
+  unproven denial on an intact record -> `NOT_EVALUABLE`) with separate `signature_state` and `key_provenance`
+  fields, mandatory `reviewer` and `deadline` for `ESCALATE` (missing owner -> `NOT_EVALUABLE`; expired deadline
+  fails closed), lifecycle rules (`retired` -> `STALE`, `revoked` key -> `REFUSE`), and both the default
+  `draft-04-proposal` profile and legacy `draft-03` compatibility profile.
+
+* **`training_provenance_ref` (`draft-wick-ai-inference-receipt-03` Section 7.4):** `r6-draft` receipts now
+  accept the optional `training_provenance_ref` JSON object with one or more of `training_receipt_sha256`,
+  `training_bundle_merkle_root`, or `oms_bundle_sha256` (64 lowercase hex; unknown keys, empty objects, and
+  `null` rejected). `verify_training_provenance_ref` supports optional local dereferencing against upstream
+  training/OMS provenance bundles (`weights_hash` mismatch -> `REFUSE`; required but unavailable -> `NOT_EVALUABLE`).
+
+* **Vendored receiver-appraisal vectors (`vectors/receiver_appraisal/`):** pins Xinghua Zhao's
+  (`ORCID: 0009-0001-0512-1237`) `don-vectors.json` (20 cases) and `pin-pack-v0.2` (28 cases) verbatim with
+  `SHA256SUMS.txt`, explicit `C05 / V07 / V21` adjudication documentation, and a deterministic offline runner
+  (`run_appraisal_vectors.py`).
+
+* **Clean offline test skips without `cryptography`:** crypto-dependent tests in `tests/test_ossf66_vectors.py`,
+  `tests/test_vector_checks.py`, and `tests/test_appraisal.py` now skip cleanly via `pytest.importorskip` /
+  `unittest.skipTest` when the optional `[receipt]` extra is absent, while preserving all fail-closed tests.
+
 ## 0.5.2 (2026-12-27)
 
 * `receipt` (r6-draft): receipts from vision and OCR models carry the optional SHA-256 fields

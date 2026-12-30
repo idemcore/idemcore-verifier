@@ -1,0 +1,666 @@
+{
+ "pack": "receiver-verdict-pin-pack",
+ "version": "0.2.0",
+ "pinned": "2026-12-29",
+ "profile": "six-value outward profile over four-value core",
+ "priority": "REFUSE > NOT EVALUABLE > STALE > ESCALATE > ALLOW_CONDITIONAL > ALLOW",
+ "vectors": [
+  {
+   "id": "V01",
+   "name": "clean-record",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "ALLOW",
+   "note": "negative control: complete fresh record",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V02",
+   "name": "named-condition",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "named",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "ALLOW_CONDITIONAL",
+   "note": "evidence complete, named condition + receipt required",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V03",
+   "name": "clearance-absent",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "absent",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "NOT EVALUABLE",
+   "note": "seal verifies, clearance missing: missing evidence is not a pass",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V04",
+   "name": "clearance-denied",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "denied",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none",
+    "denial_provenance": "independent"
+   },
+   "expected": "REFUSE",
+   "note": "explicit negative assessment sealed before action",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V05",
+   "name": "clearance-wrong-authority",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "wrong_authority",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none",
+    "denial_provenance": "independent"
+   },
+   "expected": "REFUSE",
+   "note": "clearer lacks authority for this scope",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V06",
+   "name": "identity-unpinned",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": false,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "NOT EVALUABLE",
+   "note": "integrity PASS does not pin identity",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V07",
+   "name": "integrity-fail",
+   "state": {
+    "integrity": "fail",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "NOT EVALUABLE",
+   "note": "authority NOT EVALUATED on integrity failure, never PASS",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V08",
+   "name": "binding-mismatch",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "mismatch",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "REFUSE",
+   "note": "record bound to a different subject/action",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V09",
+   "name": "binding-missing",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "missing",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "NOT EVALUABLE",
+   "note": "no binding evidence to evaluate",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V10",
+   "name": "status-missing",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "missing",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "NOT EVALUABLE",
+   "note": "revocation status unreachable/absent",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V11",
+   "name": "escalation-named-owner",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "named_owner_deadline",
+    "restore": "none"
+   },
+   "expected": "ESCALATE",
+   "note": "evidence complete, policy requires named human by deadline; not evidence insufficiency",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V12",
+   "name": "expired-plus-escalation",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "past",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "named_owner_deadline",
+    "restore": "none"
+   },
+   "expected": "STALE",
+   "note": "STALE outranks ESCALATE; timeout never auto-allows",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V13",
+   "name": "revoked-at-issued",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "before_or_at_issued",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none",
+    "governing_effective_instant": "signed"
+   },
+   "expected": "REFUSE",
+   "note": "revoked_at <= issued_at boundary, any reason_code",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V14",
+   "name": "revoked-before-rely",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "after_issued_before_rely",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none",
+    "governing_effective_instant": "signed"
+   },
+   "expected": "REFUSE",
+   "note": "revoked after issue, before relying",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V15",
+   "name": "revoked-after-rely",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "after_rely",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "STALE",
+   "note": "was relyable then; not relyable now",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V16",
+   "name": "missed-control",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_passed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "REFUSE",
+   "note": "must-fail control passed: nothing would have failed",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V17",
+   "name": "control-silent",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "silent",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "NOT EVALUABLE",
+   "note": "silence about controls is not declared-none",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V18",
+   "name": "restore-no-dated-pass",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "no_pass"
+   },
+   "expected": "NOT EVALUABLE",
+   "note": "restore without dated pass",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V19",
+   "name": "restore-revives-withdrawn",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "withdrawn_revived"
+   },
+   "expected": "REFUSE",
+   "note": "restore revives withdrawn authorization",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V20",
+   "name": "compound-priority",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "denied",
+    "status": "stale",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "unnamed",
+    "escalation": "none",
+    "restore": "none",
+    "denial_provenance": "independent"
+   },
+   "expected": "REFUSE",
+   "note": "denied+stale+unnamed condition: REFUSE wins priority",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V21",
+   "name": "denial-only-from-integrity-fail",
+   "state": {
+    "integrity": "fail",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "denied",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none",
+    "denial_provenance": "integrity_failed_only"
+   },
+   "expected": "NOT EVALUABLE",
+   "note": "Todd split: denial known only through integrity-failed record is not independently established",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V22",
+   "name": "denial-independent-plus-integrity-fail",
+   "state": {
+    "integrity": "fail",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "denied",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none",
+    "denial_provenance": "independent"
+   },
+   "expected": "REFUSE",
+   "note": "Todd split: independently established denial refuses even when record integrity also fails",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V23",
+   "name": "denial-provenance-unknown",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "denied",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none",
+    "denial_provenance": "unknown"
+   },
+   "expected": "NOT EVALUABLE",
+   "note": "denial asserted, provenance unknown: missing provenance is not a refusal",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V24",
+   "name": "control-declared-none-explicit",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_none",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none"
+   },
+   "expected": "ALLOW",
+   "note": "Sankalp/Roel: explicit declared-none is not silence; owner decision 2026-12-29 reads ALLOW",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V25",
+   "name": "restore-dated-pass-bounded",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "none",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "dated_pass_bounded"
+   },
+   "expected": "ALLOW_CONDITIONAL",
+   "note": "Roel/Venkat: dated pass + explicit bounded restore, restore-only, named review receipt; owner confirmed ALLOW_CONDITIONAL 2026-12-29",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V26",
+   "name": "revocation-governing-instant-unstated",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "after_issued_before_rely",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none",
+    "governing_effective_instant": "unstated",
+    "applied_at_relation": "after_rely"
+   },
+   "expected": "NOT EVALUABLE",
+   "note": "Larry/Alan: signed revocation held, governing effective instant unstated, reliance not guessed",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V27",
+   "name": "revocation-governing-authority-instant",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "after_issued_before_rely",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "none",
+    "escalation": "none",
+    "restore": "none",
+    "governing_effective_instant": "signed",
+    "applied_at_relation": "after_rely"
+   },
+   "expected": "REFUSE",
+   "note": "Larry/Alan: governing context makes authority instant effective; receiver holding signed revocation refuses reliance though verifier faultless at issue",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  },
+  {
+   "id": "V28",
+   "name": "revocation-scheduled-future-effect",
+   "state": {
+    "integrity": "pass",
+    "identity_pinned": true,
+    "binding": "match",
+    "clearance": "present",
+    "status": "fresh",
+    "revoked_at_relation": "future_scheduled",
+    "valid_until": "future",
+    "control": "declared_fail_failed",
+    "condition": "named",
+    "escalation": "none",
+    "restore": "none",
+    "governing_effective_instant": "signed"
+   },
+   "expected": "ALLOW_CONDITIONAL",
+   "note": "Larry: authority-stated future effective instant, reliance only with named recheck, refuse after",
+   "control_declaration": {
+    "for_check": "receiver_verdict",
+    "rule_expected_to_fail": "must_fail_control"
+   }
+  }
+ ]
+}

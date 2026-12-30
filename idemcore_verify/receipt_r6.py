@@ -49,6 +49,8 @@ R6_DRAFT: Dict[str, Any] = {
                  # multimodal (vision and OCR) receipts: optional SHA-256 commitments, each present or absent on its own
                  "input_commitment_sha256": str, "output_commitment_sha256": str, "output_tokens_sha256": str},
     "optional_lists": ("attachments",),
+    "optional_objects": ("training_provenance_ref",),
+    "training_provenance_ref_fields": ("training_receipt_sha256", "training_bundle_merkle_root", "oms_bundle_sha256"),
     "hash_fields": ("weights_hash", "prompt_hash", "params_hash", "output_token_hash", "log_chain"),
     "optional_hash_fields": ("output_text_hash", "input_commitment_sha256", "output_commitment_sha256",
                              "output_tokens_sha256"),
@@ -248,7 +250,7 @@ def check_receipt_format(r: Any, *, experimental: bool = False, warnings: Option
         elif not isinstance(r[k], t) or isinstance(r[k], bool):
             errs.append(f"field {k} must be {t.__name__}")
     for k in r:
-        if k not in req and k not in opt and k not in R6_DRAFT["optional_lists"]:
+        if k not in req and k not in opt and k not in R6_DRAFT["optional_lists"] and k not in R6_DRAFT["optional_objects"]:
             errs.append(f"unknown field {k}")
     for k in R6_DRAFT["optional_lists"]:
         if k in r and (not isinstance(r[k], list) or not r[k]):
@@ -288,6 +290,24 @@ def check_receipt_format(r: Any, *, experimental: bool = False, warnings: Option
         warns.append(transition_warning("T-5", "variant is negative"))
     for i, a in enumerate(r.get("attachments", [])):
         errs.extend(_attachment_errors(i, a))
+    if "training_provenance_ref" in r:
+        errs.extend(_training_provenance_ref_errors(r["training_provenance_ref"]))
+    return errs
+
+
+def _training_provenance_ref_errors(ref: Any) -> List[str]:
+    """Validate draft-wick-ai-inference-receipt-03 Section 7.4 training_provenance_ref object."""
+    if not isinstance(ref, dict):
+        return ["field training_provenance_ref must be dict"]
+    allowed = R6_DRAFT["training_provenance_ref_fields"]
+    if not ref:
+        return [f"field training_provenance_ref must contain at least one of {', '.join(allowed)}"]
+    errs: List[str] = []
+    for k, v in ref.items():
+        if k not in allowed:
+            errs.append(f"unknown field training_provenance_ref.{k}")
+        elif not isinstance(v, str) or not _HEX64.fullmatch(v):
+            errs.append(f"training_provenance_ref.{k} must be 64 lowercase hex")
     return errs
 
 
