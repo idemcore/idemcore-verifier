@@ -2,4 +2,4 @@
 
 Pure Python standard library. No model, no engine, no GPU needed.
 """
-__version__ = "1.1.1"
+__version__ = "1.2.0"

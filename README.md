@@ -29,6 +29,14 @@ This repository is the **open half** of Idemcore:
 The inference engine itself is not in this repository and is not open source.
 You do not need it to check a claim: the verifier only needs two logs.
 
+## Cross-Silicon Handoff (v1.2.0)
+
+Verify receipts for [draft-wick-ai-cross-silicon-handoff-00](https://datatracker.ietf.org/doc/draft-wick-ai-cross-silicon-handoff/00/) offline, together with the public evidence bundle:
+
+    python3 evidence/cross-silicon-handoff-v1/verify_bundle.py
+
+The [cross-silicon evidence bundle](evidence/cross-silicon-handoff-v1/README.md) keeps the recorded live Qwen3-30B-A3B training job separate from the synthetic canonical test vectors, including negative cases NV-1 through NV-6. To check an individual receipt, run `python3 -m idemcore_verify cross-silicon receipt.json`.
+
 ## Reproduce it yourself
 
 You need `git` and Python ≥ 3.9. No accelerator, no model and no third-party package.

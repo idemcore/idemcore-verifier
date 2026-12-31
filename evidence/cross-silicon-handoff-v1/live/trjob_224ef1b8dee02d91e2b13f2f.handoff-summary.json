@@ -1,0 +1,60 @@
+{
+  "format": "idemcore-cross-silicon-live-summary/v1",
+  "provenance": "RECORDED_LIVE_RUN",
+  "date": "2026-12-31",
+  "job_id": "trjob_224ef1b8dee02d91e2b13f2f",
+  "model": {
+    "active_params": "3.3B",
+    "kind": "mixture-of-experts",
+    "name": "Qwen3-30B-A3B",
+    "total_params": "30.5B"
+  },
+  "workload": "LoRA fine-tuning",
+  "steps": 60,
+  "public_receipt_file": "live/trjob_224ef1b8dee02d91e2b13f2f.receipt.json",
+  "public_receipt_sha256": "1355611ccbae0824d72b485be8cbb70d9f2f27964b61bd63ed927e7a0c1c9fcd",
+  "hardware_segments": [
+    {
+      "hardware": "NVIDIA L40S",
+      "silicon_class": "commercial-gpu",
+      "start_step": 0,
+      "end_step": 32
+    },
+    {
+      "hardware": "AMD MI300X",
+      "silicon_class": "commercial-gpu",
+      "start_step": 32,
+      "end_step": 50
+    },
+    {
+      "hardware": "NVIDIA L40S",
+      "silicon_class": "commercial-gpu",
+      "start_step": 50,
+      "end_step": 60
+    }
+  ],
+  "handoff_boundaries": [
+    {
+      "step": 32,
+      "resume_state_sha256": "9cde549d0a86ff71bacb427f91c6a262a80d99f2028a640704550962fe5079ce"
+    },
+    {
+      "step": 50,
+      "resume_state_sha256": "94098d556ec9c21b39deb63d951b9c390a7debd927e40ce393488f4125ab5c91"
+    }
+  ],
+  "final_adapter_sha256": "6ecf6cf3b663ed6fad8b7bf5f1e931f46052094b1b6782044208f2705748940c",
+  "continuous_reference": {
+    "hardware": "NVIDIA L40S",
+    "steps": 60,
+    "dataset_sha256": "02fda75e8103af7335f6d2bb8cd6b18abdffe71817220a1a8cfb9ed014340d93",
+    "final_adapter_sha256": "6ecf6cf3b663ed6fad8b7bf5f1e931f46052094b1b6782044208f2705748940c",
+    "reported_result": "bit-identical to the handed-off run",
+    "source": "Author's recorded comparison performed on 2026-12-31; the separate continuous-run receipt and artifacts are not included in this bundle."
+  },
+  "limitations": [
+    "This summary is a separate record transcribed from the service's job history and the author's comparison report.",
+    "The original public training receipt is preserved unchanged. It does not encode the hardware handoff history, and this summary is not covered by the training receipt digest.",
+    "This live run used the existing idemcore-pot-public-receipt/v1 format. It is not an idemcore-cross-silicon-handoff/v1 receipt."
+  ]
+}

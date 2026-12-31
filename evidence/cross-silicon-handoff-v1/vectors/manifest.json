@@ -1,0 +1,127 @@
+{
+  "format": "idemcore-cross-silicon-test-vectors/v1",
+  "specification": "https://datatracker.ietf.org/doc/draft-wick-ai-cross-silicon-handoff/00/",
+  "provenance": "SYNTHETIC",
+  "description": "Canonical specification test vectors generated from public test strings. These are not hardware execution records.",
+  "illustrative_architectures": [
+    {
+      "segment_index": 0,
+      "architecture": "NVIDIA GPU",
+      "silicon_class": "commercial-gpu",
+      "start_step": 0,
+      "end_step": 20
+    },
+    {
+      "segment_index": 1,
+      "architecture": "AMD GPU",
+      "silicon_class": "commercial-gpu",
+      "start_step": 20,
+      "end_step": 40
+    },
+    {
+      "segment_index": 2,
+      "architecture": "Google Cloud TPU",
+      "silicon_class": "cloud-tpu",
+      "start_step": 40,
+      "end_step": 60
+    },
+    {
+      "segment_index": 3,
+      "architecture": "Intel Server CPU",
+      "silicon_class": "server-cpu",
+      "start_step": 60,
+      "end_step": 80
+    },
+    {
+      "segment_index": 4,
+      "architecture": "NVIDIA GPU",
+      "silicon_class": "commercial-gpu",
+      "start_step": 80,
+      "end_step": 100
+    }
+  ],
+  "test_public_key": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+  "test_public_key_notice": "Public RFC 8032 test key. Do not trust this key for production receipts.",
+  "vectors": [
+    {
+      "file": "vectors/positive-four-vendor.json",
+      "kind": "positive",
+      "expected": "PASS",
+      "description": "Synthetic four-vendor interoperability vector with a return to the first vendor"
+    },
+    {
+      "file": "vectors/positive-continuous-reference.json",
+      "kind": "positive",
+      "expected": "PASS",
+      "description": "Synthetic continuous reference trajectory"
+    },
+    {
+      "file": "vectors/positive-signed.json",
+      "kind": "positive",
+      "expected": "PASS",
+      "description": "Synthetic enveloped Ed25519 test signature",
+      "signed": true
+    },
+    {
+      "file": "vectors/NV-1.json",
+      "kind": "negative",
+      "expected": "NV-1",
+      "description": "Step Gap"
+    },
+    {
+      "file": "vectors/NV-2.json",
+      "kind": "negative",
+      "expected": "NV-2",
+      "description": "State Discontinuity"
+    },
+    {
+      "file": "vectors/NV-3.json",
+      "kind": "negative",
+      "expected": "NV-3",
+      "description": "Chain Break"
+    },
+    {
+      "file": "vectors/NV-4.json",
+      "kind": "negative",
+      "expected": "NV-4",
+      "description": "Terminal Mismatch: state"
+    },
+    {
+      "file": "vectors/NV-4-chain.json",
+      "kind": "negative",
+      "expected": "NV-4",
+      "description": "Terminal Mismatch: chain"
+    },
+    {
+      "file": "vectors/NV-5.json",
+      "kind": "negative",
+      "expected": "NV-5",
+      "description": "Tampered Digest / Bad Signature: receipt digest"
+    },
+    {
+      "file": "vectors/NV-5-signature.json",
+      "kind": "negative",
+      "expected": "NV-5",
+      "description": "Tampered Digest / Bad Signature: Ed25519 signature",
+      "signed": true
+    },
+    {
+      "file": "vectors/NV-6.json",
+      "kind": "negative",
+      "expected": "NV-6",
+      "description": "Non-Canonical JSON: whitespace"
+    },
+    {
+      "file": "vectors/NV-6-duplicate-key.json",
+      "kind": "negative",
+      "expected": "NV-6",
+      "description": "Non-Canonical JSON: duplicate key"
+    },
+    {
+      "file": "vectors/NV-6-uppercase.json",
+      "kind": "negative",
+      "expected": "NV-6",
+      "description": "Non-Canonical JSON: uppercase digest"
+    }
+  ]
+}

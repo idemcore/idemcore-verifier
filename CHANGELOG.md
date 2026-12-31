@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.2.0 (2026-12-31)
+
+* **Cross-silicon handoff verifier:** adds the offline `idemcore-verify cross-silicon` command for
+  `idemcore-cross-silicon-handoff/v1` ([draft-wick-ai-cross-silicon-handoff-00](https://datatracker.ietf.org/doc/draft-wick-ai-cross-silicon-handoff/00/)),
+  with RFC 8785 checks, five continuity invariants, and optional pinned-key Ed25519 verification.
+* **Public bundle:** adds `evidence/cross-silicon-handoff-v1/`, containing the unchanged live training receipt
+  for `trjob_224ef1b8dee02d91e2b13f2f`, a separate handoff summary, and clearly identified synthetic positive
+  and NV-1 through NV-6 negative specification vectors.
+* Existing verification commands remain available. The v1.0 and v1.1.1 commits and release tags are unchanged.
+
 ## 1.1.1 (2026-12-31)
 
 * **Closed-shape declared-state entrance (`idemcore_verify/appraisal.py`, `idemcore-verify appraise --state`):**

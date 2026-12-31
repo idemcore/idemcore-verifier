@@ -133,6 +133,10 @@ def _load_trust(path):
 
 
 def main(argv=None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == "cross-silicon":
+        from .cross_silicon import main as cross_silicon_main
+        return cross_silicon_main(args[1:])
     ap = argparse.ArgumentParser(prog="idemcore-verify",
                                  description="Check per-position hash logs in format v2 (SHA-256).")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -205,6 +209,7 @@ def main(argv=None) -> int:
                         help="explicit RFC 3339 UTC timestamp for deterministic replay")
     ap_cmd.add_argument("--strict", action="store_true", help="treat transition warnings as failure")
     ap_cmd.add_argument("--json", action="store_true", help="emit JSON output")
+    sub.add_parser("cross-silicon", help="offline check of an idemcore-cross-silicon-handoff/v1 receipt")
     a = ap.parse_args(argv)
 
     if a.cmd == "appraise":
