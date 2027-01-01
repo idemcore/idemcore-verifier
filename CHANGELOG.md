@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.0.1 (2027-01-01)
+
+* **PyPI package version alignment:** sets the Python package version to `2.0.1` so it matches the `v2.0.0` GitHub release line. The `v2.0.0` release shipped the Layer-4 ZK-PoE WebAssembly verifier and proof vectors, but the Python package still declared `1.2.0`, so its PyPI upload was rejected as a duplicate. No verifier behavior changes. The `v2.0.0` tag, GitHub release, and the v1.0 commit are unchanged.
+
 ## 1.2.0 (2026-12-31)
 
 * **Cross-silicon handoff verifier:** adds the offline `idemcore-verify cross-silicon` command for
