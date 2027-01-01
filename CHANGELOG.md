@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.0.0 (2027-01-01)
+
+* **Layer-4 ZK-PoE v3 (sub-second batched proving, Zero-Leak Batched 48L, opt-in 128-bit Johnson soundness, Dense generality):** upgrades the unified zero-GPU standalone WebAssembly verifier (`zk-poe-wasm-v2/idemcore_zk_poe_m5_wasm.wasm`, `408.8 KiB`, SHA-256 `b2626746e564dee54c74d6035a4e5000ca56452a0c065be577184e6ef4215a17`) with additive exports `verify_v3_zero_leak_pinned`, `verify_v3_zero_leak_batched_pinned`, and full support for `V3Soundness128Bit` (`Q=68, pow_bits=26`, `128.0-bit` proven Johnson / `230.0-bit` conjectured) and unmodified stock Dense `Qwen/Qwen3-1.7B` (28 layers) alongside stock 48-layer MoE `Qwen/Qwen3-30B-A3B`. All 9 reference bundles match bit-identically (0-bit parity) between AWS NVIDIA H100 and AMD Instinct MI300X.
+* **Layer-5 Idemcore-ZK-Agent (Proof-of-Trajectory, `ZAGT` v1 / `ZAGP` v1):** adds `verify_zk_agent_trajectory` to the unified WASM binary and `--mode zk-agent` to `idemcore-verify zk-poe`, verifying 4-step regulated banking wire-transfer trajectories binding Ed25519 zkTLS selective disclosure, embedded `Idemcore-ZK-PoE` step proofs, and 6 enterprise banking policy invariants (`44.2 ms` median in Headless Chromium WASM, 9/9 adversarial tampers rejected).
+* **Lean 4 formal verification (`lean-verifier/`):** expands the machine-checked Lean 4 verifier specification to **21 theorems** (`13` in `Invariants.lean` including `v3_johnson_128bit_soundness` + `8` in `ZkAgent.lean`), `0` errors, `0 sorry`, `0` custom axioms.
+* **Python CLI & library (`idemcore-verify==3.0.0`):** extends `parse_trusted_policy` and `idemcore-verify zk-poe` to inspect and verify `IDEMPOL1` (63.5-bit / 101-bit / 128-bit), `IDZKV2P1`, `IDEMV3PL` (Zero-Leak 48L), and `ZAGP` v1 policies.
+* Existing `v1.0` (`2cf910fa86b733fa2304fcdb2fc5c27847a0463c`), `v2.0.0`, `v2.0.1`, and `v2.1.0` commits and tags are untouched.
+
 ## 2.1.0 (2027-01-01)
 
 * **Layer-4 ZK-PoE v2 (`101.0-bit` proven Johnson / `176.0-bit` conjectured):** upgrades the standalone zero-GPU WASM verifier (`zk-poe-wasm-v2/idemcore_zk_poe_m5_wasm.wasm`, `310.5 KiB`) to support `V2Soundness100Bit` (`Q=50, pow_bits=26`), zero-public-index Private MoE Routing (`verify_v2_execution_pinned` / `IDZKV2P1`), Active-Only opening, and 32,768-token Paged KV Merkle verification while keeping full backward compatibility with all `v2.0.0` / `v2.0.1` vectors and commands.

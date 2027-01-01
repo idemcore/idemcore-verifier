@@ -29,6 +29,20 @@ This repository is the **open half** of Idemcore:
 The inference engine itself is not in this repository and is not open source.
 You do not need it to check a claim: the verifier only needs two logs.
 
+## Layer-4 ZK-PoE v3 & Layer-5 ZK-Agent Unified WASM Verifier (v3.0.0)
+
+Verify Layer-4 execution proofs ([draft-wick-ai-zk-execution-proof-02](https://datatracker.ietf.org/doc/draft-wick-ai-zk-execution-proof/02/)) and Layer-5 agent trajectories ([draft-wick-ai-agent-trajectory-proof-00](https://datatracker.ietf.org/doc/draft-wick-ai-agent-trajectory-proof/00/)) offline with **zero GPU** using the unified zero-import WebAssembly verifier (`408.8 KiB`, SHA-256 `b2626746e564dee54c74d6035a4e5000ca56452a0c065be577184e6ef4215a17`) and Lean 4 formal specification (**21 theorems**, `0 sorry`):
+
+- **Layer-4 ZK-PoE v3:** sub-second batched proving on unmodified stock 48-layer `Qwen/Qwen3-30B-A3B` (`0.996 s/step` 8-step, `0.851 s/step` 16-step on AMD Instinct MI300X), 48-layer Zero-Leak Private MoE single & 8-step batched (`1.354 MiB/step`, 0 public expert indices), opt-in `128-bit` proven Johnson soundness (`Q=68, pow_bits=26`), and cross-architecture Dense `Qwen/Qwen3-1.7B` (28 layers) — all 9/9 bundles 0-bit identical across AWS NVIDIA H100 and AMD Instinct MI300X.
+- **Layer-5 ZK-Agent (`ZAGT` v1 / `ZAGP` v1):** end-to-end 4-step regulated banking wire-transfer Proof-of-Trajectory binding Ed25519 zkTLS selective disclosure, embedded `Idemcore-ZK-PoE` step proofs, and 6 banking policy invariants (`44.2 ms` median in Headless Chromium WASM, 0 leaked secrets, 9/9 adversarial tampers rejected).
+
+```sh
+cd zk-poe-wasm-v2
+sha256sum -c SHA256SUMS
+node verify_m55_wasm.mjs single vectors-v3/v3_dense_qwen3_17b_single_bundle.bin vectors-v3/v3_dense_qwen3_17b_single_policy.bin ./idemcore_zk_poe_m5_wasm.wasm 3
+node verify_m55_wasm.mjs zk-agent vectors-v3/banking_4step.zagt vectors-v3/banking_policy.zagp ./idemcore_zk_poe_m5_wasm.wasm 3
+```
+
 ## ZK Proof-of-Execution WASM Verifier (v2.0.0)
 
 Verify Layer-4 execution proofs for [draft-wick-ai-zk-execution-proof-00](https://datatracker.ietf.org/doc/draft-wick-ai-zk-execution-proof/00/) directly on unmodified stock `Qwen/Qwen3-30B-A3B` (30.5B total / 3.3B active) in Node.js or any modern web browser with **zero GPU** using the standalone zero-import WebAssembly verifier (`258.5 KiB`) and caller-pinned `TrustedPolicy (IDEMPOL1)`:

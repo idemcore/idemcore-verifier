@@ -64,4 +64,10 @@ def conjecturedSoundnessBits (numQueries powBits : Nat) : Nat :=
 def isV2Soundness100BitPolicy (pol : TrustedPolicy) : Prop :=
   pol.minQueries >= 50 ∧ pol.minPowBits >= 26
 
+/-- Opt-in ZK-PoE v3 `>= 128-bit` proven Johnson soundness policy at B = 8:
+    `minQueries >= 68` and `minPowBits >= 26` => `3*Q + 2*pow >= 256` (`>= 128.0` proven Johnson bits,
+    `>= 230` conjectured RS bits). -/
+def isV3Soundness128BitPolicy (pol : TrustedPolicy) : Prop :=
+  pol.minQueries >= 68 ∧ pol.minPowBits >= 26
+
 end IdemcoreVerifier

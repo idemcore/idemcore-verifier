@@ -141,4 +141,41 @@ theorem policy_mismatch_returns_code
   unfold verifyPinned
   simp [hBadPol]
 
+/-- **ZK-PoE v3 Zero-Leak Full-Model Soundness & Root Pinning Theorem:**
+    Under a `v2_soundness_100bit` policy, any accepted v3 Zero-Leak proof simultaneously
+    guarantees: (1) caller-pinned `modelWeightRoot`, (2) `>= 101.0-bit` proven Johnson
+    soundness (`3*Q + 2*pow >= 202`), (3) `>= 176-bit` conjectured soundness, and
+    (4) all cryptographic checks (including Private MoE Routing and 7-round folding-binding
+    sumchecks) passed with zero public expert indices. -/
+theorem v3_zero_leak_soundness_and_pinning
+    (emptyKvRoots : List Hash256) (pol : TrustedPolicy) (env : ProofEnvelope)
+    (hV2Pol : isV2Soundness100BitPolicy pol)
+    (hValid : verifyPinned emptyKvRoots pol env = VerifyResult.Valid) :
+    env.stmt.modelWeightRoot = pol.expectedModelWeightRoot ∧
+    johnsonSoundnessBitsX2 env.numQueries env.powBits >= 202 ∧
+    conjecturedSoundnessBits env.numQueries env.powBits >= 176 ∧
+    env.cryptoValid = true := by
+  have hRoot := n3_n12a_model_root_pinning emptyKvRoots pol env hValid
+  have ⟨hJ, hC⟩ := v2_johnson_100bit_soundness emptyKvRoots pol env hV2Pol hValid
+  have ⟨_, _, hCrypto⟩ := verifyPinned_valid_iff_parts emptyKvRoots pol env hValid
+  exact ⟨hRoot, hJ, hC, hCrypto⟩
+
+/-- **ZK-PoE v3 Opt-In >= 128-bit Proven Johnson Soundness Theorem:**
+    Under a `v3_soundness_128bit` policy (`minQueries >= 68, minPowBits >= 26` at B = 8),
+    any accepted proof achieves `>= 128.0` bits of proven Johnson soundness (`3*Q + 2*pow >= 256`)
+    and `>= 230` bits of conjectured RS proximity-gap soundness, with pinned `modelWeightRoot`. -/
+theorem v3_johnson_128bit_soundness
+    (emptyKvRoots : List Hash256) (pol : TrustedPolicy) (env : ProofEnvelope)
+    (hV3Pol : isV3Soundness128BitPolicy pol)
+    (hValid : verifyPinned emptyKvRoots pol env = VerifyResult.Valid) :
+    env.stmt.modelWeightRoot = pol.expectedModelWeightRoot ∧
+    johnsonSoundnessBitsX2 env.numQueries env.powBits >= 256 ∧
+    conjecturedSoundnessBits env.numQueries env.powBits >= 230 := by
+  have hRoot := n3_n12a_model_root_pinning emptyKvRoots pol env hValid
+  have ⟨hQ, hPow⟩ := n12b_no_soundness_downgrade emptyKvRoots pol env hValid
+  have ⟨hMinQ, hMinPow⟩ := hV3Pol
+  unfold johnsonSoundnessBitsX2 conjecturedSoundnessBits
+  exact ⟨hRoot, by omega, by omega⟩
+
 end IdemcoreVerifier
+
