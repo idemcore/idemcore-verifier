@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Idemcore-ZK-PoE — Live Zero-GPU Browser Verifier (v2.0.0)</title>
+  <style>
+    :root { --bg: #0b1020; --card: #131a2e; --border: #253052; --text: #e8eefc; --muted: #93a3c7; --pass: #19c37d; --fail: #ff5c72; --accent: #5b8cff; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 880px; margin: 32px auto; padding: 0 20px; }
+    h1 { font-size: 1.6rem; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+    .meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; color: var(--muted); word-break: break-all; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    button.tamper { background: #3b2234; border: 1px solid #7c3552; color: #ffd4dc; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    .out { margin-top: 16px; padding: 14px; border-radius: 8px; background: #090d1a; border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; white-space: pre-wrap; }
+    .pass { border-color: var(--pass); color: var(--pass); }
+    .fail { border-color: var(--fail); color: var(--fail); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Idemcore-ZK-PoE — Live Zero-GPU Browser Verifier (v2.0.0)</h1>
+    <div class="sub">100% client-side WebAssembly (258.5 KiB, zero imports, zero backend) verifying unmodified official stock <code>Qwen/Qwen3-30B-A3B</code> execution proofs under a caller-pinned <code>TrustedPolicy (IDEMPOL1)</code>.</div>
+
+    <div class="card">
+      <div><strong>Model:</strong> <code>Qwen/Qwen3-30B-A3B</code> (30.5B total / 3.3B active, HF rev <code>ad44e777...</code>)</div>
+      <div class="meta">model_weight_root: 6c47aac05e1e83d9413fd78b99eeb136f664bd47e868832177d83e76a693edd8</div>
+      <div class="meta">H100 == MI300X 0-bit identical single bundle_sha256: d67ad15fdfd4e321c6e307fcaa9b9023fcb3e86404e44328585f6ec21b56ee95</div>
+      <div class="meta">MI300X 8-step full-prefill+decode bundle_sha256: cc2d41c274580594fe940a0a0c483de1fa8939a2e2bed046e23ff10d175b52df</div>
+
+      <div class="btns">
+        <button onclick="runCheck('single', 'clean')">Verify Single-Token Proof (H100 == MI300X, 1.655 MiB)</button>
+        <button onclick="runCheck('batched', 'clean')">Verify 8-Step Batched Proof (Full Prefill+Decode, 4.121 MiB)</button>
+        <button class="tamper" onclick="runCheck('single', 'bitflip')">Tamper: Flip 1 Bit in Proof</button>
+        <button class="tamper" onclick="runCheck('single', 'root')">Tamper N12: Swap model_weight_root</button>
+        <button class="tamper" onclick="runCheck('single', 'queries')">Tamper N12: Raise min_queries</button>
+      </div>
+      <div id="result" class="out">Click any button above to run live WASM verification in your browser...</div>
+    </div>
+  </div>
+
+  <script>
+    let wasmInstance = null;
+    const cache = {};
+
+    async function loadWasm() {
+      if (wasmInstance) return wasmInstance;
+      const resp = await fetch("./idemcore_zk_poe_m5_wasm.wasm");
+      const bytes = await resp.arrayBuffer();
+      const { instance } = await WebAssembly.instantiate(bytes, {});
+      wasmInstance = instance;
+      return instance;
+    }
+
+    async function loadFile(url) {
+      if (cache[url]) return cache[url];
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("Failed to fetch " + url + " (" + resp.status + ")");
+      const arr = new Uint8Array(await resp.arrayBuffer());
+      cache[url] = arr;
+      return arr;
+    }
+
+    async function runCheck(mode, tamper) {
+      const el = document.getElementById("result");
+      el.className = "out";
+      el.textContent = "Loading WASM and proof bundle...";
+      try {
+        const inst = await loadWasm();
+        const bUrl = mode === "batched" ? "./vectors/batched_qwen3_stock_bundle.bin" : "./vectors/single_qwen3_stock_bundle.bin";
+        const pUrl = mode === "batched" ? "./vectors/batched_qwen3_stock_policy.bin" : "./vectors/single_qwen3_stock_policy.bin";
+        const bundle = new Uint8Array(await loadFile(bUrl));
+        const policy = new Uint8Array(await loadFile(pUrl));
+
+        if (tamper === "bitflip") bundle[Math.floor(bundle.length / 2)] ^= 0x01;
+        if (tamper === "root") policy[8] ^= 0x01;
+        if (tamper === "queries") {
+          const dv = new DataView(policy.buffer, policy.byteOffset, policy.byteLength);
+          dv.setUint32(72, dv.getUint32(72, true) + 1, true);
+        }
+
+        const { memory, alloc, dealloc, verify_m55_single_pinned, verify_m55_batched_pinned } = inst.exports;
+        const fn = mode === "batched" ? verify_m55_batched_pinned : verify_m55_single_pinned;
+        const bPtr = alloc(bundle.length);
+        const pPtr = alloc(policy.length);
+        new Uint8Array(memory.buffer, bPtr, bundle.length).set(bundle);
+        new Uint8Array(memory.buffer, pPtr, policy.length).set(policy);
+        const t0 = performance.now();
+        const rc = fn(bPtr, bundle.length, pPtr, policy.length);
+        const dt = (performance.now() - t0).toFixed(2);
+        dealloc(bPtr, bundle.length);
+        dealloc(pPtr, policy.length);
+
+        const label = rc === 1 ? "PASS (rc=1)" : rc === -2 ? "REJECTED — TrustedPolicy Violation N12 (rc=-2)" : rc === 0 ? "REJECTED — Cryptographic Proof Invalid (rc=0)" : "PARSE ERROR (rc=" + rc + ")";
+        el.className = "out " + (rc === 1 ? "pass" : "fail");
+        el.textContent = "Mode: " + mode + " | Scenario: " + tamper + "\nResult: " + label + "\nBrowser WASM Verify Time: " + dt + " ms\nBundle Size: " + bundle.length.toLocaleString() + " bytes | Policy Size: " + policy.length + " bytes";
+      } catch (err) {
+        el.className = "out fail";
+        el.textContent = "Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>

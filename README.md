@@ -29,6 +29,19 @@ This repository is the **open half** of Idemcore:
 The inference engine itself is not in this repository and is not open source.
 You do not need it to check a claim: the verifier only needs two logs.
 
+## ZK Proof-of-Execution WASM Verifier (v2.0.0)
+
+Verify Layer-4 execution proofs for [draft-wick-ai-zk-execution-proof-00](https://datatracker.ietf.org/doc/draft-wick-ai-zk-execution-proof/00/) directly on unmodified stock `Qwen/Qwen3-30B-A3B` (30.5B total / 3.3B active) in Node.js or any modern web browser with **zero GPU** using the standalone zero-import WebAssembly verifier (`258.5 KiB`) and caller-pinned `TrustedPolicy (IDEMPOL1)`:
+
+```sh
+cd zk-poe-wasm-v2
+sha256sum -c SHA256SUMS
+node verify_m55_wasm.mjs single vectors/single_qwen3_stock_bundle.bin vectors/single_qwen3_stock_policy.bin ./idemcore_zk_poe_m5_wasm.wasm 5
+node verify_m55_wasm.mjs batched vectors/batched_qwen3_stock_bundle.bin vectors/batched_qwen3_stock_policy.bin ./idemcore_zk_poe_m5_wasm.wasm 5
+```
+
+See [zk-poe-wasm-v2/README.md](zk-poe-wasm-v2/README.md) for the standalone static Live Browser Verifier (`index.html`), verified SHA-256 digests (`d67ad15f…` H100 == MI300X 0-bit identical single-token bundle; `cc2d41c2…` 8-step full-prefill+decode batched bundle), and `N1`–`N12` tamper checks.
+
 ## Cross-Silicon Handoff (v1.2.0)
 
 Verify receipts for [draft-wick-ai-cross-silicon-handoff-00](https://datatracker.ietf.org/doc/draft-wick-ai-cross-silicon-handoff/00/) offline, together with the public evidence bundle:
