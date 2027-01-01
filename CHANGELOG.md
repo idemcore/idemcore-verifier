@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 2.1.0 (2027-01-01)
+
+* **Layer-4 ZK-PoE v2 (`101.0-bit` proven Johnson / `176.0-bit` conjectured):** upgrades the standalone zero-GPU WASM verifier (`zk-poe-wasm-v2/idemcore_zk_poe_m5_wasm.wasm`, `310.5 KiB`) to support `V2Soundness100Bit` (`Q=50, pow_bits=26`), zero-public-index Private MoE Routing (`verify_v2_execution_pinned` / `IDZKV2P1`), Active-Only opening, and 32,768-token Paged KV Merkle verification while keeping full backward compatibility with all `v2.0.0` / `v2.0.1` vectors and commands.
+* **Lean 4 formal soundness specification (`lean-verifier/`):** adds the machine-checked Lean 4 verifier specification (**11 theorems**, `0 sorry`, `0` custom axioms).
+* **Python CLI & library (`idemcore-verify==2.1.0`):** adds pure-stdlib `idemcore-verify zk-poe` subcommand for `IDEMPOL1` / `IDZKV2P1` policy inspection and standalone WASM verification.
+* **Public v2 proof vectors (`zk-poe-wasm-v2/vectors-v2/` + GitHub Release `v2.1.0` assets):** adds 48-layer stock `Qwen/Qwen3-30B-A3B` (`30.5B` total / `3.3B` active) `101.0-bit` single and 8-step batched bundles (0-bit identical across AWS NVIDIA H100 and AMD Instinct MI300X) plus the unified 3-vendor 0-bit `V2ExecutionProof` bundle.
+* Existing `v1.0`, `v2.0.0`, and `v2.0.1` commits and tags are untouched.
+
 ## 2.0.1 (2027-01-01)
 
 * **PyPI package version alignment:** sets the Python package version to `2.0.1` so it matches the `v2.0.0` GitHub release line. The `v2.0.0` release shipped the Layer-4 ZK-PoE WebAssembly verifier and proof vectors, but the Python package still declared `1.2.0`, so its PyPI upload was rejected as a duplicate. No verifier behavior changes. The `v2.0.0` tag, GitHub release, and the v1.0 commit are unchanged.

@@ -5,7 +5,7 @@ import { performance } from "node:perf_hooks";
 
 const args = process.argv.slice(2);
 if (args.length < 3) {
-  console.error("Usage: node verify_m55_wasm.mjs <single|batched> <bundle.bin> <policy.bin> [wasm_path] [runs]");
+  console.error("Usage: node verify_m55_wasm.mjs <single|batched|v2-exec> <bundle.bin> <policy.bin> [wasm_path] [runs]");
   process.exit(1);
 }
 const mode = args[0];
@@ -22,8 +22,18 @@ const tInst0 = performance.now();
 const { instance } = await WebAssembly.instantiate(wasmBytes, {});
 const instMs = performance.now() - tInst0;
 
-const { memory, alloc, dealloc, verify_m55_single_pinned, verify_m55_batched_pinned } = instance.exports;
-const verifyFn = mode === "batched" ? verify_m55_batched_pinned : verify_m55_single_pinned;
+const { memory, alloc, dealloc, verify_m55_single_pinned, verify_m55_batched_pinned, verify_v2_execution_pinned } = instance.exports;
+let verifyFn, qOffset;
+if (mode === "batched") {
+  verifyFn = verify_m55_batched_pinned;
+  qOffset = 72;
+} else if (mode === "v2-exec") {
+  verifyFn = verify_v2_execution_pinned;
+  qOffset = 120;
+} else {
+  verifyFn = verify_m55_single_pinned;
+  qOffset = 72;
+}
 
 function callVerify(bBytes, pBytes) {
   const bPtr = alloc(bBytes.length);
@@ -55,15 +65,15 @@ const medianMs = times[Math.floor(times.length / 2)];
 const minMs = times[0];
 const maxMs = times[times.length - 1];
 
-// N12a tamper: flip 1 bit in expected_model_weight_root (offset 8 in IDEMPOL1)
+// N12a tamper: flip 1 bit in expected_model_weight_root (offset 8)
 const badPolRoot = Buffer.from(policyBytes);
 badPolRoot[8] ^= 0x01;
 const rcPolRoot = callVerify(bundleBytes, badPolRoot).rc;
 
-// N12e tamper: bump min_queries in policy (offset 72 in IDEMPOL1)
+// N12e tamper: bump min_queries in policy
 const badPolQ = Buffer.from(policyBytes);
-const curQ = badPolQ.readUInt32LE(72);
-badPolQ.writeUInt32LE(curQ + 1, 72);
+const curQ = badPolQ.readUInt32LE(qOffset);
+badPolQ.writeUInt32LE(curQ + 1, qOffset);
 const rcPolQ = callVerify(bundleBytes, badPolQ).rc;
 
 // Bundle 1-bit flip tamper

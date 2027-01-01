@@ -1,55 +1,57 @@
-# idemcore-verifier v2.0.0 (Apache-2.0 — Standalone Zero-GPU WASM Verifier)
+# idemcore-verifier v2.1.0 (Apache-2.0 — Standalone Zero-GPU WASM Verifier + Lean 4 Formal Spec)
 
-Standalone, zero-dependency WebAssembly (`wasm32-unknown-unknown`) verifier and verified Milestone M5.5 Turbo proof bundles for unmodified official stock **`Qwen/Qwen3-30B-A3B`** (Hugging Face revision `ad44e777bcd18fa416d9da3bd8f70d33ebb85d39`, 48 layers, 30.5B total / 3.3B active parameters, zero weight modification).
+Standalone, zero-dependency WebAssembly (`wasm32-unknown-unknown`) verifier and verified Layer-4 **Idemcore-ZK-PoE** proof bundles for unmodified official stock **`Qwen/Qwen3-30B-A3B`** (Hugging Face revision `ad44e777bcd18fa416d9da3bd8f70d33ebb85d39`, 48 layers, `30.5B` total / `3.3B` active MoE parameters, zero weight modification).
 
-Companion specification: Internet-Draft `draft-wick-ai-zk-execution-proof-00` (Layer 4 of the Idemcore verifiable AI trust stack).
+Companion specifications:
+- Internet-Draft `draft-wick-ai-zk-execution-proof-01` (Layer 4 of the Idemcore verifiable AI trust stack; supersedes `-00` while preserving full backward compatibility)
+- Lean 4 machine-checked verifier soundness proofs in `../lean-verifier/` (**11 theorems**, `0 sorry`, `0` custom axioms)
+
+## What is new in v2.1.0 (Strictly Additive)
+
+- **`V2Soundness100Bit` profile (`Q=50, pow_bits=26`):** raises proven Johnson soundness from `63.5-bit` (v1 / `v2.0.0`) to **`101.0-bit` proven Johnson** / **`176.0-bit` conjectured**.
+- **Backward-compatible `310.5 KiB` WASM binary (`317,909 B`):** verifies both `v2.0.0` (`vectors/`) and `v2.1.0` (`vectors-v2/`) proof bundles in Node.js and real Chromium WebAssembly (`77.6 ms` single, `294.3 ms` 8-step batched, `6.7 ms` unified private-routing execution proof).
+- **Zero-public-index Private MoE Routing + Active-Only Opening + 32,768-token Paged KV Merkle:** exported via `verify_v2_execution_pinned` with `IDZKV2P1` caller-pinned `TrustedPolicy`.
+- **0-bit exact cross-silicon proof identity:** verified byte-for-byte identical between AWS NVIDIA H100 (`<= 12 GiB` cap) and AMD Instinct MI300X (non-commercial academic R&D; commercial Idemcore workloads run exclusively on AWS EC2), plus 3-vendor `Intel Xeon == NVIDIA H100 == AMD MI300X` 0-bit parity on Private MoE Routing and `V2ExecutionProof`.
 
 ## Contents (Strictly Verifier-Only)
 
-- `idemcore_zk_poe_m5_wasm.wasm` — Standalone zero-import WASM verifier (`264,698 B` = `258.5 KiB`)
-- `verify_m55_wasm.mjs` — Node.js CLI verification & tamper-rejection harness
+- `idemcore_zk_poe_m5_wasm.wasm` — Standalone zero-import WASM verifier (`317,909 B` = `310.5 KiB`)
+- `verify_m55_wasm.mjs` — Node.js CLI verification & tamper-rejection harness (`single`, `batched`, `v2-exec`)
 - `index.html` — Standalone static Live Browser Verifier (zero backend, zero external CDN)
-- `vectors/single_qwen3_stock_bundle.bin` — Stock 48-layer 30B single-token proof (`1,735,301 B`; **0-bit identical** on NVIDIA H100 and AMD MI300X)
-- `vectors/single_qwen3_stock_policy.bin` — Caller-pinned `TrustedPolicy` (`IDEMPOL1`, `112 B`)
-- `vectors/batched_qwen3_stock_bundle.bin` — Stock 48-layer 30B 8-step batched full-prefill+decode proof (`4,320,700 B`, 5 prompt tokens + 4 decode tokens, 0 unproved prefix)
-- `vectors/batched_qwen3_stock_policy.bin` — Caller-pinned `TrustedPolicy` (`IDEMPOL1`, `124 B`)
-- `SHA256SUMS` — SHA-256 digests for all staged files
+- `vectors/` — Unchanged `v2.0.0` (63.5-bit Johnson) stock `Qwen3-30B-A3B` proof vectors (backward-compatible)
+- `vectors-v2/` — `v2.1.0` (`101.0-bit` proven Johnson) proof vectors and caller-pinned policies:
+  - `v2_single_qwen3_stock_bundle.bin` (`3,356,937 B` = `3.201 MiB`, 48L stock `Qwen3-30B-A3B`, **0-bit identical** H100 == MI300X)
+  - `v2_single_qwen3_stock_policy.bin` (`112 B`, `IDEMPOL1`, `Q=50, pow_bits=26`)
+  - `v2_batched_qwen3_stock_policy.bin` (`124 B`, `IDEMPOL1`, `Q=50, pow_bits=26`) — paired with `v2_batched_qwen3_stock_bundle.bin` (`7,999,296 B` = `7.629 MiB`, attached to GitHub Release `v2.1.0`)
+  - `v2_private_exec_bundle.bin` (`257,208 B` = `251.2 KiB`, unified `V2ExecutionProof` with 0 public expert indices, **0-bit identical** Xeon == H100 == MI300X)
+  - `v2_private_exec_policy.bin` (`162 B`, `IDZKV2P1`)
+- `SHA256SUMS` — SHA-256 digests for all staged files and the `v2.1.0` release asset
 
-## Verified SHA-256 Checksums
-
-- `model_weight_root`: `6c47aac05e1e83d9413fd78b99eeb136f664bd47e868832177d83e76a693edd8`
-- `single_qwen3_stock_bundle.bin`: `d67ad15fdfd4e321c6e307fcaa9b9023fcb3e86404e44328585f6ec21b56ee95`
-- `batched_qwen3_stock_bundle.bin`: `cc2d41c274580594fe940a0a0c483de1fa8939a2e2bed046e23ff10d175b52df`
-- `idemcore_zk_poe_m5_wasm.wasm`: `6ba313c2f0fa403ba2152352ed1f3efeefea78e6f703afb370a7fef0c8a83009`
-
-## Quick Self-Verification (Zero GPU Required)
+## Quick Self-Verification (Zero GPU)
 
 ```bash
-# 1. Verify file integrity
-sha256sum -c SHA256SUMS
+# 1. Verify v2 101-bit single-token 48-layer stock Qwen3-30B-A3B proof
+node zk-poe-wasm-v2/verify_m55_wasm.mjs single \
+  zk-poe-wasm-v2/vectors-v2/v2_single_qwen3_stock_bundle.bin \
+  zk-poe-wasm-v2/vectors-v2/v2_single_qwen3_stock_policy.bin
 
-# 2. Verify single-token stock Qwen3-30B-A3B proof (H100 == MI300X 0-bit identical) + tamper tests
-node verify_m55_wasm.mjs single vectors/single_qwen3_stock_bundle.bin vectors/single_qwen3_stock_policy.bin ./idemcore_zk_poe_m5_wasm.wasm 5
+# 2. Verify v2 unified Private MoE Routing + Active-Only + Paged KV proof
+node zk-poe-wasm-v2/verify_m55_wasm.mjs v2-exec \
+  zk-poe-wasm-v2/vectors-v2/v2_private_exec_bundle.bin \
+  zk-poe-wasm-v2/vectors-v2/v2_private_exec_policy.bin
 
-# 3. Verify 8-step batched full-prefill+decode stock Qwen3-30B-A3B proof + tamper tests
-node verify_m55_wasm.mjs batched vectors/batched_qwen3_stock_bundle.bin vectors/batched_qwen3_stock_policy.bin ./idemcore_zk_poe_m5_wasm.wasm 5
-
-# 4. Run Live Browser Verifier locally (no backend needed)
-python3 -m http.server 8080
-# Open http://localhost:8080/index.html in Chromium / Chrome / Firefox / Safari
+# 3. Verify v1 (v2.0.0) backward compatibility
+node zk-poe-wasm-v2/verify_m55_wasm.mjs single \
+  zk-poe-wasm-v2/vectors/single_qwen3_stock_bundle.bin \
+  zk-poe-wasm-v2/vectors/single_qwen3_stock_policy.bin
 ```
 
-## WASM Export ABI & Fail-Closed Return Codes
+## Honest Scope & Boundaries
 
-Exports: `memory`, `alloc(len)`, `dealloc(ptr, len)`, `verify_m55_single_pinned(proof_ptr, proof_len, policy_ptr, policy_len)`, `verify_m55_batched_pinned(proof_ptr, proof_len, policy_ptr, policy_len)`.
+- Full 48-layer stock `Qwen3-30B-A3B` bundles (`v2_single` and `v2_batched`) currently use position-first commitment while zero-public-expert-index Private MoE Routing + Active-Only opening + 32,768-token Paged KV are proven end-to-end with 3-vendor 0-bit parity in `V2ExecutionProof`.
+- Crossing `< 1.0 s/step` on 48 layers awaits GPU-resident sumcheck execution.
+- Prover internals are proprietary and are not included in this repository.
 
-- `1` — **PASS** (caller-pinned `TrustedPolicy` matched AND cryptographic proof verified)
-- `0` — **FAIL** (cryptographic verification failed)
-- `-1` — **PARSE ERROR** (malformed or truncated envelope)
-- `-2` — **POLICY VIOLATION** (`N12`: `model_weight_root`, architecture dimensions, tokens, `min_queries`, or `min_pow_bits` mismatch)
+## License
 
-## Soundness & Scope Notes
-
-- Cryptographic soundness: **101-bit conjectured** / **63.5-bit proven Johnson bound**.
-- MoE active-expert routing indices and router weights are public proof metadata (verifiable execution integrity, not zero-knowledge hiding of routing).
-- AMD MI300X proof vectors are strictly non-commercial R&D artifacts; commercial Idemcore workloads run exclusively on AWS EC2.
+Apache License 2.0 (see `LICENSE`).

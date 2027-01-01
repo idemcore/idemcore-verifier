@@ -18,6 +18,7 @@ from .receipt_r6 import check_receipt, load_receipt_document, input_error_code
 from .disclosure import check_disclosure
 from .trust import check_trust_file, check_key_trust
 from .receipt_set import load_set, check_set, SetFormatError
+from .zk_poe import parse_trusted_policy, verify_zk_poe_wasm
 
 
 def _print_check(path, res, as_json):
@@ -210,7 +211,36 @@ def main(argv=None) -> int:
     ap_cmd.add_argument("--strict", action="store_true", help="treat transition warnings as failure")
     ap_cmd.add_argument("--json", action="store_true", help="emit JSON output")
     sub.add_parser("cross-silicon", help="offline check of an idemcore-cross-silicon-handoff/v1 receipt")
+    zp = sub.add_parser("zk-poe", help="inspect a Layer-4 ZK-PoE TrustedPolicy or verify a bundle via standalone WASM")
+    zp.add_argument("--mode", choices=("single", "batched", "v2-exec"), default="single", help="proof mode (default: single)")
+    zp.add_argument("--bundle", help="path to binary ZK-PoE proof bundle (omit to inspect policy only)")
+    zp.add_argument("--policy", required=True, help="path to binary caller-pinned TrustedPolicy (IDEMPOL1 or IDZKV2P1)")
+    zp.add_argument("--wasm", help="path to standalone idemcore_zk_poe_m5_wasm.wasm")
+    zp.add_argument("--json", action="store_true", help="emit JSON output")
     a = ap.parse_args(argv)
+
+    if a.cmd == "zk-poe":
+        try:
+            if not a.bundle:
+                with open(a.policy, "rb") as fh:
+                    info = parse_trusted_policy(fh.read())
+                if a.json:
+                    print(json.dumps({"ok": True, "policy": info}, sort_keys=True))
+                else:
+                    print(f"OK   {a.policy}: {info['magic']} profile={info['soundness_profile']} "
+                          f"min_queries={info['min_queries']} min_pow_bits={info['min_pow_bits']} "
+                          f"root={info['model_weight_root']}")
+                return 0
+            res = verify_zk_poe_wasm(a.mode, a.bundle, a.policy, wasm_path=a.wasm, runs=1)
+        except Exception as e:
+            print(f"FAIL zk-poe: {e}", file=sys.stderr)
+            return 2
+        if a.json:
+            print(json.dumps(res, sort_keys=True))
+        else:
+            print(f"{'OK  ' if res['ok'] else 'FAIL'} {a.bundle}: mode={res['mode']} "
+                  f"profile={res['policy']['soundness_profile']} bundle_sha256={res['bundle_sha256']}")
+        return 0 if res["ok"] else 1
 
     if a.cmd == "appraise":
         if a.state:

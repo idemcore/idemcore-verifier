@@ -380,3 +380,12 @@ Starting in `v1.1.0` (additive on top of the pinned Zenodo v1.0 baseline commit 
 - Enforces deterministic precedence: `REFUSE > NOT_EVALUABLE > STALE > ESCALATE > ALLOW_CONDITIONAL > ALLOW`.
 - Implements the explicit `C05 / V07 / V21` split (verified invalid signature under a trusted key -> `REFUSE`; missing key, missing `cryptography`, or unproven denial on an intact record -> `NOT_EVALUABLE`), mandatory `reviewer` + `deadline` for `ESCALATE`, and optional `training_provenance_ref` (`draft-wick-ai-inference-receipt-03` Section 7.4).
 - Vendors Xinghua Zhao's (`ORCID: 0009-0001-0512-1237`) receiver-appraisal vectors verbatim under `vectors/receiver_appraisal/` with `SHA256SUMS.txt` and deterministic runner `python3 vectors/receiver_appraisal/run_appraisal_vectors.py`.
+
+
+### Layer-4 ZK-PoE v2 (`v2.1.0` — `101.0-bit` Proven Johnson + Lean 4 Formal Spec)
+
+`v2.1.0` additively upgrades `zk-poe-wasm-v2/` and adds `lean-verifier/` and `idemcore-verify zk-poe`:
+- **`V2Soundness100Bit` (`Q=50, pow_bits=26`):** `101.0-bit` proven Johnson / `176.0-bit` conjectured soundness on unmodified 48-layer stock `Qwen/Qwen3-30B-A3B` (`30.5B` total / `3.3B` active MoE parameters, HF rev `ad44e777bcd18fa416d9da3bd8f70d33ebb85d39`), with 0-bit byte-for-byte parity between AWS NVIDIA H100 (`19.251 s` single, `<= 12 GiB` cap) and AMD Instinct MI300X (`8.108 s` single, `24.581 s` / `3.073 s/step` 8-step batched; non-commercial academic R&D; commercial Idemcore workloads run exclusively on AWS EC2).
+- **Zero-GPU WASM (`310.5 KiB`):** backward-compatible with `v2.0.0` vectors and verifies `v2_single_101bit` (`77.6 ms`), `v2_batched_101bit` (`294.3 ms`), and `v2_private_exec_101bit` (`6.7 ms`) in Chromium WebAssembly.
+- **Lean 4 formal soundness (`lean-verifier/`):** 11 machine-checked theorems (`0 sorry`, `0` custom axioms).
+- **Scope:** full 48-layer stock bundles currently use position-first commitment while zero-public-expert-index Private MoE Routing + Active-Only + 32,768-token Paged KV are proven end-to-end with 3-vendor 0-bit parity in `V2ExecutionProof`; `< 1.0 s/step` on 48 layers awaits GPU-resident sumcheck.
