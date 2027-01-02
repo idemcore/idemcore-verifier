@@ -399,7 +399,7 @@ Thanks to the reviewers on [ossf/ai-ml-security#66](https://github.com/ossf/ai-m
 * [B.T (@taheri-h)](https://github.com/taheri-h) — sharing [prokura-network/prokura-verify](https://github.com/prokura-network/prokura-verify) (Apache-2.0), whose strict Ed25519 vectors surfaced the library-level small-order and non-canonical encoding gaps hardened in [#17](https://github.com/idemcore/idemcore-verifier/pull/17).
 
 
-## Release v5.0.0 — 16 Peaks, 207 Lean 4 Theorems & < 5 MB Offline Browser Verifier App
+## Release v5.0.1 — 16 Peaks, 207 Lean 4 Theorems & < 5 MB Offline Browser Verifier App
 
 - **Peaks #13–#16 Added:** `ZDBW v1/v2` Dual-Blind (full-model **310/310 tensors** on stock `Qwen/Qwen3-1.7B`, `T=1..512`, `30.62 KB/token` at `T=512` 101-bit, `zero_weight_leak = true`, `zero_io_leak = true`), `ZDIST v1` Distributed 3-GPU (full-model **36/36 layers, 687/687 tensors** on stock `openai/gpt-oss-120b`, H100 → L40S → MI300X == single-GPU MI300X 0-bit exact), and `ZRLG v1` ZK-RL/GRPO (**28/28 layers `self_attn.o_proj` 2048×2048 + LoRA rank-32**, `G=4` rollouts, 0-bit H100 == MI300X exact).
 - **207 Lean 4 Theorems (`0 sorry`):** Full theorem-to-property index in [`lean-verifier/THEOREM_MAP.md`](lean-verifier/THEOREM_MAP.md) (standard Lean axioms `propext` & `Quot.sound` only).

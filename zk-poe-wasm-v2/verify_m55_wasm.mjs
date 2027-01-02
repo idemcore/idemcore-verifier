@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Standalone Zero-GPU Node.js verifier harness for Idemcore unified WASM verifier (v5.0.0 — all 16 peaks).
+// Standalone Zero-GPU Node.js verifier harness for Idemcore unified WASM verifier (v5.0.1 — all 16 peaks).
 // Usage:
 //   node verify_m55_wasm.mjs <mode> <bundle.bin> <policy.bin> [wasm_path] [runs]
 // Modes:

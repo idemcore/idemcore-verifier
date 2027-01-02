@@ -1,4 +1,4 @@
-# Idemcore Unified Zero-GPU WebAssembly Verifier App (v5.0.0)
+# Idemcore Unified Zero-GPU WebAssembly Verifier App (v5.0.1)
 
 Standalone zero-import WebAssembly verifier suite (**2.8 MiB total**, under 5 MB) covering **all 16 Idemcore verification peaks** across Layers 2, 4, 5, and 6. Runs offline in Node.js or any modern browser with zero GPU, zero external runtime imports, zero model weights, and zero cleartext prompts.
 

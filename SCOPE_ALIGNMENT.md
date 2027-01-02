@@ -1,4 +1,4 @@
-# Layer & Tensor Scope Alignment Reference (v5.0.0)
+# Layer & Tensor Scope Alignment Reference (v5.0.1)
 
 Every Idemcore preprint, IETF Internet-Draft, and verifier release strictly distinguishes **full-model tensor scope** from **per-layer LoRA/projection scope** across Abstract, tables, and experimental sections.
 

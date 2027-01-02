@@ -1,4 +1,4 @@
-# Idemcore Lean 4 Formal Verifier — Theorem-to-Property Map (v5.0.0)
+# Idemcore Lean 4 Formal Verifier — Theorem-to-Property Map (v5.0.1)
 
 All **207 theorems** across **15 Lean 4 modules** build cleanly with `lake build`, **`0 sorry`**, and depend strictly on standard Lean axioms (`propext` and `Quot.sound`; zero custom axioms).
 

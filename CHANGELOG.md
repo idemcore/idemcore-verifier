@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 5.0.1 (2027-01-02)
+
+* Release tag now includes all 12 zk-poe-wasm-v2/vectors-v5/ policy fixtures, which were missing from the v5.0.0 tag.
+* Includes the published Zenodo DOIs for Papers #10 (10.5281/zenodo.25890419), #11 (10.5281/zenodo.25890442), and #12 (10.5281/zenodo.25890465).
+
 ## 4.0.0 (2027-01-02)
 
 * **Complete 12-Peak Unified Zero-GPU WebAssembly Verifier (`zk-poe-wasm-v2/idemcore_zk_poe_m5_wasm.wasm`, 825,137 B, SHA-256 `6edae6294402c588b605bb4de83bcdc24111c1117198fc818236bd8f6e6a3006`):** adds offline WASM verification exports for all 5 remaining peaks alongside existing Layer-4 ZK-PoE v1–v3 and Layer-5 ZK-Agent:
