@@ -19,3 +19,9 @@ Every Idemcore preprint, IETF Internet-Draft, and verifier release strictly dist
 |---|---|---|---|---|
 | **Peak #7 v2 / Paper #7** (ZK-Compliance) | `IDEMZUNC v2 / IDEMZUNP v2` | `Qwen/Qwen3-1.7B` | **28/28 layers `self_attn.o_proj` (2048×2048) + LoRA rank-32** (non-membership & unlearning certificate) | 0-bit exact (H100 == MI300X) |
 | **Peak #15 / Paper #12** (ZK-RL / GRPO) | `ZRLG v1 / IDEMZRLP v1` | `Qwen/Qwen3-1.7B` | **28/28 layers `self_attn.o_proj` (2048×2048) + LoRA rank-32, `G=4` group rollouts** (112 layer-forward passes + reward/advantage/clipping/KL update) | 0-bit exact (H100 == MI300X, 4/4 files) |
+
+## Published Zenodo Preprints #10–#12
+
+- [Paper #10 v1.0 · Idemcore-ZK-DualBlind](https://zenodo.org/records/25890419) — DOI [10.5281/zenodo.25890419](https://doi.org/10.5281/zenodo.25890419). Unmodified stock Qwen/Qwen3-1.7B, full model, 310/310 tensors (ZDBW v1/v2, T=1, 64, 128, 256, 512); 40 Lean 4 theorems.
+- [Paper #11 v1.0 · Idemcore-ZK-Distributed](https://zenodo.org/records/25890442) — DOI [10.5281/zenodo.25890442](https://doi.org/10.5281/zenodo.25890442). Unmodified stock openai/gpt-oss-120b (116.8B total / ~5.1B active MoE parameters; 128 experts, top-4), full model, 36/36 layers, 687/687 tensors (ZDIST v1); 19 Lean 4 theorems.
+- [Paper #12 v1.0 · Idemcore-ZK-RL](https://zenodo.org/records/25890465) — DOI [10.5281/zenodo.25890465](https://doi.org/10.5281/zenodo.25890465). Unmodified stock Qwen/Qwen3-1.7B, per-layer scope only: 28/28 layers self_attn.o_proj (2048x2048) + LoRA rank-32, G=4 rollouts (ZRLG v1); not a full-model proof; 16 Lean 4 theorems.

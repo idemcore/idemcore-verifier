@@ -406,3 +406,8 @@ Thanks to the reviewers on [ossf/ai-ml-security#66](https://github.com/ossf/ai-m
 - **Strict Scope Alignment:** Explicit distinction between full-model tensor scope (310/310 and 687/687 tensors) and per-layer LoRA/projection scope (Paper #7 ZK-Compliance and Paper #12 ZK-RL/GRPO: 28/28L `self_attn.o_proj` + LoRA rank-32) in [`SCOPE_ALIGNMENT.md`](SCOPE_ALIGNMENT.md).
 - **Standalone Offline Browser Verifier App (`zk-poe-wasm-v2/index.html`):** 2.8 MiB total across 4 zero-import WASM modules covering all 16 peaks with zero GPU, zero model weights, and zero cleartext prompts.
 
+### Published Zenodo Preprints #10–#12
+
+- [Paper #10 v1.0 · Idemcore-ZK-DualBlind](https://zenodo.org/records/25890419) — DOI [10.5281/zenodo.25890419](https://doi.org/10.5281/zenodo.25890419). Unmodified stock Qwen/Qwen3-1.7B, full model, 310/310 tensors (ZDBW v1/v2, T=1, 64, 128, 256, 512); 40 Lean 4 theorems.
+- [Paper #11 v1.0 · Idemcore-ZK-Distributed](https://zenodo.org/records/25890442) — DOI [10.5281/zenodo.25890442](https://doi.org/10.5281/zenodo.25890442). Unmodified stock openai/gpt-oss-120b (116.8B total / ~5.1B active MoE parameters; 128 experts, top-4), full model, 36/36 layers, 687/687 tensors (ZDIST v1); 19 Lean 4 theorems.
+- [Paper #12 v1.0 · Idemcore-ZK-RL](https://zenodo.org/records/25890465) — DOI [10.5281/zenodo.25890465](https://doi.org/10.5281/zenodo.25890465). Unmodified stock Qwen/Qwen3-1.7B, per-layer scope only: 28/28 layers self_attn.o_proj (2048x2048) + LoRA rank-32, G=4 rollouts (ZRLG v1); not a full-model proof; 16 Lean 4 theorems.
