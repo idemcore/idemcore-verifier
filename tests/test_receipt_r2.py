@@ -38,7 +38,7 @@ class ReceiptR2CanonicalVectors(unittest.TestCase):
         with open(VECTORS_PATH, encoding="utf-8") as f:
             cls.pack = json.load(f)
 
-    def test_pack_has_all_six_required_rows(self):
+    def test_pack_has_all_eight_rows(self):
         ids = [v["id"] for v in self.pack["vectors"]]
         self.assertEqual(
             ids,
@@ -49,6 +49,8 @@ class ReceiptR2CanonicalVectors(unittest.TestCase):
                 "reject-receipt-payee-nfd",
                 "accept-receipt-unicode-escape",
                 "valid-receipt-non-bmp-utf16-order",
+                "reject-receipt-unpaired-surrogate",
+                "reject-receipt-nested-int-range",
             ],
         )
 
@@ -67,7 +69,7 @@ class ReceiptR2CanonicalVectors(unittest.TestCase):
         )
 
     @unittest.skipUnless(HAVE_CRYPTO, "cryptography not installed")
-    def test_all_six_shared_vectors(self):
+    def test_all_eight_shared_vectors(self):
         jwk = self.pack["jwk"]
         for v in self.pack["vectors"]:
             with self.subTest(vector=v["id"]):
@@ -183,6 +185,118 @@ class ReceiptR2CanonicalVectors(unittest.TestCase):
         self.assertEqual(res_l2.level_reached, "L2")
         self.assertEqual(res_l2.checks_not_performed, [])
         self.assertEqual(res_l2.positions, 4)
+
+
+class ReceiptR2BoundaryV503(unittest.TestCase):
+    """v5.0.3: unpaired UTF-16 surrogates and the nested whole-number bound inside prompt_json / params_json."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(VECTORS_PATH, encoding="utf-8") as f:
+            cls.pack = json.load(f)
+        cls.jwk = cls.pack["jwk"]
+        cls.base = cls.pack["vectors"][0]["receipt_json"]
+        cls.prompt = cls.pack["vectors"][0]["prompt_json"]
+
+    def check(self, receipt_text, **kw):
+        return verify_receipt_json(receipt_text, jwk=self.jwk, **kw)
+
+    def assert_rejected(self, res, code):
+        self.assertFalse(res.ok, res.errors)
+        self.assertIsNone(res.level_reached)
+        self.assertIn(code, res.check_codes)
+        self.assertIn(code, CHECK_CODES)
+
+    def test_unpaired_surrogate_in_receipt_string_field(self):
+        for esc in ("\\ud800", "\\udfff", "\\uD83D", "\\udc00"):
+            text = self.base.replace('"model_id":"example-model"', '"model_id":"bad' + esc + 'name"', 1)
+            with self.subTest(esc=esc):
+                self.assertNotEqual(text, self.base)
+                self.assert_rejected(self.check(text, prompt_json=self.prompt), "E_RECEIPT_UNPAIRED_SURROGATE")
+
+    def test_unpaired_surrogate_in_optional_receipt_field(self):
+        text = self.base.replace('"finish_reason":"stop"', '"finish_reason":"stop","request_id":"r\\ud801"', 1)
+        self.assert_rejected(self.check(text), "E_RECEIPT_UNPAIRED_SURROGATE")
+
+    def test_unpaired_surrogate_inside_prompt_and_params(self):
+        cases = [
+            {"prompt_json": '{"arguments":{"payee":"\\ud800"}}'},
+            {"prompt_json": '{"\\udc00":1}'},
+            {"prompt_json": '{"a":[{"b":["ok","x\\udbff"]}]}'},
+            {"params_json": '{"n":"\\ud800"}'},
+            {"params_json": '{"\\udfff":0}'},
+            {"params_json": '{"k":["\\udc00\\ud800"]}'},
+        ]
+        for kw in cases:
+            with self.subTest(kw=kw):
+                self.assert_rejected(self.check(self.base, **kw), "E_RECEIPT_UNPAIRED_SURROGATE")
+
+    def test_unpaired_high_followed_by_non_low_escape(self):
+        text = '{"a":"\\ud800\\u0041"}'
+        self.assert_rejected(self.check(self.base, params_json=text), "E_RECEIPT_UNPAIRED_SURROGATE")
+
+    def test_valid_surrogate_pairs_still_accepted(self):
+        v = self.pack["vectors"][5]
+        res = self.check(v["receipt_json"], params_json=v["params_json"])
+        self.assertTrue(res.ok, res.errors)
+        # supplementary-plane emoji written as a surrogate pair escape, in a value and in a key
+        pair_value = '{"emoji":"\\ud83d\\ude00"}'
+        pair_key = '{"\\ud83d\\ude00":1}'
+        for pj in (pair_value, pair_key):
+            obj = loads_strict_json(pj)
+            receipt = json.loads(v["receipt_json"])
+            from idemcore_verify.disclosure import tagged_hash
+            receipt["params_hash"] = tagged_hash("params", b"", canonical_json(obj))
+            # signature no longer matches the modified receipt; only assert the surrogate rule does not fire
+            res = verify_receipt(receipt, jwk=self.jwk, params_obj=obj)
+            with self.subTest(pj=pj):
+                self.assertNotIn("E_RECEIPT_UNPAIRED_SURROGATE", res.check_codes)
+                self.assertTrue(res.ok or res.check_codes == ["E_RECEIPT_SIGNATURE_INVALID"], res.errors)
+
+    def test_literal_surrogate_in_python_str_input_does_not_raise(self):
+        res = self.check(self.base, params_json='{"a":"' + chr(0xD800) + '"}')
+        self.assert_rejected(res, "E_RECEIPT_UNPAIRED_SURROGATE")
+        receipt = json.loads(self.base)
+        receipt["model_id"] = "bad" + chr(0xDFFF)
+        res = verify_receipt(receipt, jwk=self.jwk)
+        self.assert_rejected(res, "E_RECEIPT_UNPAIRED_SURROGATE")
+
+    def test_nested_whole_number_boundaries(self):
+        accepted = [9007199254740991, -9007199254740991, 0, -1]
+        rejected = [9007199254740992, -9007199254740992, 2**64, -(2**64), 2**53, 10**30]
+        for n in accepted:
+            for where in ("prompt_json", "params_json"):
+                with self.subTest(n=n, where=where):
+                    res = self.check(self.base, **{where: '{"n": %d}' % n})
+                    self.assertNotIn("E_RECEIPT_INT_RANGE", res.check_codes)
+        for n in rejected:
+            for where in ("prompt_json", "params_json"):
+                with self.subTest(n=n, where=where):
+                    res = self.check(self.base, **{where: '{"outer":[{"n": %d}]}' % n})
+                    self.assert_rejected(res, "E_RECEIPT_INT_RANGE")
+
+    def test_nested_whole_number_in_list_and_deep_object(self):
+        res = self.check(self.base, params_json='[1, [2, [18446744073709551616]]]')
+        self.assert_rejected(res, "E_RECEIPT_INT_RANGE")
+        res = self.check(self.base, prompt_json='{"a":{"b":{"c":-9007199254740992}}}')
+        self.assert_rejected(res, "E_RECEIPT_INT_RANGE")
+
+    def test_booleans_are_not_range_checked_as_whole_numbers(self):
+        res = self.check(self.base, params_json='{"flag": true, "other": false}')
+        self.assertNotIn("E_RECEIPT_INT_RANGE", res.check_codes)
+
+    def test_top_level_whole_number_code_unchanged(self):
+        text = self.base.replace('"prompt_tokens":150', '"prompt_tokens":9007199254740992', 1)
+        res = self.check(text)
+        self.assertFalse(res.ok)
+        self.assertIn("E_RECEIPT_FIELD_TYPE", res.check_codes)
+
+    def test_dict_api_nested_whole_number_range(self):
+        receipt = json.loads(self.base)
+        res = verify_receipt(receipt, jwk=self.jwk, params_obj={"n": 2**64})
+        self.assert_rejected(res, "E_RECEIPT_INT_RANGE")
+        res = verify_receipt(receipt, jwk=self.jwk, prompt_obj={"n": True, "m": [9007199254740991]})
+        self.assertNotIn("E_RECEIPT_INT_RANGE", res.check_codes)
 
 
 if __name__ == "__main__":

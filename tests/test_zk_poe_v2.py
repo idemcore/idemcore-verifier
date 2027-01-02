@@ -21,7 +21,7 @@ DENSE_WEIGHT_ROOT = "376ff26e1c732c8ce294ecfb157a885941cb60ac6bb95367d60d082bd76
 
 class TestZkPoeV3AndAgent(unittest.TestCase):
     def test_version_is_5_0_2(self):
-        self.assertEqual(__version__, "5.0.2")
+        self.assertEqual(__version__, "5.0.3")
 
     def test_wasm_binary_digest(self):
         self.assertEqual(sha256_file(WASM_BIN), "6edae6294402c588b605bb4de83bcdc24111c1117198fc818236bd8f6e6a3006")

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 5.0.3 (2027-01-02)
+
+- **Unpaired UTF-16 surrogates rejected with a named code (`E_RECEIPT_UNPAIRED_SURROGATE`):** `verify_receipt_json()` and `verify_receipt()` now reject any unpaired surrogate (U+D800-U+DFFF) in a receipt string field, and recursively in string values and object keys inside `prompt_json` / `params_json`, before canonicalization and UTF-8 encoding. Previously such input raised `UnicodeEncodeError`. Valid surrogate-pair escapes for supplementary-plane characters (for example the pair for U+1F600, and the U+10000 key of `valid-receipt-non-bmp-utf16-order`) are still accepted.
+- **Whole-number bound applied recursively inside canonical JSON commitments (`E_RECEIPT_INT_RANGE`):** every whole number (booleans excluded) inside `prompt_json` and `params_json`, at any nesting depth in objects and arrays, must lie in `[-(2^53-1), 2^53-1]`. Previously only floats and exponent-form literals were rejected there, so `{"n": 9007199254740992}` could verify at L1. Top-level receipt numeric fields keep their existing `E_RECEIPT_FIELD_TYPE` result.
+- **Interop vector pack extended from 6 to 8 rows:** `tests/vectors/receipt_canonical_vectors.json` adds `reject-receipt-unpaired-surrogate` and `reject-receipt-nested-int-range`, following the two boundary cases reported by Junseong Park (ORCID `0009-0008-7572-9919`) on `ossf/ai-ml-security#66`. These credits record the suggestions and do not imply any endorsement.
+
 ## 5.0.2 (2027-01-02)
 
 - **Strict raw-JSON `r2` receipt & commitment verification (`idemcore_verify.receipt_r2`):** added `verify_receipt_json()` and `loads_strict_json()` inspecting raw JSON text BEFORE canonicalization to reject duplicate object keys at any depth (including `\u`-escaped duplicates, `E_RECEIPT_DUPLICATE_KEY`), exponent-form number literals such as `1.5e2` (`E_RECEIPT_EXPONENT_NUMBER`), fractional floats (`E_RECEIPT_NON_CANONICAL_NUMBER`), and invalid JSON / `NaN` / `Infinity` (`E_RECEIPT_INVALID_JSON`), applied consistently to `r2` receipts and canonical JSON commitments (`prompt_hash`, `params_hash`).

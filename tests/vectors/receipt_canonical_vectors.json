@@ -1,7 +1,7 @@
 {
   "pack_version": "receipt-canonical-vectors/v1",
   "spec": "draft-wick-ai-inference-receipt-04",
-  "notes": "Shared receipt-layer canonicalization, raw-JSON boundary, RFC 8785 UTF-16 non-BMP key ordering, and L1/L2 verification-level reporting vectors. Proposed by Junseong Park (ORCID 0009-0008-7572-9919) on ossf/ai-ml-security#66. These credits record the suggestions and do not imply any endorsement.",
+  "notes": "Shared receipt-layer canonicalization, raw-JSON boundary, RFC 8785 UTF-16 non-BMP key ordering, L1/L2 verification-level reporting, unpaired UTF-16 surrogate, and nested whole-number-range vectors. Proposed by Junseong Park (ORCID 0009-0008-7572-9919) on ossf/ai-ml-security#66. These credits record the suggestions and do not imply any endorsement.",
   "jwk": {
     "kty": "OKP",
     "crv": "Ed25519",
@@ -97,6 +97,30 @@
       "expected_params_canonical_sha256": "9d4cdc71dda603c42f9b21d88d0c2ffc31a76cd1bd461d7359406cf169845f1e",
       "code_point_order_params_canonical_hex": "7b22ee8080223a312c22f0908080223a327d",
       "code_point_order_params_canonical_sha256": "8706b5798a29d65739b3d1bbb1d009f87d005c71c8130c5353c4990c15ddfec8"
+    },
+    {
+      "id": "reject-receipt-unpaired-surrogate",
+      "description": "Raw r2 receipt JSON writes model_id as bad\\ud800name, an unpaired UTF-16 surrogate escape (U+D800); rejected with E_RECEIPT_UNPAIRED_SURROGATE before UTF-8 encoding instead of failing canonicalization.",
+      "receipt_json": "{\"chain_check\":\"0123456789abcdef\",\"chain_digest\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decoding\":\"greedy\",\"engine_build\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"engine_version\":\"example-engine-1\",\"finish_reason\":\"stop\",\"issued_at\":\"2027-01-02T00:00:00Z\",\"key_id\":\"ed25519:a313e35c271d51cf\",\"log_ref\":\"idemcore://logs/rcpt_000000000000000000000101\",\"model_id\":\"bad\\ud800name\",\"output_token_hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"output_tokens\":3,\"params_hash\":\"29c61f188009cb81d3b84208198043a54ad6a57daea34a3f2059e7da7cd68c56\",\"privacy\":\"full\",\"prompt_hash\":\"8879307068b1bbdade30f31dc5eea1833aa401d323f4827f1a950bfaf761ce0c\",\"prompt_tokens\":150,\"receipt_id\":\"rcpt_000000000000000000000101\",\"receipt_version\":\"r2\",\"signature\":\"SwLuJEJXGE1aMBAj7JGsq65M-Ppkwj2crD3cNwc5cVkphK-nUzVyq25lMUbq-WoybsAYrCgA4ETouOkWYnr5Aw\",\"tenant_id\":\"00000000-0000-4000-8000-000000000000\",\"variant\":0,\"weights_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "prompt_json": "{\"arguments\":{\"amount_minor\":150,\"currency\":\"USD\",\"payee\":\"Café\"},\"tool\":\"pay\"}",
+      "expected": "reject",
+      "expected_check_code": "E_RECEIPT_UNPAIRED_SURROGATE",
+      "expected_level_reached": null,
+      "expected_checks_not_performed": [
+        "hash_log_verification"
+      ]
+    },
+    {
+      "id": "reject-receipt-nested-int-range",
+      "description": "Signed r2 receipt commits to params_json {\"n\": 9007199254740992} (2^53), a whole number outside [-(2^53-1), 2^53-1] inside a canonical JSON commitment; rejected with E_RECEIPT_INT_RANGE.",
+      "receipt_json": "{\"chain_check\":\"0123456789abcdef\",\"chain_digest\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decoding\":\"greedy\",\"engine_build\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"engine_version\":\"example-engine-1\",\"finish_reason\":\"stop\",\"issued_at\":\"2027-01-02T00:00:00Z\",\"key_id\":\"ed25519:a313e35c271d51cf\",\"log_ref\":\"idemcore://logs/rcpt_000000000000000000000108\",\"model_id\":\"example-model\",\"output_token_hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"output_tokens\":3,\"params_hash\":\"efe25a539b8172ff52b935115bb0fb99e25792fa2f26242471f89a3f94feb247\",\"privacy\":\"full\",\"prompt_hash\":\"8879307068b1bbdade30f31dc5eea1833aa401d323f4827f1a950bfaf761ce0c\",\"prompt_tokens\":150,\"receipt_id\":\"rcpt_000000000000000000000108\",\"receipt_version\":\"r2\",\"signature\":\"bYyHqvrZhCTRGpqhMFHNeliqo0V9uLQQ1hpxI0RFgUWG70Lqn-J9YVw3w8aBLkfK3c2GtGSsdSlTEe31RHluAA\",\"tenant_id\":\"00000000-0000-4000-8000-000000000000\",\"variant\":0,\"weights_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "params_json": "{\"n\": 9007199254740992}",
+      "expected": "reject",
+      "expected_check_code": "E_RECEIPT_INT_RANGE",
+      "expected_level_reached": null,
+      "expected_checks_not_performed": [
+        "hash_log_verification"
+      ]
     }
   ]
 }

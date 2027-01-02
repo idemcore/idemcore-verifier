@@ -84,6 +84,8 @@ CHECK_CODES: Dict[str, str] = {
     "E_RECEIPT_LOG_INVALID": "the attached format v2 hash log failed format or chain checks",
     "E_RECEIPT_LOG_CHAIN_MISMATCH": "the attached hash log chain digest differs from the receipt chain_digest",
     "E_RECEIPT_POSITION_COUNT": "the attached hash log position count differs from prompt_tokens + output_tokens",
+    "E_RECEIPT_UNPAIRED_SURROGATE": "a receipt field or canonical JSON commitment (prompt_json, params_json) contains an unpaired UTF-16 surrogate (U+D800-U+DFFF), in a string value or an object key",
+    "E_RECEIPT_INT_RANGE": "a whole number inside a canonical JSON commitment (prompt_json or params_json) is outside [-(2^53-1), 2^53-1]",
     "E_CRYPTO_UNAVAILABLE": "a key was supplied but the optional cryptography package is not installed",
 }
 
@@ -251,6 +253,50 @@ def _calendar_ok(m: "re.Match[str]") -> bool:
     return 1 <= d <= days
 
 
+def _has_surrogate(s: str) -> bool:
+    return any(0xD800 <= ord(ch) <= 0xDFFF for ch in s)
+
+
+def _find_unpaired_surrogates(obj: Any, path: str = "$") -> List[str]:
+    """Paths of strings (values or object keys) holding an unpaired UTF-16 surrogate.
+
+    json.loads combines a valid surrogate pair escape (e.g. the pair for U+1F600) into one
+    supplementary-plane code point, so any surrogate code point left in a parsed
+    string is unpaired and cannot be encoded as UTF-8.
+    """
+    out: List[str] = []
+    stack: List[Tuple[str, Any]] = [(path, obj)]
+    while stack:
+        p, v = stack.pop()
+        if isinstance(v, str):
+            if _has_surrogate(v):
+                out.append(p)
+        elif isinstance(v, dict):
+            for k, x in v.items():
+                if isinstance(k, str) and _has_surrogate(k):
+                    out.append(f"{p}.<key>")
+                stack.append((f"{p}.{k}" if not (isinstance(k, str) and _has_surrogate(k)) else f"{p}.<key>", x))
+        elif isinstance(v, list):
+            stack.extend((f"{p}[{i}]", x) for i, x in enumerate(v))
+    return sorted(out)
+
+
+def _find_int_range(obj: Any, path: str = "$") -> List[Tuple[str, int]]:
+    """Paths and values of whole numbers outside [-(2^53-1), 2^53-1]. Booleans are not counted as whole numbers here."""
+    out: List[Tuple[str, int]] = []
+    stack: List[Tuple[str, Any]] = [(path, obj)]
+    while stack:
+        p, v = stack.pop()
+        if _is_int(v):
+            if v > MAX_SAFE or v < -MAX_SAFE:
+                out.append((p, v))
+        elif isinstance(v, dict):
+            stack.extend((f"{p}.{k}", x) for k, x in v.items())
+        elif isinstance(v, list):
+            stack.extend((f"{p}[{i}]", x) for i, x in enumerate(v))
+    return sorted(out, key=lambda t: t[0])
+
+
 def _find_floats(obj: Any, path: str = "$") -> List[str]:
     out: List[str] = []
     stack = [(path, obj)]
@@ -402,6 +448,17 @@ def verify_receipt(
 
     res.receipt_version = receipt.get("receipt_version") if isinstance(receipt.get("receipt_version"), str) else None
 
+    # Unpaired surrogates cannot be encoded as UTF-8: reject with a named code before canonicalization.
+    surrogates = _find_unpaired_surrogates(receipt, "receipt$")
+    if prompt_obj is not None:
+        surrogates += _find_unpaired_surrogates(prompt_obj, "prompt$")
+    if params_obj is not None:
+        surrogates += _find_unpaired_surrogates(params_obj, "params$")
+    if surrogates:
+        for p in surrogates:
+            err(f"unpaired UTF-16 surrogate (U+D800-U+DFFF) at {p}", "E_RECEIPT_UNPAIRED_SURROGATE")
+        return res
+
     floats = _find_floats(receipt, "receipt$")
     if prompt_obj is not None:
         floats += _find_floats(prompt_obj, "prompt$")
@@ -418,7 +475,29 @@ def verify_receipt(
         res.check_codes.extend(fcodes)
         return res
 
-    preimage = signing_preimage(receipt)
+    # Section 4 whole-number bound applies recursively inside canonical JSON commitments.
+    ranged: List[Tuple[str, int]] = []
+    if prompt_obj is not None:
+        ranged += _find_int_range(prompt_obj, "prompt$")
+    if params_obj is not None:
+        ranged += _find_int_range(params_obj, "params$")
+    if ranged:
+        for p, n in ranged:
+            err(
+                f"whole number {n} at {p} is outside [-(2^53-1), 2^53-1]",
+                "E_RECEIPT_INT_RANGE",
+            )
+        return res
+
+    try:
+        preimage = signing_preimage(receipt)
+        if prompt_obj is not None:
+            canonical_json(prompt_obj)
+        if params_obj is not None:
+            canonical_json(params_obj)
+    except UnicodeEncodeError:
+        err("unpaired UTF-16 surrogate (U+D800-U+DFFF) cannot be encoded as UTF-8", "E_RECEIPT_UNPAIRED_SURROGATE")
+        return res
     res.canonical_preimage_sha256 = hashlib.sha256(preimage).hexdigest()
     if expected_canonical_sha256 is not None and res.canonical_preimage_sha256 != expected_canonical_sha256:
         err(
