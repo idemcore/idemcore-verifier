@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 5.0.2 (2027-01-02)
+
+- **Strict raw-JSON `r2` receipt & commitment verification (`idemcore_verify.receipt_r2`):** added `verify_receipt_json()` and `loads_strict_json()` inspecting raw JSON text BEFORE canonicalization to reject duplicate object keys at any depth (including `\u`-escaped duplicates, `E_RECEIPT_DUPLICATE_KEY`), exponent-form number literals such as `1.5e2` (`E_RECEIPT_EXPONENT_NUMBER`), fractional floats (`E_RECEIPT_NON_CANONICAL_NUMBER`), and invalid JSON / `NaN` / `Infinity` (`E_RECEIPT_INVALID_JSON`), applied consistently to `r2` receipts and canonical JSON commitments (`prompt_hash`, `params_hash`).
+- **RFC 8785 (JCS) UTF-16 code-unit key sorting:** updated canonical JSON serialization across `receipt_r2`, `receipt_r6`, `signed_refusal`, and `disclosure` to sort object keys by UTF-16BE code units (`key.encode("utf-16-be")`), aligning non-BMP key ordering (`\ue000` vs `\U00010000`) with RFC 8785 Section 3.2.3.
+- **Explicit verification level reporting (`L1` vs `L2`):** added structured `level_reached` and `checks_not_performed` fields (e.g., `level_reached="L1"`, `checks_not_performed=["hash_log_verification"]` when no hash log is attached).
+- **Shared receipt-layer interop vector pack:** added `tests/vectors/receipt_canonical_vectors.json` (6 vectors with canonical preimage bytes, SHA-256 digests, and named check codes) and `tests/test_receipt_r2.py`, addressing review feedback from Junseong Park (ORCID `0009-0008-7572-9919`) on `ossf/ai-ml-security#66`. These credits record the suggestions and do not imply any endorsement.
+
 ## 5.0.1 (2027-01-02)
 
 * Release tag now includes all 12 zk-poe-wasm-v2/vectors-v5/ policy fixtures, which were missing from the v5.0.0 tag.

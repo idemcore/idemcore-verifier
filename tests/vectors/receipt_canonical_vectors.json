@@ -1,0 +1,102 @@
+{
+  "pack_version": "receipt-canonical-vectors/v1",
+  "spec": "draft-wick-ai-inference-receipt-04",
+  "notes": "Shared receipt-layer canonicalization, raw-JSON boundary, RFC 8785 UTF-16 non-BMP key ordering, and L1/L2 verification-level reporting vectors. Proposed by Junseong Park (ORCID 0009-0008-7572-9919) on ossf/ai-ml-security#66. These credits record the suggestions and do not imply any endorsement.",
+  "jwk": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "If2IN3_IcwAZecIKiORHctd1-eKv7I4j4DoX_hTrnrs",
+    "kid": "ed25519:a313e35c271d51cf"
+  },
+  "vectors": [
+    {
+      "id": "valid-receipt-nfc",
+      "description": "Valid signed r2 receipt with NFC payee (Caf + U+00E9); L1 pass without attached hash log.",
+      "receipt_json": "{\"chain_check\":\"0123456789abcdef\",\"chain_digest\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decoding\":\"greedy\",\"engine_build\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"engine_version\":\"example-engine-1\",\"finish_reason\":\"stop\",\"issued_at\":\"2027-01-02T00:00:00Z\",\"key_id\":\"ed25519:a313e35c271d51cf\",\"log_ref\":\"idemcore://logs/rcpt_000000000000000000000101\",\"model_id\":\"example-model\",\"output_token_hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"output_tokens\":3,\"params_hash\":\"29c61f188009cb81d3b84208198043a54ad6a57daea34a3f2059e7da7cd68c56\",\"privacy\":\"full\",\"prompt_hash\":\"8879307068b1bbdade30f31dc5eea1833aa401d323f4827f1a950bfaf761ce0c\",\"prompt_tokens\":150,\"receipt_id\":\"rcpt_000000000000000000000101\",\"receipt_version\":\"r2\",\"signature\":\"SwLuJEJXGE1aMBAj7JGsq65M-Ppkwj2crD3cNwc5cVkphK-nUzVyq25lMUbq-WoybsAYrCgA4ETouOkWYnr5Aw\",\"tenant_id\":\"00000000-0000-4000-8000-000000000000\",\"variant\":0,\"weights_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "prompt_json": "{\"arguments\":{\"amount_minor\":150,\"currency\":\"USD\",\"payee\":\"Café\"},\"tool\":\"pay\"}",
+      "expected": "accept",
+      "expected_check_code": null,
+      "expected_level_reached": "L1",
+      "expected_checks_not_performed": [
+        "hash_log_verification"
+      ],
+      "expected_signing_preimage_utf8": "idemcore-receipt/r1\n{\"chain_check\":\"0123456789abcdef\",\"chain_digest\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decoding\":\"greedy\",\"engine_build\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"engine_version\":\"example-engine-1\",\"finish_reason\":\"stop\",\"issued_at\":\"2027-01-02T00:00:00Z\",\"key_id\":\"ed25519:a313e35c271d51cf\",\"log_ref\":\"idemcore://logs/rcpt_000000000000000000000101\",\"model_id\":\"example-model\",\"output_token_hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"output_tokens\":3,\"params_hash\":\"29c61f188009cb81d3b84208198043a54ad6a57daea34a3f2059e7da7cd68c56\",\"privacy\":\"full\",\"prompt_hash\":\"8879307068b1bbdade30f31dc5eea1833aa401d323f4827f1a950bfaf761ce0c\",\"prompt_tokens\":150,\"receipt_id\":\"rcpt_000000000000000000000101\",\"receipt_version\":\"r2\",\"tenant_id\":\"00000000-0000-4000-8000-000000000000\",\"variant\":0,\"weights_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "expected_signing_preimage_hex": "6964656d636f72652d726563656970742f72310a7b22636861696e5f636865636b223a2230313233343536373839616263646566222c22636861696e5f646967657374223a2264646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464222c226465636f64696e67223a22677265656479222c22656e67696e655f6275696c64223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c22656e67696e655f76657273696f6e223a226578616d706c652d656e67696e652d31222c2266696e6973685f726561736f6e223a2273746f70222c226973737565645f6174223a22323032372d30312d30325430303a30303a30305a222c226b65795f6964223a22656432353531393a61333133653335633237316435316366222c226c6f675f726566223a226964656d636f72653a2f2f6c6f67732f726370745f303030303030303030303030303030303030303030313031222c226d6f64656c5f6964223a226578616d706c652d6d6f64656c222c226f75747075745f746f6b656e5f68617368223a2263636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363222c226f75747075745f746f6b656e73223a332c22706172616d735f68617368223a2232396336316631383830303963623831643362383432303831393830343361353461643661353764616561333461336632303539653764613763643638633536222c2270726976616379223a2266756c6c222c2270726f6d70745f68617368223a2238383739333037303638623162626461646533306633316463356565613138333361613430316433323366343832376631613935306266616637363163653063222c2270726f6d70745f746f6b656e73223a3135302c22726563656970745f6964223a22726370745f303030303030303030303030303030303030303030313031222c22726563656970745f76657273696f6e223a227232222c2274656e616e745f6964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303030222c2276617269616e74223a302c22776569676874735f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161227d",
+      "expected_signing_preimage_sha256": "9446aba2c4cc0a8bf30670324ef698092b1e1ade230e1a8cef5fb0b20583ebb0",
+      "expected_prompt_canonical_hex": "7b22617267756d656e7473223a7b22616d6f756e745f6d696e6f72223a3135302c2263757272656e6379223a22555344222c227061796565223a22436166c3a9227d2c22746f6f6c223a22706179227d",
+      "expected_prompt_canonical_sha256": "7b240e49ab156baf799cc63f5ffc32723aac0be6adc60075618f9c62217e2068"
+    },
+    {
+      "id": "reject-receipt-duplicate-key",
+      "description": "Raw r2 receipt JSON repeats prompt_tokens (150 then 151); rejected before any value is selected.",
+      "receipt_json": "{\"chain_check\":\"0123456789abcdef\",\"chain_digest\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decoding\":\"greedy\",\"engine_build\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"engine_version\":\"example-engine-1\",\"finish_reason\":\"stop\",\"issued_at\":\"2027-01-02T00:00:00Z\",\"key_id\":\"ed25519:a313e35c271d51cf\",\"log_ref\":\"idemcore://logs/rcpt_000000000000000000000101\",\"model_id\":\"example-model\",\"output_token_hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"output_tokens\":3,\"params_hash\":\"29c61f188009cb81d3b84208198043a54ad6a57daea34a3f2059e7da7cd68c56\",\"privacy\":\"full\",\"prompt_hash\":\"8879307068b1bbdade30f31dc5eea1833aa401d323f4827f1a950bfaf761ce0c\",\"prompt_tokens\":150,\"prompt_tokens\":151,\"receipt_id\":\"rcpt_000000000000000000000101\",\"receipt_version\":\"r2\",\"signature\":\"SwLuJEJXGE1aMBAj7JGsq65M-Ppkwj2crD3cNwc5cVkphK-nUzVyq25lMUbq-WoybsAYrCgA4ETouOkWYnr5Aw\",\"tenant_id\":\"00000000-0000-4000-8000-000000000000\",\"variant\":0,\"weights_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "prompt_json": "{\"arguments\":{\"amount_minor\":150,\"currency\":\"USD\",\"payee\":\"Café\"},\"tool\":\"pay\"}",
+      "expected": "reject",
+      "expected_check_code": "E_RECEIPT_DUPLICATE_KEY",
+      "expected_level_reached": null,
+      "expected_checks_not_performed": [
+        "hash_log_verification"
+      ]
+    },
+    {
+      "id": "reject-receipt-exponent-form",
+      "description": "Raw r2 receipt JSON encodes prompt_tokens as exponent-form 1.5e2; rejected before canonicalization.",
+      "receipt_json": "{\"chain_check\":\"0123456789abcdef\",\"chain_digest\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decoding\":\"greedy\",\"engine_build\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"engine_version\":\"example-engine-1\",\"finish_reason\":\"stop\",\"issued_at\":\"2027-01-02T00:00:00Z\",\"key_id\":\"ed25519:a313e35c271d51cf\",\"log_ref\":\"idemcore://logs/rcpt_000000000000000000000101\",\"model_id\":\"example-model\",\"output_token_hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"output_tokens\":3,\"params_hash\":\"29c61f188009cb81d3b84208198043a54ad6a57daea34a3f2059e7da7cd68c56\",\"privacy\":\"full\",\"prompt_hash\":\"8879307068b1bbdade30f31dc5eea1833aa401d323f4827f1a950bfaf761ce0c\",\"prompt_tokens\":1.5e2,\"receipt_id\":\"rcpt_000000000000000000000101\",\"receipt_version\":\"r2\",\"signature\":\"SwLuJEJXGE1aMBAj7JGsq65M-Ppkwj2crD3cNwc5cVkphK-nUzVyq25lMUbq-WoybsAYrCgA4ETouOkWYnr5Aw\",\"tenant_id\":\"00000000-0000-4000-8000-000000000000\",\"variant\":0,\"weights_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "prompt_json": "{\"arguments\":{\"amount_minor\":150,\"currency\":\"USD\",\"payee\":\"Café\"},\"tool\":\"pay\"}",
+      "expected": "reject",
+      "expected_check_code": "E_RECEIPT_EXPONENT_NUMBER",
+      "expected_level_reached": null,
+      "expected_checks_not_performed": [
+        "hash_log_verification"
+      ]
+    },
+    {
+      "id": "reject-receipt-payee-nfd",
+      "description": "Receipt commits to NFC payee (U+00E9) while presented prompt_json uses NFD (e + U+0301); rejected.",
+      "receipt_json": "{\"chain_check\":\"0123456789abcdef\",\"chain_digest\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decoding\":\"greedy\",\"engine_build\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"engine_version\":\"example-engine-1\",\"finish_reason\":\"stop\",\"issued_at\":\"2027-01-02T00:00:00Z\",\"key_id\":\"ed25519:a313e35c271d51cf\",\"log_ref\":\"idemcore://logs/rcpt_000000000000000000000101\",\"model_id\":\"example-model\",\"output_token_hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"output_tokens\":3,\"params_hash\":\"29c61f188009cb81d3b84208198043a54ad6a57daea34a3f2059e7da7cd68c56\",\"privacy\":\"full\",\"prompt_hash\":\"8879307068b1bbdade30f31dc5eea1833aa401d323f4827f1a950bfaf761ce0c\",\"prompt_tokens\":150,\"receipt_id\":\"rcpt_000000000000000000000101\",\"receipt_version\":\"r2\",\"signature\":\"SwLuJEJXGE1aMBAj7JGsq65M-Ppkwj2crD3cNwc5cVkphK-nUzVyq25lMUbq-WoybsAYrCgA4ETouOkWYnr5Aw\",\"tenant_id\":\"00000000-0000-4000-8000-000000000000\",\"variant\":0,\"weights_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "prompt_json": "{\"arguments\":{\"amount_minor\":150,\"currency\":\"USD\",\"payee\":\"Café\"},\"tool\":\"pay\"}",
+      "expected": "reject",
+      "expected_check_code": "E_RECEIPT_PROMPT_HASH_MISMATCH",
+      "expected_level_reached": null,
+      "expected_checks_not_performed": [
+        "hash_log_verification"
+      ],
+      "expected_prompt_canonical_hex": "7b22617267756d656e7473223a7b22616d6f756e745f6d696e6f72223a3135302c2263757272656e6379223a22555344222c227061796565223a2243616665cc81227d2c22746f6f6c223a22706179227d",
+      "expected_prompt_canonical_sha256": "cc1f0f5ea819328b1711ed9b235b148f6f12dbc6933514ef1545e0275ac4e169"
+    },
+    {
+      "id": "accept-receipt-unicode-escape",
+      "description": "Raw prompt_json writes payee with JSON escape \\u00e9; decodes to U+00E9 with identical canonical bytes and SHA-256 as NFC.",
+      "receipt_json": "{\"chain_check\":\"0123456789abcdef\",\"chain_digest\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decoding\":\"greedy\",\"engine_build\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"engine_version\":\"example-engine-1\",\"finish_reason\":\"stop\",\"issued_at\":\"2027-01-02T00:00:00Z\",\"key_id\":\"ed25519:a313e35c271d51cf\",\"log_ref\":\"idemcore://logs/rcpt_000000000000000000000101\",\"model_id\":\"example-model\",\"output_token_hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"output_tokens\":3,\"params_hash\":\"29c61f188009cb81d3b84208198043a54ad6a57daea34a3f2059e7da7cd68c56\",\"privacy\":\"full\",\"prompt_hash\":\"8879307068b1bbdade30f31dc5eea1833aa401d323f4827f1a950bfaf761ce0c\",\"prompt_tokens\":150,\"receipt_id\":\"rcpt_000000000000000000000101\",\"receipt_version\":\"r2\",\"signature\":\"SwLuJEJXGE1aMBAj7JGsq65M-Ppkwj2crD3cNwc5cVkphK-nUzVyq25lMUbq-WoybsAYrCgA4ETouOkWYnr5Aw\",\"tenant_id\":\"00000000-0000-4000-8000-000000000000\",\"variant\":0,\"weights_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "prompt_json": "{\"tool\":\"pay\",\"arguments\":{\"amount_minor\":150,\"currency\":\"USD\",\"payee\":\"Caf\\u00e9\"}}",
+      "expected": "accept",
+      "expected_check_code": null,
+      "expected_level_reached": "L1",
+      "expected_checks_not_performed": [
+        "hash_log_verification"
+      ],
+      "expected_signing_preimage_sha256": "9446aba2c4cc0a8bf30670324ef698092b1e1ade230e1a8cef5fb0b20583ebb0",
+      "expected_prompt_canonical_hex": "7b22617267756d656e7473223a7b22616d6f756e745f6d696e6f72223a3135302c2263757272656e6379223a22555344222c227061796565223a22436166c3a9227d2c22746f6f6c223a22706179227d",
+      "expected_prompt_canonical_sha256": "7b240e49ab156baf799cc63f5ffc32723aac0be6adc60075618f9c62217e2068"
+    },
+    {
+      "id": "valid-receipt-non-bmp-utf16-order",
+      "description": "Non-BMP key pair (U+E000 and U+10000) ordered by RFC 8785 UTF-16 code units (U+10000 before U+E000), distinct from Python code-point order.",
+      "receipt_json": "{\"chain_check\":\"0123456789abcdef\",\"chain_digest\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decoding\":\"greedy\",\"engine_build\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"engine_version\":\"example-engine-1\",\"finish_reason\":\"stop\",\"issued_at\":\"2027-01-02T00:00:00Z\",\"key_id\":\"ed25519:a313e35c271d51cf\",\"log_ref\":\"idemcore://logs/rcpt_000000000000000000000106\",\"model_id\":\"example-model\",\"output_token_hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"output_tokens\":3,\"params_hash\":\"a5fea597c9d39169b05190205edcff9f867f4ba6cdd9935d4837e092fef0bea8\",\"privacy\":\"full\",\"prompt_hash\":\"8879307068b1bbdade30f31dc5eea1833aa401d323f4827f1a950bfaf761ce0c\",\"prompt_tokens\":150,\"receipt_id\":\"rcpt_000000000000000000000106\",\"receipt_version\":\"r2\",\"signature\":\"aAN0ADoOTRtZ-NEYQTFuZN9zhwb1iFSO3_6DTbs678d4OhBIR_VbxP87R-yFv3qJlUT70oWg3CFVTVXvSuhUBw\",\"tenant_id\":\"00000000-0000-4000-8000-000000000000\",\"variant\":0,\"weights_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "params_json": "{\"\": 1, \"𐀀\": 2}",
+      "expected": "accept",
+      "expected_check_code": null,
+      "expected_level_reached": "L1",
+      "expected_checks_not_performed": [
+        "hash_log_verification"
+      ],
+      "expected_signing_preimage_utf8": "idemcore-receipt/r1\n{\"chain_check\":\"0123456789abcdef\",\"chain_digest\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decoding\":\"greedy\",\"engine_build\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"engine_version\":\"example-engine-1\",\"finish_reason\":\"stop\",\"issued_at\":\"2027-01-02T00:00:00Z\",\"key_id\":\"ed25519:a313e35c271d51cf\",\"log_ref\":\"idemcore://logs/rcpt_000000000000000000000106\",\"model_id\":\"example-model\",\"output_token_hash\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"output_tokens\":3,\"params_hash\":\"a5fea597c9d39169b05190205edcff9f867f4ba6cdd9935d4837e092fef0bea8\",\"privacy\":\"full\",\"prompt_hash\":\"8879307068b1bbdade30f31dc5eea1833aa401d323f4827f1a950bfaf761ce0c\",\"prompt_tokens\":150,\"receipt_id\":\"rcpt_000000000000000000000106\",\"receipt_version\":\"r2\",\"tenant_id\":\"00000000-0000-4000-8000-000000000000\",\"variant\":0,\"weights_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "expected_signing_preimage_hex": "6964656d636f72652d726563656970742f72310a7b22636861696e5f636865636b223a2230313233343536373839616263646566222c22636861696e5f646967657374223a2264646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464222c226465636f64696e67223a22677265656479222c22656e67696e655f6275696c64223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c22656e67696e655f76657273696f6e223a226578616d706c652d656e67696e652d31222c2266696e6973685f726561736f6e223a2273746f70222c226973737565645f6174223a22323032372d30312d30325430303a30303a30305a222c226b65795f6964223a22656432353531393a61333133653335633237316435316366222c226c6f675f726566223a226964656d636f72653a2f2f6c6f67732f726370745f303030303030303030303030303030303030303030313036222c226d6f64656c5f6964223a226578616d706c652d6d6f64656c222c226f75747075745f746f6b656e5f68617368223a2263636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363222c226f75747075745f746f6b656e73223a332c22706172616d735f68617368223a2261356665613539376339643339313639623035313930323035656463666639663836376634626136636464393933356434383337653039326665663062656138222c2270726976616379223a2266756c6c222c2270726f6d70745f68617368223a2238383739333037303638623162626461646533306633316463356565613138333361613430316433323366343832376631613935306266616637363163653063222c2270726f6d70745f746f6b656e73223a3135302c22726563656970745f6964223a22726370745f303030303030303030303030303030303030303030313036222c22726563656970745f76657273696f6e223a227232222c2274656e616e745f6964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303030222c2276617269616e74223a302c22776569676874735f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161227d",
+      "expected_signing_preimage_sha256": "de3a6aa43ff8802fa06ca2883e1ae6dc395cde885853fbedd91afada7c6d0e45",
+      "expected_params_canonical_hex": "7b22f0908080223a322c22ee8080223a317d",
+      "expected_params_canonical_sha256": "9d4cdc71dda603c42f9b21d88d0c2ffc31a76cd1bd461d7359406cf169845f1e",
+      "code_point_order_params_canonical_hex": "7b22ee8080223a312c22f0908080223a327d",
+      "code_point_order_params_canonical_sha256": "8706b5798a29d65739b3d1bbb1d009f87d005c71c8130c5353c4990c15ddfec8"
+    }
+  ]
+}

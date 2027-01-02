@@ -151,6 +151,8 @@ class ReceiptCheck:
     signature: str = "not checked"  # "ok", "failed", or "not checked" (no key / no cryptography package)
     warnings: List[str] = field(default_factory=list)
     check_codes: List[str] = field(default_factory=list)  # one stable code per entry of errors, same order
+    level_reached: Optional[str] = None
+    checks_not_performed: List[str] = field(default_factory=list)
 
 
 def _calendar_ok(m: "re.Match[str]") -> bool:
@@ -356,7 +358,17 @@ def _attachment_errors(i: int, a: Any) -> List[str]:
 
 
 def _canonical(obj: Any) -> bytes:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+    def _encode(v: Any) -> str:
+        if isinstance(v, dict):
+            items = sorted(v.items(), key=lambda kv: kv[0].encode("utf-16-be"))
+            return "{" + ",".join(
+                json.dumps(k, ensure_ascii=False, allow_nan=False) + ":" + _encode(val)
+                for k, val in items
+            ) + "}"
+        if isinstance(v, list):
+            return "[" + ",".join(_encode(x) for x in v) + "]"
+        return json.dumps(v, ensure_ascii=False, allow_nan=False)
+    return _encode(obj).encode("utf-8")
 
 
 # Printed when a key was supplied but the optional cryptography extra is not installed.
@@ -428,7 +440,11 @@ def check_receipt(receipt: Any, log_text: str, jwk: Optional[Mapping[str, Any]] 
         errs.append(CRYPTO_REQUIRED)
         codes.append("E_CRYPTO_UNAVAILABLE")
         sig = "not checked"
-    return ReceiptCheck(not errs, ver, errs, lg.n_positions, claimed, lg.chain_recomputed, sig, warns, codes)
+    not_perf: List[str] = []
+    if sig == "not checked":
+        not_perf.append("signature_verification")
+    lvl = "L2" if (not errs and sig == "ok") else None
+    return ReceiptCheck(not errs, ver, errs, lg.n_positions, claimed, lg.chain_recomputed, sig, warns, codes, lvl, not_perf)
 
 
 def check_receipt_text(receipt_text: str, log_text: str, jwk: Optional[Mapping[str, Any]] = None, *,

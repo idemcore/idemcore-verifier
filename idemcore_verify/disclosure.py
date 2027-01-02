@@ -32,7 +32,17 @@ _WS = set("\t\n\x0b\x0c\r \u0085\u00a0\u1680" + "".join(chr(c) for c in range(0x
 
 
 def canonical_json(obj: Any) -> bytes:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+    def _encode(v: Any) -> str:
+        if isinstance(v, dict):
+            items = sorted(v.items(), key=lambda kv: kv[0].encode("utf-16-be"))
+            return "{" + ",".join(
+                json.dumps(k, ensure_ascii=False, allow_nan=False) + ":" + _encode(val)
+                for k, val in items
+            ) + "}"
+        if isinstance(v, list):
+            return "[" + ",".join(_encode(x) for x in v) + "]"
+        return json.dumps(v, ensure_ascii=False, allow_nan=False)
+    return _encode(obj).encode("utf-8")
 
 
 def tagged_hash(tag: str, *parts: bytes) -> str:

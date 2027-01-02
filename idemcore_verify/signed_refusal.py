@@ -124,8 +124,18 @@ class RefusalCheck:
 
 
 def canonical(obj: Any) -> bytes:
-    """Canonical JSON bytes: sorted keys, no whitespace, UTF-8, no NaN or infinities."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+    """Canonical JSON bytes: keys sorted by RFC 8785 UTF-16 code units, no whitespace, UTF-8, no NaN or infinities."""
+    def _encode(v: Any) -> str:
+        if isinstance(v, dict):
+            items = sorted(v.items(), key=lambda kv: kv[0].encode("utf-16-be"))
+            return "{" + ",".join(
+                json.dumps(k, ensure_ascii=False, allow_nan=False) + ":" + _encode(val)
+                for k, val in items
+            ) + "}"
+        if isinstance(v, list):
+            return "[" + ",".join(_encode(x) for x in v) + "]"
+        return json.dumps(v, ensure_ascii=False, allow_nan=False)
+    return _encode(obj).encode("utf-8")
 
 
 def request_digest(request: Any) -> str:
