@@ -9,3 +9,7 @@ import IdemcoreVerifier.ZkKvCacheO1
 import IdemcoreVerifier.ZkMultimodal
 import IdemcoreVerifier.ZkPrivateWeights
 import IdemcoreVerifier.ZkVideoControl
+import IdemcoreVerifier.ZkDualBlind
+import IdemcoreVerifier.ZkDistributed
+import IdemcoreVerifier.ZkRlGrpo
+import IdemcoreVerifier.ZkDualBlindV2

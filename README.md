@@ -398,36 +398,11 @@ Thanks to the reviewers on [ossf/ai-ml-security#66](https://github.com/ossf/ai-m
 * [Eshaan Jain (@eshaanjain26)](https://github.com/eshaanjain26) — negative cases for salted `prompt_hash`, duplicate `receipt_id`, and compromised-key rotation.
 * [B.T (@taheri-h)](https://github.com/taheri-h) — sharing [prokura-network/prokura-verify](https://github.com/prokura-network/prokura-verify) (Apache-2.0), whose strict Ed25519 vectors surfaced the library-level small-order and non-canonical encoding gaps hardened in [#17](https://github.com/idemcore/idemcore-verifier/pull/17).
 
-Per-vector attribution is recorded in [tests/vectors/INDEX.md](https://github.com/idemcore/idemcore-verifier/blob/main/tests/vectors/INDEX.md).
 
-These credits record review feedback and suggestions only and do not imply endorsement.
+## Release v5.0.0 — 16 Peaks, 207 Lean 4 Theorems & < 5 MB Offline Browser Verifier App
 
-## License
+- **Peaks #13–#16 Added:** `ZDBW v1/v2` Dual-Blind (full-model **310/310 tensors** on stock `Qwen/Qwen3-1.7B`, `T=1..512`, `30.62 KB/token` at `T=512` 101-bit, `zero_weight_leak = true`, `zero_io_leak = true`), `ZDIST v1` Distributed 3-GPU (full-model **36/36 layers, 687/687 tensors** on stock `openai/gpt-oss-120b`, H100 → L40S → MI300X == single-GPU MI300X 0-bit exact), and `ZRLG v1` ZK-RL/GRPO (**28/28 layers `self_attn.o_proj` 2048×2048 + LoRA rank-32**, `G=4` rollouts, 0-bit H100 == MI300X exact).
+- **207 Lean 4 Theorems (`0 sorry`):** Full theorem-to-property index in [`lean-verifier/THEOREM_MAP.md`](lean-verifier/THEOREM_MAP.md) (standard Lean axioms `propext` & `Quot.sound` only).
+- **Strict Scope Alignment:** Explicit distinction between full-model tensor scope (310/310 and 687/687 tensors) and per-layer LoRA/projection scope (Paper #7 ZK-Compliance and Paper #12 ZK-RL/GRPO: 28/28L `self_attn.o_proj` + LoRA rank-32) in [`SCOPE_ALIGNMENT.md`](SCOPE_ALIGNMENT.md).
+- **Standalone Offline Browser Verifier App (`zk-poe-wasm-v2/index.html`):** 2.8 MiB total across 4 zero-import WASM modules covering all 16 peaks with zero GPU, zero model weights, and zero cleartext prompts.
 
-Apache-2.0 for everything in this repository (verifier, spec, methodology,
-sample logs). See [LICENSE](https://github.com/idemcore/idemcore-verifier/blob/main/LICENSE). Idemcore's inference engine and model
-files are proprietary and are not covered by this license.
-
-Contact: dev@idemcore.net · Website: <https://idemcore.net>
-· Security reports: [SECURITY.md](https://github.com/idemcore/idemcore-verifier/blob/main/SECURITY.md) · Mismatch reports: open an
-issue with the "Hash mismatch" template.
-
-Copyright 2026 Don Wick.
-
-## Receiver-Reliance Appraisal (`v1.1.0`, Opt-In)
-
-Starting in `v1.1.0` (additive on top of the pinned Zenodo v1.0 baseline commit `2cf910fa86b733fa2304fcdb2fc5c27847a0463c`), `idemcore-verify` includes an opt-in receiver-reliance appraisal module (`idemcore_verify/appraisal.py`, CLI `idemcore-verify appraise`) that stays strictly outside the issuer's signature (`signed_by_issuer: false`):
-
-- Emits `issuer_verification` and the agreed 12-field unsigned `receiver_appraisal` record separately.
-- Enforces deterministic precedence: `REFUSE > NOT_EVALUABLE > STALE > ESCALATE > ALLOW_CONDITIONAL > ALLOW`.
-- Implements the explicit `C05 / V07 / V21` split (verified invalid signature under a trusted key -> `REFUSE`; missing key, missing `cryptography`, or unproven denial on an intact record -> `NOT_EVALUABLE`), mandatory `reviewer` + `deadline` for `ESCALATE`, and optional `training_provenance_ref` (`draft-wick-ai-inference-receipt-03` Section 7.4).
-- Vendors Xinghua Zhao's (`ORCID: 0009-0001-0512-1237`) receiver-appraisal vectors verbatim under `vectors/receiver_appraisal/` with `SHA256SUMS.txt` and deterministic runner `python3 vectors/receiver_appraisal/run_appraisal_vectors.py`.
-
-
-### Layer-4 ZK-PoE v2 (`v2.1.0` — `101.0-bit` Proven Johnson + Lean 4 Formal Spec)
-
-`v2.1.0` additively upgrades `zk-poe-wasm-v2/` and adds `lean-verifier/` and `idemcore-verify zk-poe`:
-- **`V2Soundness100Bit` (`Q=50, pow_bits=26`):** `101.0-bit` proven Johnson / `176.0-bit` conjectured soundness on unmodified 48-layer stock `Qwen/Qwen3-30B-A3B` (`30.5B` total / `3.3B` active MoE parameters, HF rev `ad44e777bcd18fa416d9da3bd8f70d33ebb85d39`), with 0-bit byte-for-byte parity between AWS NVIDIA H100 (`19.251 s` single, `<= 12 GiB` cap) and AMD Instinct MI300X (`8.108 s` single, `24.581 s` / `3.073 s/step` 8-step batched; non-commercial academic R&D; commercial Idemcore workloads run exclusively on AWS EC2).
-- **Zero-GPU WASM (`310.5 KiB`):** backward-compatible with `v2.0.0` vectors and verifies `v2_single_101bit` (`77.6 ms`), `v2_batched_101bit` (`294.3 ms`), and `v2_private_exec_101bit` (`6.7 ms`) in Chromium WebAssembly.
-- **Lean 4 formal soundness (`lean-verifier/`):** 11 machine-checked theorems (`0 sorry`, `0` custom axioms).
-- **Scope:** full 48-layer stock bundles currently use position-first commitment while zero-public-expert-index Private MoE Routing + Active-Only + 32,768-token Paged KV are proven end-to-end with 3-vendor 0-bit parity in `V2ExecutionProof`; `< 1.0 s/step` on 48 layers awaits GPU-resident sumcheck.

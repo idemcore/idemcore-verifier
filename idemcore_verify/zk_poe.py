@@ -12,6 +12,10 @@ Pure Python standard library. Supports caller-pinned TrustedPolicy envelopes acr
   - IDEMZKVP (Peak #10 v2 ZK-KV-Cache O(1) 310/310-tensor Policy for IDEMZKV1 bundles)
   - ZPRP v4  (Peak #11 v4 ZK-PrivateWeights Zero-Gap 310/310-tensor Policy for ZPRW v4 receipts)
   - ZMVP v1  (Peak #12 ZK-Video+Control Policy for ZMVC v1 chains)
+  - ZDBP v1  (Peak #13 ZK-DualBlind v1 310/310-tensor Policy for ZDBW v1 receipts)
+  - ZDSP v1  (Peak #14 ZK-Distributed 3-GPU 687/687-tensor Policy for ZDIST v1 receipts)
+  - IDEMZRLP (Peak #15 ZK-RL/GRPO 28/28-layer o_proj LoRA rank-32 Policy for ZRLG v1 receipts)
+  - ZDBP v2  (Peak #16 ZK-DualBlind v2 Multi-Token Folding 310/310-tensor Policy for ZDBW v2 receipts)
 """
 from __future__ import annotations
 
@@ -39,6 +43,10 @@ SUPPORTED_MODES = (
     "zk-private-weights",
     "zk-multimodal",
     "zk-video-control",
+    "zk-dual-blind",
+    "zk-dual-blind-v2",
+    "zk-distributed",
+    "zk-rl-grpo",
 )
 
 
@@ -265,16 +273,100 @@ def parse_trusted_policy(data: bytes) -> Dict[str, Any]:
             "layer": "Layer6-ZK-Video-Control",
         }
 
+    if magic4 == b"ZDBP":
+        version = struct.unpack_from("<I", data, 4)[0]
+        if version == 1:
+            if len(data) < 176:
+                raise ValueError(f"ZDBP v1 policy too short ({len(data)} bytes)")
+            min_queries, min_pow_bits = struct.unpack_from("<II", data, len(data) - 8)
+            return {
+                "magic": "ZDBP",
+                "version": 1,
+                "length": len(data),
+                "model_weight_root": data[8:40].hex(),
+                "min_queries": min_queries,
+                "min_pow_bits": min_pow_bits,
+                "soundness_profile": _soundness_profile(min_queries, min_pow_bits),
+                "zero_weight_leak": True,
+                "zero_io_leak": True,
+                "layer": "Layer4-ZK-DualBlind-v1",
+            }
+        if version == 2:
+            if len(data) < 212:
+                raise ValueError(f"ZDBP v2 policy too short ({len(data)} bytes)")
+            min_queries, min_pow_bits = struct.unpack_from("<II", data, len(data) - 8)
+            return {
+                "magic": "ZDBP",
+                "version": 2,
+                "length": len(data),
+                "model_weight_root": data[8:40].hex(),
+                "min_queries": min_queries,
+                "min_pow_bits": min_pow_bits,
+                "soundness_profile": _soundness_profile(min_queries, min_pow_bits),
+                "zero_weight_leak": True,
+                "zero_io_leak": True,
+                "layer": "Layer4-ZK-DualBlind-v2",
+            }
+        raise ValueError(f"unsupported ZDBP version: {version}")
+
+    if magic4 == b"ZDSP":
+        if len(data) < 120:
+            raise ValueError(f"ZDSP policy too short ({len(data)} bytes)")
+        version = struct.unpack_from("<I", data, 4)[0]
+        if version != 1:
+            raise ValueError(f"unsupported ZDSP version: {version}")
+        min_queries, min_pow_bits = struct.unpack_from("<II", data, len(data) - 8)
+        return {
+            "magic": "ZDSP",
+            "version": version,
+            "length": len(data),
+            "model_weight_root": data[8:40].hex(),
+            "min_queries": min_queries,
+            "min_pow_bits": min_pow_bits,
+            "soundness_profile": _soundness_profile(min_queries, min_pow_bits),
+            "layer": "Layer4-ZK-Distributed",
+        }
+
+    if magic8 == b"IDEMZRLP":
+        if len(data) < 228:
+            raise ValueError(f"IDEMZRLP policy too short ({len(data)} bytes)")
+        version = struct.unpack_from("<I", data, 8)[0]
+        if version != 1:
+            raise ValueError(f"unsupported IDEMZRLP version: {version}")
+        num_layers, group_size = struct.unpack_from("<II", data, 12)
+        min_queries, min_pow_bits = struct.unpack_from("<II", data, len(data) - 8)
+        return {
+            "magic": "IDEMZRLP",
+            "version": version,
+            "length": len(data),
+            "num_layers": num_layers,
+            "group_size": group_size,
+            "model_weight_root": data[20:52].hex(),
+            "min_queries": min_queries,
+            "min_pow_bits": min_pow_bits,
+            "soundness_profile": _soundness_profile(min_queries, min_pow_bits),
+            "layer": "Layer2-ZK-RL-GRPO",
+        }
+
     raise ValueError(f"unrecognized policy magic: {magic8!r}")
 
 
-def find_default_wasm(start_dir: Optional[str] = None) -> Optional[Path]:
+MODE_WASM_FILE = {
+    "zk-dual-blind": "idemcore_zk_dual_blind_v2_wasm.wasm",
+    "zk-dual-blind-v2": "idemcore_zk_dual_blind_v2_wasm.wasm",
+    "zk-distributed": "idemcore_zk_distributed_wasm.wasm",
+    "zk-rl-grpo": "idemcore_zk_rl_grpo_wasm.wasm",
+}
+
+
+def find_default_wasm(start_dir: Optional[str] = None, mode: Optional[str] = None) -> Optional[Path]:
+    fname = MODE_WASM_FILE.get(mode or "", "idemcore_zk_poe_m5_wasm.wasm")
     candidates = []
     if start_dir:
-        candidates.append(Path(start_dir) / "idemcore_zk_poe_m5_wasm.wasm")
+        candidates.append(Path(start_dir) / fname)
     repo_root = Path(__file__).resolve().parent.parent
-    candidates.append(repo_root / "zk-poe-wasm-v2" / "idemcore_zk_poe_m5_wasm.wasm")
-    candidates.append(Path.cwd() / "zk-poe-wasm-v2" / "idemcore_zk_poe_m5_wasm.wasm")
+    candidates.append(repo_root / "zk-poe-wasm-v2" / fname)
+    candidates.append(Path.cwd() / "zk-poe-wasm-v2" / fname)
     for p in candidates:
         if p.is_file():
             return p
@@ -293,7 +385,7 @@ def verify_zk_poe_wasm(
         raise ValueError(f"unsupported mode: {mode!r} (expected one of {', '.join(SUPPORTED_MODES)})")
     pol_bytes = Path(policy_path).read_bytes()
     pol_info = parse_trusted_policy(pol_bytes)
-    wasm = Path(wasm_path) if wasm_path else find_default_wasm()
+    wasm = Path(wasm_path) if wasm_path else find_default_wasm(mode=mode)
     if wasm is None or not wasm.is_file():
         raise FileNotFoundError("standalone WASM verifier not found; pass --wasm PATH/TO/idemcore_zk_poe_m5_wasm.wasm")
     node = shutil.which("node")

@@ -1,90 +1,103 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Idemcore-ZK-PoE — Live Zero-GPU Browser Verifier (v2.0.0)</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Idemcore Verifier App v5.0.0 — Zero-GPU Offline Browser Verifier (16 Peaks)</title>
   <style>
-    :root { --bg: #0b1020; --card: #131a2e; --border: #253052; --text: #e8eefc; --muted: #93a3c7; --pass: #19c37d; --fail: #ff5c72; --accent: #5b8cff; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-    .wrap { max-width: 880px; margin: 32px auto; padding: 0 20px; }
-    h1 { font-size: 1.6rem; margin-bottom: 6px; }
-    .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 24px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
-    .meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; color: var(--muted); word-break: break-all; }
-    .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
-    button.tamper { background: #3b2234; border: 1px solid #7c3552; color: #ffd4dc; }
-    button:disabled { opacity: 0.5; cursor: wait; }
-    .out { margin-top: 16px; padding: 14px; border-radius: 8px; background: #090d1a; border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; white-space: pre-wrap; }
-    .pass { border-color: var(--pass); color: var(--pass); }
-    .fail { border-color: var(--fail); color: var(--fail); }
+    :root { --bg: #0b0f17; --card: #131a26; --border: #243044; --text: #e6edf7; --muted: #93a4bd; --accent: #38bdf8; --pass: #22c55e; --fail: #ef4444; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); max-width: 860px; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.5; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.5rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem; margin-bottom: 0.25rem; }
+    select, input[type="file"], button { width: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; border-radius: 6px; border: 1px solid var(--border); background: #0f1520; color: var(--text); font-size: 0.92rem; }
+    button { background: var(--accent); color: #06101c; font-weight: 700; cursor: pointer; margin-top: 1rem; border: none; }
+    button:hover { opacity: 0.92; }
+    .out { margin-top: 1rem; padding: 0.9rem; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pre-wrap; background: #0f1520; border: 1px solid var(--border); }
+    .out.pass { border-color: var(--pass); color: #bbf7d0; }
+    .out.fail { border-color: var(--fail); color: #fecaca; }
+    .meta { font-size: 0.82rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Idemcore-ZK-PoE — Live Zero-GPU Browser Verifier (v2.0.0)</h1>
-    <div class="sub">100% client-side WebAssembly (258.5 KiB, zero imports, zero backend) verifying unmodified official stock <code>Qwen/Qwen3-30B-A3B</code> execution proofs under a caller-pinned <code>TrustedPolicy (IDEMPOL1)</code>.</div>
-
-    <div class="card">
-      <div><strong>Model:</strong> <code>Qwen/Qwen3-30B-A3B</code> (30.5B total / 3.3B active, HF rev <code>ad44e777...</code>)</div>
-      <div class="meta">model_weight_root: 6c47aac05e1e83d9413fd78b99eeb136f664bd47e868832177d83e76a693edd8</div>
-      <div class="meta">H100 == MI300X 0-bit identical single bundle_sha256: d67ad15fdfd4e321c6e307fcaa9b9023fcb3e86404e44328585f6ec21b56ee95</div>
-      <div class="meta">MI300X 8-step full-prefill+decode bundle_sha256: cc2d41c274580594fe940a0a0c483de1fa8939a2e2bed046e23ff10d175b52df</div>
-
-      <div class="btns">
-        <button onclick="runCheck('single', 'clean')">Verify Single-Token Proof (H100 == MI300X, 1.655 MiB)</button>
-        <button onclick="runCheck('batched', 'clean')">Verify 8-Step Batched Proof (Full Prefill+Decode, 4.121 MiB)</button>
-        <button class="tamper" onclick="runCheck('single', 'bitflip')">Tamper: Flip 1 Bit in Proof</button>
-        <button class="tamper" onclick="runCheck('single', 'root')">Tamper N12: Swap model_weight_root</button>
-        <button class="tamper" onclick="runCheck('single', 'queries')">Tamper N12: Raise min_queries</button>
-      </div>
-      <div id="result" class="out">Click any button above to run live WASM verification in your browser...</div>
-    </div>
+  <h1>Idemcore Verifier App v5.0.0</h1>
+  <div class="sub">Zero-GPU, zero-import offline WebAssembly verifier (&lt; 2.9 MB total across all 16 peaks; 207 Lean 4 formal theorems). No model weights or cleartext prompts required.</div>
+  <div class="card">
+    <label for="mode">Verification Mode (Peaks #1–#16)</label>
+    <select id="mode">
+      <option value="zk-dual-blind-v2">Peak #16 — ZK-DualBlind v2 Multi-Token Folding (ZDBW v2 / ZDBP v2, 310/310 tensors)</option>
+      <option value="zk-dual-blind">Peak #13 — ZK-DualBlind v1 Single-Token (ZDBW v1 / ZDBP v1, 310/310 tensors)</option>
+      <option value="zk-distributed">Peak #14 — ZK-Distributed 3-GPU Pipeline-Sharded (ZDIST v1 / ZDSP v1, 687/687 tensors)</option>
+      <option value="zk-rl-grpo">Peak #15 — ZK-RL/GRPO Alignment Proof (ZRLG v1 / IDEMZRLP, 28/28L o_proj LoRA r=32)</option>
+      <option value="zk-private-weights">Peak #11 — ZK-PrivateWeights Zero-Gap (ZPRW v4 / ZPRP v4, 310/310 tensors)</option>
+      <option value="zk-video-control">Peak #12 — ZK-Video+Control (ZMVC v1 / ZMVP v1)</option>
+      <option value="zk-kvcache-o1">Peak #10 — ZK-KV-Cache O(1) (IDEMZKV1 v2 / IDEMZKVP v2, 310/310 tensors)</option>
+      <option value="zk-multimodal">Peak #8 — ZK-Multimodal VLM (ZMUL v3 / ZMUP v3)</option>
+      <option value="zk-compliance-28l">Peak #7 v2 — ZK-Compliance 28/28L (IDEMZUNC v2 / IDEMZUNP v2, 28/28L o_proj LoRA r=32)</option>
+      <option value="zk-compliance">Peak #7 v1 — ZK-Compliance (IDEMZUNC v1 / IDEMZUNP v1)</option>
+      <option value="zk-pot">Peak #7 — ZK-PoT Training (IDEMZPOT / IDEMZPOP)</option>
+      <option value="zk-recursive">Peak #6 — ZK-Recursive IVC O(1) (IDEMZREC / IDEMZREP)</option>
+      <option value="zk-agent">Layer-5 — ZK-Agent Trajectory (ZAGT v1 / ZAGP v1)</option>
+      <option value="v3-zero-leak">Layer-4 v3 — Zero-Leak 48L Single (IDEMV3PL)</option>
+      <option value="v3-zero-leak-batched">Layer-4 v3 — Zero-Leak 48L Batched (IDEMV3PL)</option>
+      <option value="v2-exec">Layer-4 v2 — Private MoE + Paged KV (IDZKV2P1)</option>
+      <option value="single">Layer-4 v1/v2/v3 — Single-Step Proof (IDEMPOL1)</option>
+      <option value="batched">Layer-4 v1/v2/v3 — Batched Proof (IDEMPOL1)</option>
+    </select>
+    <label for="bundleFile">Receipt / Proof Bundle (.bin / .zagt)</label>
+    <input id="bundleFile" type="file" />
+    <label for="policyFile">Caller-Pinned Policy File (.bin / .zagp)</label>
+    <input id="policyFile" type="file" />
+    <button id="verifyBtn" type="button">Verify Offline in WebAssembly</button>
+    <div id="output" class="out">Select a mode, receipt bundle, and caller-pinned policy file, then click Verify.</div>
   </div>
-
+  <div class="meta">Apache-2.0 Open Verifier · Idemcore (MATEIAM COMPANY LIMITED) · <a href="https://github.com/idemcore/idemcore-verifier" style="color:var(--accent)">github.com/idemcore/idemcore-verifier</a></div>
   <script>
-    let wasmInstance = null;
-    const cache = {};
-
-    async function loadWasm() {
-      if (wasmInstance) return wasmInstance;
-      const resp = await fetch("./idemcore_zk_poe_m5_wasm.wasm");
-      const bytes = await resp.arrayBuffer();
-      const { instance } = await WebAssembly.instantiate(bytes, {});
-      wasmInstance = instance;
-      return instance;
+    const MODE_MAP = {
+      "single":                ["verify_m55_single_pinned", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "batched":               ["verify_m55_batched_pinned", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "v2-exec":               ["verify_v2_execution_pinned", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "v3-zero-leak":          ["verify_v3_zero_leak_pinned", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "v3-zero-leak-batched":  ["verify_v3_zero_leak_batched_pinned", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "zk-agent":              ["verify_zk_agent_trajectory", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "zk-recursive":          ["verify_zk_recursive_o1", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "zk-kvcache-o1":         ["verify_zk_kvcache_o1", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "zk-pot":                ["verify_zk_pot_training", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "zk-compliance":         ["verify_zk_compliance_cert", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "zk-compliance-28l":     ["verify_zk_compliance_28l_cert", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "zk-private-weights":    ["verify_zk_private_weights_receipt", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "zk-multimodal":         ["verify_zk_multimodal_chain", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "zk-video-control":      ["verify_zk_video_control_chain", "./idemcore_zk_poe_m5_wasm.wasm"],
+      "zk-dual-blind":         ["verify_zk_dual_blind_bundle", "./idemcore_zk_dual_blind_v2_wasm.wasm"],
+      "zk-dual-blind-v2":      ["verify_zk_dual_blind_v2_bundle", "./idemcore_zk_dual_blind_v2_wasm.wasm"],
+      "zk-distributed":        ["verify_zk_distributed_receipt", "./idemcore_zk_distributed_wasm.wasm"],
+      "zk-rl-grpo":            ["verify_zk_rl_grpo_cert", "./idemcore_zk_rl_grpo_wasm.wasm"],
+    };
+    const wasmCache = {};
+    async function loadWasm(url) {
+      if (!wasmCache[url]) {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("Failed to fetch " + url + " (" + resp.status + ")");
+        const bytes = await resp.arrayBuffer();
+        const { instance } = await WebAssembly.instantiate(bytes, {});
+        wasmCache[url] = { instance, size: bytes.byteLength };
+      }
+      return wasmCache[url];
     }
-
-    async function loadFile(url) {
-      if (cache[url]) return cache[url];
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error("Failed to fetch " + url + " (" + resp.status + ")");
-      const arr = new Uint8Array(await resp.arrayBuffer());
-      cache[url] = arr;
-      return arr;
-    }
-
-    async function runCheck(mode, tamper) {
-      const el = document.getElementById("result");
-      el.className = "out";
-      el.textContent = "Loading WASM and proof bundle...";
+    document.getElementById("verifyBtn").addEventListener("click", async () => {
+      const el = document.getElementById("output");
       try {
-        const inst = await loadWasm();
-        const bUrl = mode === "batched" ? "./vectors/batched_qwen3_stock_bundle.bin" : "./vectors/single_qwen3_stock_bundle.bin";
-        const pUrl = mode === "batched" ? "./vectors/batched_qwen3_stock_policy.bin" : "./vectors/single_qwen3_stock_policy.bin";
-        const bundle = new Uint8Array(await loadFile(bUrl));
-        const policy = new Uint8Array(await loadFile(pUrl));
-
-        if (tamper === "bitflip") bundle[Math.floor(bundle.length / 2)] ^= 0x01;
-        if (tamper === "root") policy[8] ^= 0x01;
-        if (tamper === "queries") {
-          const dv = new DataView(policy.buffer, policy.byteOffset, policy.byteLength);
-          dv.setUint32(72, dv.getUint32(72, true) + 1, true);
-        }
-
-        const { memory, alloc, dealloc, verify_m55_single_pinned, verify_m55_batched_pinned } = inst.exports;
-        const fn = mode === "batched" ? verify_m55_batched_pinned : verify_m55_single_pinned;
+        const mode = document.getElementById("mode").value;
+        const bFile = document.getElementById("bundleFile").files[0];
+        const pFile = document.getElementById("policyFile").files[0];
+        if (!bFile || !pFile) { el.className = "out fail"; el.textContent = "Please select both a receipt bundle file and a caller-pinned policy file."; return; }
+        const [exportName, wasmUrl] = MODE_MAP[mode];
+        const { instance, size } = await loadWasm(wasmUrl);
+        const bundle = new Uint8Array(await bFile.arrayBuffer());
+        const policy = new Uint8Array(await pFile.arrayBuffer());
+        const { memory, alloc, dealloc } = instance.exports;
+        const fn = instance.exports[exportName];
         const bPtr = alloc(bundle.length);
         const pPtr = alloc(policy.length);
         new Uint8Array(memory.buffer, bPtr, bundle.length).set(bundle);
@@ -94,15 +107,11 @@
         const dt = (performance.now() - t0).toFixed(2);
         dealloc(bPtr, bundle.length);
         dealloc(pPtr, policy.length);
-
-        const label = rc === 1 ? "PASS (rc=1)" : rc === -2 ? "REJECTED — TrustedPolicy Violation N12 (rc=-2)" : rc === 0 ? "REJECTED — Cryptographic Proof Invalid (rc=0)" : "PARSE ERROR (rc=" + rc + ")";
+        const label = rc === 1 ? "PASS (rc=1)" : rc === -2 ? "REJECTED — Policy Mismatch (rc=-2)" : rc === 0 ? "REJECTED — Cryptographic Proof Invalid (rc=0)" : "PARSE ERROR (rc=" + rc + ")";
         el.className = "out " + (rc === 1 ? "pass" : "fail");
-        el.textContent = "Mode: " + mode + " | Scenario: " + tamper + "\nResult: " + label + "\nBrowser WASM Verify Time: " + dt + " ms\nBundle Size: " + bundle.length.toLocaleString() + " bytes | Policy Size: " + policy.length + " bytes";
-      } catch (err) {
-        el.className = "out fail";
-        el.textContent = "Error: " + err.message;
-      }
-    }
+        el.textContent = "Mode: " + mode + " (" + exportName + ")\nWASM Module: " + wasmUrl + " (" + size.toLocaleString() + " B)\nResult: " + label + "\nBrowser WASM Verify Time: " + dt + " ms\nBundle Size: " + bundle.length.toLocaleString() + " B | Policy Size: " + policy.length + " B";
+      } catch (err) { el.className = "out fail"; el.textContent = "Error: " + err.message; }
+    });
   </script>
 </body>
 </html>

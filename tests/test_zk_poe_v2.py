@@ -20,8 +20,8 @@ DENSE_WEIGHT_ROOT = "376ff26e1c732c8ce294ecfb157a885941cb60ac6bb95367d60d082bd76
 
 
 class TestZkPoeV3AndAgent(unittest.TestCase):
-    def test_version_is_4_0_0(self):
-        self.assertEqual(__version__, "4.0.0")
+    def test_version_is_5_0_0(self):
+        self.assertEqual(__version__, "5.0.0")
 
     def test_wasm_binary_digest(self):
         self.assertEqual(sha256_file(WASM_BIN), "6edae6294402c588b605bb4de83bcdc24111c1117198fc818236bd8f6e6a3006")
@@ -270,6 +270,47 @@ class TestZkPoeV3AndAgent(unittest.TestCase):
         self.assertEqual(r_rec["policy"]["magic"], "IDEMZREP")
         self.assertNotEqual(r_rec["wasm"]["tamper_bundle_rc"], 1)
         self.assertNotEqual(r_rec["wasm"]["tamper_policy_rc"], 1)
+
+
+
+class TestZkPoeV5Policies(unittest.TestCase):
+    V5_DIR = __import__("pathlib").Path(__file__).resolve().parent.parent / "zk-poe-wasm-v2" / "vectors-v5"
+
+    def test_parse_v5_real_policy_fixtures(self):
+        p_db1 = parse_trusted_policy((self.V5_DIR / "zdbp_v1_101bit.bin").read_bytes())
+        self.assertEqual(p_db1["magic"], "ZDBP")
+        self.assertEqual(p_db1["version"], 1)
+        self.assertEqual(p_db1["min_queries"], 50)
+        self.assertEqual(p_db1["min_pow_bits"], 26)
+        self.assertTrue(p_db1["zero_weight_leak"])
+        self.assertTrue(p_db1["zero_io_leak"])
+
+        p_db2 = parse_trusted_policy((self.V5_DIR / "zdbp_v2_t512_128bit.bin").read_bytes())
+        self.assertEqual(p_db2["magic"], "ZDBP")
+        self.assertEqual(p_db2["version"], 2)
+        self.assertEqual(p_db2["min_queries"], 68)
+        self.assertEqual(p_db2["min_pow_bits"], 26)
+        self.assertEqual(p_db2["soundness_profile"], "V3Soundness128Bit")
+
+        p_rl = parse_trusted_policy((self.V5_DIR / "zrlp_v1_28l_128bit.bin").read_bytes())
+        self.assertEqual(p_rl["magic"], "IDEMZRLP")
+        self.assertEqual(p_rl["version"], 1)
+        self.assertEqual(p_rl["num_layers"], 28)
+        self.assertEqual(p_rl["group_size"], 4)
+        self.assertEqual(p_rl["min_queries"], 68)
+        self.assertEqual(p_rl["soundness_profile"], "V3Soundness128Bit")
+
+    def test_parse_synthetic_zdsp_policy(self):
+        import struct
+        zdsp = b"ZDSP" + struct.pack("<I", 1) + (b"\x2f" * 32) + (b"\x00" * 72) + struct.pack("<II", 68, 26)
+        self.assertEqual(len(zdsp), 120)
+        p_dist = parse_trusted_policy(zdsp)
+        self.assertEqual(p_dist["magic"], "ZDSP")
+        self.assertEqual(p_dist["version"], 1)
+        self.assertEqual(p_dist["min_queries"], 68)
+        self.assertEqual(p_dist["min_pow_bits"], 26)
+        self.assertEqual(p_dist["soundness_profile"], "V3Soundness128Bit")
+
 
 if __name__ == "__main__":
     unittest.main()

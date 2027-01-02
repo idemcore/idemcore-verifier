@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Standalone Zero-GPU Node.js verifier harness for Idemcore unified WASM verifier (v4.0.0 — all 12 peaks).
+// Standalone Zero-GPU Node.js verifier harness for Idemcore unified WASM verifier (v5.0.0 — all 16 peaks).
 // Usage:
 //   node verify_m55_wasm.mjs <mode> <bundle.bin> <policy.bin> [wasm_path] [runs]
 // Modes:
 //   single | batched | v2-exec | v3-zero-leak | v3-zero-leak-batched | zk-agent |
 //   zk-recursive | zk-kvcache-o1 | zk-pot | zk-compliance | zk-compliance-28l |
-//   zk-private-weights | zk-multimodal | zk-video-control
+//   zk-private-weights | zk-multimodal | zk-video-control |
+//   zk-dual-blind | zk-dual-blind-v2 | zk-distributed | zk-rl-grpo
 
 import fs from "node:fs";
 import path from "node:path";
@@ -26,6 +27,17 @@ const MODE_TO_EXPORT = {
   "zk-private-weights": "verify_zk_private_weights_receipt",
   "zk-multimodal": "verify_zk_multimodal_chain",
   "zk-video-control": "verify_zk_video_control_chain",
+  "zk-dual-blind": "verify_zk_dual_blind_bundle",
+  "zk-dual-blind-v2": "verify_zk_dual_blind_v2_bundle",
+  "zk-distributed": "verify_zk_distributed_receipt",
+  "zk-rl-grpo": "verify_zk_rl_grpo_cert",
+};
+
+const MODE_TO_WASM = {
+  "zk-dual-blind": "idemcore_zk_dual_blind_v2_wasm.wasm",
+  "zk-dual-blind-v2": "idemcore_zk_dual_blind_v2_wasm.wasm",
+  "zk-distributed": "idemcore_zk_distributed_wasm.wasm",
+  "zk-rl-grpo": "idemcore_zk_rl_grpo_wasm.wasm",
 };
 
 const [, , mode, bundlePath, policyPath, wasmArg, runsArg] = process.argv;
@@ -37,7 +49,10 @@ if (!mode || !bundlePath || !policyPath || !(mode in MODE_TO_EXPORT)) {
   process.exit(2);
 }
 
-const wasmPath = wasmArg || path.join(path.dirname(new URL(import.meta.url).pathname), "idemcore_zk_poe_m5_wasm.wasm");
+const defaultWasm = MODE_TO_WASM[mode] || "idemcore_zk_poe_m5_wasm.wasm";
+const wasmPath = (wasmArg && wasmArg !== "auto")
+  ? wasmArg
+  : path.join(path.dirname(new URL(import.meta.url).pathname), defaultWasm);
 const runs = Math.max(1, parseInt(runsArg || "1", 10) || 1);
 
 const wasmBytes = fs.readFileSync(wasmPath);
@@ -76,12 +91,10 @@ for (let i = 0; i < runs; i++) {
 times.sort((a, b) => a - b);
 const medianMs = times[Math.floor(times.length / 2)];
 
-// Negative tamper check 1: flip a bit in the middle of the proof bundle
 const tamperedBundle = Buffer.from(bundleBytes);
 tamperedBundle[Math.floor(tamperedBundle.length / 2)] ^= 0x01;
 const tamperBundleRc = callVerify(tamperedBundle, policyBytes).rc;
 
-// Negative tamper check 2: flip a bit in the caller-pinned policy root/commitment
 const tamperedPolicy = Buffer.from(policyBytes);
 const flipIdx = Math.min(16, tamperedPolicy.length - 1);
 tamperedPolicy[flipIdx] ^= 0x01;
