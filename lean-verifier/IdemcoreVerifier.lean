@@ -13,3 +13,7 @@ import IdemcoreVerifier.ZkDualBlind
 import IdemcoreVerifier.ZkDistributed
 import IdemcoreVerifier.ZkRlGrpo
 import IdemcoreVerifier.ZkDualBlindV2
+import IdemcoreVerifier.ZkFullBackwardV2
+import IdemcoreVerifier.ZkKvStreaming
+import IdemcoreVerifier.ZkFrontierDualBlind
+import IdemcoreVerifier.PqReceipt

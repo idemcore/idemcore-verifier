@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 5.1.0 (2027-01-03)
+
+- **Lean 4 formal verifier expanded to 287 public theorems across 19 modules (`0 sorry`, strictly standard axioms):** adds four machine-checked formal specification modules under `lean-verifier/IdemcoreVerifier/`:
+  - `ZkFullBackwardV2.lean` (20 public theorems): full-model 28/28-layer / 310/310-tensor verifiable backward pass invariants (causal multi-token RoPE orthogonality, Cross-Entropy zero-sum & tamper detection, tied-embedding dual-path gradient combination, per-element optimizer step uniqueness, inter-layer 28-layer wiring, and blinding policy).
+  - `ZkKvStreaming.lean` (22 public theorems): O(1) constant-size streaming KV-cache long-context invariants across 4K/32K/128K profiles (paged capacity, prefix-swap/truncation/eviction rejection, and continuity).
+  - `ZkFrontierDualBlind.lean` (22 public theorems): 3-shard frontier dual-blind continuity, zero-weight-leak, zero-I/O-leak, and 101-bit/128-bit soundness floor invariants.
+  - `PqReceipt.lean` (16 public theorems): post-quantum hybrid receipt signature (`ed25519+ml-dsa-65`, NIST FIPS 204 `ml-dsa-65`, NIST FIPS 205 `slh-dsa-sha2-128s`) domain-separation injectivity, classical downgrade rejection, exact key/signature byte-length pinning, and RFC 8785 JCS validation invariants.
+- **Post-Quantum receipt conformance vector pack (`tests/vectors/pq_conformance_pack.json` & `tests/test_pq_conformance_v51.py`):** adds 3 positive profile vectors (`ed25519+ml-dsa-65`, `ml-dsa-65`, `slh-dsa-sha2-128s`) and 14 negative tamper/downgrade/domain-separation vectors with exact public-key and signature length checks, preserving 100% backwards compatibility with all `v5.0.3` receipt canonical vectors (8/8) and unit tests.
+- **IETF `draft-wick-ai-inference-receipt-07` alignment:** aligns canonical profile label `ai-inference-receipt-canonical-v0.1` while keeping `receipt_id` and all earlier receipt formats unchanged.
+- Existing pinned `v1.0` commit (`2cf910fa86b733fa2304fcdb2fc5c27847a0463c`) and all earlier releases remain untouched.
+
 ## 5.0.3 (2027-01-02)
 
 - **Unpaired UTF-16 surrogates rejected with a named code (`E_RECEIPT_UNPAIRED_SURROGATE`):** `verify_receipt_json()` and `verify_receipt()` now reject any unpaired surrogate (U+D800-U+DFFF) in a receipt string field, and recursively in string values and object keys inside `prompt_json` / `params_json`, before canonicalization and UTF-8 encoding. Previously such input raised `UnicodeEncodeError`. Valid surrogate-pair escapes for supplementary-plane characters (for example the pair for U+1F600, and the U+10000 key of `valid-receipt-non-bmp-utf16-order`) are still accepted.
