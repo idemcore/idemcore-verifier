@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 4.0.0 (2027-01-02)
+
+* **Complete 12-Peak Unified Zero-GPU WebAssembly Verifier (`zk-poe-wasm-v2/idemcore_zk_poe_m5_wasm.wasm`, 825,137 B, SHA-256 `6edae6294402c588b605bb4de83bcdc24111c1117198fc818236bd8f6e6a3006`):** adds offline WASM verification exports for all 5 remaining peaks alongside existing Layer-4 ZK-PoE v1–v3 and Layer-5 ZK-Agent:
+  * **Peak #7 v2 (ZK-Compliance 28/28L, `IDEMZUNC` v2 / `IDEMZUNP` v2):** `verify_zk_compliance_28l_cert` (plus `verify_zk_pot_training` and `verify_zk_compliance_cert`) covering all 28/28 layers of unmodified stock `Qwen3-1.7B`, 4/4 0-bit parity `NVIDIA H100 == AMD Instinct MI300X`, 40/40 WASM tamper rejections, Paper #7 v2.0 (`10.5281/zenodo.25868158`).
+  * **Peak #8 v2 (ZK-Multimodal 27/27 ViT + 48/48 MoE, `ZMUL` v3 / `ZMUP` v3):** `verify_zk_multimodal_chain` for unmodified stock `Qwen3-VL-30B-A3B` (225 B policy, 3.69 MiB / 4.96 MiB bundles, 30/30 WASM tamper rejections), Paper #8 v2.0 (`10.5281/zenodo.25869619`).
+  * **Peak #10 v2 (ZK-KV-Cache O(1) 310/310 tensors, `IDEMZKV1` v2 / `IDEMZKVP` v2):** `verify_zk_kvcache_o1` (plus `verify_zk_recursive_o1`) for unmodified stock `Qwen3-1.7B` (103 B policy, constant O(1) 69,632 B / 88,064 B proof size for T=16==64==128, 12/12 0-bit parity `CPU == NVIDIA H100 == AMD Instinct MI300X`, 108/108 tamper rejections), Paper #6 v2.0 (`10.5281/zenodo.25871214`).
+  * **Peak #11 v4 (ZK-PrivateWeights Zero-Gap 310/310 tensors, `ZPRW` v4 / `ZPRP` v4):** `verify_zk_private_weights_receipt` for unmodified stock `Qwen3-1.7B` (160 B policy, 27,436,047 B / 35,548,051 B receipts, `zero_weight_leak = true`, 4/4 0-bit parity `NVIDIA H100 == AMD Instinct MI300X`, 38/38 WASM tamper rejections), Paper #9 v1.0 (`10.5281/zenodo.25885847`).
+  * **Peak #12 (ZK-Video+Control, `ZMVC` v1 / `ZMVP` v1):** `verify_zk_video_control_chain` for 4 frames x 27 ViT + 48/48 MoE + 6 safety gates on stock `Qwen3-VL-30B-A3B` (4,820,129 B / 6,410,543 B, 4/4 0-bit parity `NVIDIA H100 == AMD Instinct MI300X`, 36/36 WASM tamper rejections).
+* **Lean 4 formal verification (`lean-verifier/`):** expands the machine-checked Lean 4 specification from 21 to **132 theorems** across 11 modules (`Invariants` 13, `ZkAgent` 8, `ZkPot` 4, `ZkCompliance` 22, `ZkRecursive` 12, `ZkKvCacheO1` 20, `ZkMultimodal` 19, `ZkPrivateWeights` 27, `ZkVideoControl` 7), **0 errors, 0 `sorry`, 0 custom axioms**.
+* **Python CLI & library (`idemcore-verify==4.0.0`):** extends `parse_trusted_policy`, `verify_zk_poe_wasm`, and `idemcore-verify zk-poe --mode` to all 14 modes and 11 binary policy envelopes.
+* **Standards & Zenodo alignment:** updates documentation and metadata to cite all 9 live Zenodo preprints (#1–#9) and all 6 live IETF Internet-Drafts (L1 `cross-silicon-handoff-00`, L2 `training-receipt-01`, L3 `inference-receipt-03`, L4 `zk-execution-proof-03`, L5 `agent-trajectory-proof-00`, L6 `multimodal-physical-proof-00`).
+* Existing `v1.0` (`2cf910fa86b733fa2304fcdb2fc5c27847a0463c`) and all earlier commits and tags remain untouched.
+
 ## 3.0.0 (2027-01-01)
 
 * **Layer-4 ZK-PoE v3 (sub-second batched proving, Zero-Leak Batched 48L, opt-in 128-bit Johnson soundness, Dense generality):** upgrades the unified zero-GPU standalone WebAssembly verifier (`zk-poe-wasm-v2/idemcore_zk_poe_m5_wasm.wasm`, `408.8 KiB`, SHA-256 `b2626746e564dee54c74d6035a4e5000ca56452a0c065be577184e6ef4215a17`) with additive exports `verify_v3_zero_leak_pinned`, `verify_v3_zero_leak_batched_pinned`, and full support for `V3Soundness128Bit` (`Q=68, pow_bits=26`, `128.0-bit` proven Johnson / `230.0-bit` conjectured) and unmodified stock Dense `Qwen/Qwen3-1.7B` (28 layers) alongside stock 48-layer MoE `Qwen/Qwen3-30B-A3B`. All 9 reference bundles match bit-identically (0-bit parity) between AWS NVIDIA H100 and AMD Instinct MI300X.

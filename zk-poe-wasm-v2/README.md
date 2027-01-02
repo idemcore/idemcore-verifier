@@ -1,57 +1,33 @@
-# idemcore-verifier v2.1.0 (Apache-2.0 — Standalone Zero-GPU WASM Verifier + Lean 4 Formal Spec)
+# Idemcore Unified Zero-GPU WebAssembly Verifier (v4.0.0)
 
-Standalone, zero-dependency WebAssembly (`wasm32-unknown-unknown`) verifier and verified Layer-4 **Idemcore-ZK-PoE** proof bundles for unmodified official stock **`Qwen/Qwen3-30B-A3B`** (Hugging Face revision `ad44e777bcd18fa416d9da3bd8f70d33ebb85d39`, 48 layers, `30.5B` total / `3.3B` active MoE parameters, zero weight modification).
+Standalone zero-import WebAssembly verifier (`idemcore_zk_poe_m5_wasm.wasm`, 825,137 B, SHA-256 `6edae6294402c588b605bb4de83bcdc24111c1117198fc818236bd8f6e6a3006`) covering all 12 Idemcore verification peaks across Layers 2, 4, 5, and 6. Runs offline in Node.js or any modern browser with zero GPU and zero external runtime imports.
 
-Companion specifications:
-- Internet-Draft `draft-wick-ai-zk-execution-proof-01` (Layer 4 of the Idemcore verifiable AI trust stack; supersedes `-00` while preserving full backward compatibility)
-- Lean 4 machine-checked verifier soundness proofs in `../lean-verifier/` (**11 theorems**, `0 sorry`, `0` custom axioms)
+## Supported Modes (`verify_m55_wasm.mjs` & `idemcore-verify zk-poe --mode`)
 
-## What is new in v2.1.0 (Strictly Additive)
+| Mode | WASM Export | Policy Magic | Layer / Peak |
+|---|---|---|---|
+| `single` | `verify_m55_single_pinned` | `IDEMPOL1` | Layer-4 ZK-PoE v1/v2/v3 single-step (MoE & Dense) |
+| `batched` | `verify_m55_batched_pinned` | `IDEMPOL1` | Layer-4 ZK-PoE v1/v2/v3 multi-step batched |
+| `v2-exec` | `verify_v2_execution_pinned` | `IDZKV2P1` | Layer-4 ZK-PoE v2 Private MoE Routing + Paged KV |
+| `v3-zero-leak` | `verify_v3_zero_leak_pinned` | `IDEMV3PL` | Layer-4 ZK-PoE v3 Zero-Leak 48L single |
+| `v3-zero-leak-batched` | `verify_v3_zero_leak_batched_pinned` | `IDEMV3PL` | Layer-4 ZK-PoE v3 Zero-Leak 48L batched |
+| `zk-agent` | `verify_zk_agent_trajectory` | `ZAGP` v1 | Layer-5 ZK-Agent (`ZAGT` v1) |
+| `zk-recursive` | `verify_zk_recursive_o1` | `IDEMZREP` | Peak #6 Recursive IVC O(1) (`IDEMZREC`) |
+| `zk-kvcache-o1` | `verify_zk_kvcache_o1` | `IDEMZKVP` v2 | Peak #10 v2 ZK-KV-Cache O(1) 310/310 tensors (`IDEMZKV1` v2) |
+| `zk-pot` | `verify_zk_pot_training` | `IDEMZPOP` | Layer-2 ZK-PoT Training (`IDEMZPOT`) |
+| `zk-compliance` | `verify_zk_compliance_cert` | `IDEMZUNP` v1 | Peak #7 v1 ZK-Compliance (`IDEMZUNC` v1) |
+| `zk-compliance-28l` | `verify_zk_compliance_28l_cert` | `IDEMZUNP` v2 | Peak #7 v2 ZK-Compliance 28/28L (`IDEMZUNC` v2) |
+| `zk-private-weights` | `verify_zk_private_weights_receipt` | `ZPRP` v4 | Peak #11 v4 ZK-PrivateWeights Zero-Gap 310/310 (`ZPRW` v4) |
+| `zk-multimodal` | `verify_zk_multimodal_chain` | `ZMUP` v1–v3 | Peak #8 v2 ZK-Multimodal 27/27 ViT + 48/48 MoE (`ZMUL` v3) |
+| `zk-video-control` | `verify_zk_video_control_chain` | `ZMVP` v1 | Peak #12 ZK-Video+Control 4-frame + 6 safety gates (`ZMVC` v1) |
 
-- **`V2Soundness100Bit` profile (`Q=50, pow_bits=26`):** raises proven Johnson soundness from `63.5-bit` (v1 / `v2.0.0`) to **`101.0-bit` proven Johnson** / **`176.0-bit` conjectured**.
-- **Backward-compatible `310.5 KiB` WASM binary (`317,909 B`):** verifies both `v2.0.0` (`vectors/`) and `v2.1.0` (`vectors-v2/`) proof bundles in Node.js and real Chromium WebAssembly (`77.6 ms` single, `294.3 ms` 8-step batched, `6.7 ms` unified private-routing execution proof).
-- **Zero-public-index Private MoE Routing + Active-Only Opening + 32,768-token Paged KV Merkle:** exported via `verify_v2_execution_pinned` with `IDZKV2P1` caller-pinned `TrustedPolicy`.
-- **0-bit exact cross-silicon proof identity:** verified byte-for-byte identical between AWS NVIDIA H100 (`<= 12 GiB` cap) and AMD Instinct MI300X (non-commercial academic R&D; commercial Idemcore workloads run exclusively on AWS EC2), plus 3-vendor `Intel Xeon == NVIDIA H100 == AMD MI300X` 0-bit parity on Private MoE Routing and `V2ExecutionProof`.
-
-## Contents (Strictly Verifier-Only)
-
-- `idemcore_zk_poe_m5_wasm.wasm` — Standalone zero-import WASM verifier (`317,909 B` = `310.5 KiB`)
-- `verify_m55_wasm.mjs` — Node.js CLI verification & tamper-rejection harness (`single`, `batched`, `v2-exec`)
-- `index.html` — Standalone static Live Browser Verifier (zero backend, zero external CDN)
-- `vectors/` — Unchanged `v2.0.0` (63.5-bit Johnson) stock `Qwen3-30B-A3B` proof vectors (backward-compatible)
-- `vectors-v2/` — `v2.1.0` (`101.0-bit` proven Johnson) proof vectors and caller-pinned policies:
-  - `v2_single_qwen3_stock_bundle.bin` (`3,356,937 B` = `3.201 MiB`, 48L stock `Qwen3-30B-A3B`, **0-bit identical** H100 == MI300X)
-  - `v2_single_qwen3_stock_policy.bin` (`112 B`, `IDEMPOL1`, `Q=50, pow_bits=26`)
-  - `v2_batched_qwen3_stock_policy.bin` (`124 B`, `IDEMPOL1`, `Q=50, pow_bits=26`) — paired with `v2_batched_qwen3_stock_bundle.bin` (`7,999,296 B` = `7.629 MiB`, attached to GitHub Release `v2.1.0`)
-  - `v2_private_exec_bundle.bin` (`257,208 B` = `251.2 KiB`, unified `V2ExecutionProof` with 0 public expert indices, **0-bit identical** Xeon == H100 == MI300X)
-  - `v2_private_exec_policy.bin` (`162 B`, `IDZKV2P1`)
-- `SHA256SUMS` — SHA-256 digests for all staged files and the `v2.1.0` release asset
-
-## Quick Self-Verification (Zero GPU)
+## Quick Self-Verification
 
 ```bash
-# 1. Verify v2 101-bit single-token 48-layer stock Qwen3-30B-A3B proof
-node zk-poe-wasm-v2/verify_m55_wasm.mjs single \
-  zk-poe-wasm-v2/vectors-v2/v2_single_qwen3_stock_bundle.bin \
-  zk-poe-wasm-v2/vectors-v2/v2_single_qwen3_stock_policy.bin
-
-# 2. Verify v2 unified Private MoE Routing + Active-Only + Paged KV proof
-node zk-poe-wasm-v2/verify_m55_wasm.mjs v2-exec \
-  zk-poe-wasm-v2/vectors-v2/v2_private_exec_bundle.bin \
-  zk-poe-wasm-v2/vectors-v2/v2_private_exec_policy.bin
-
-# 3. Verify v1 (v2.0.0) backward compatibility
-node zk-poe-wasm-v2/verify_m55_wasm.mjs single \
-  zk-poe-wasm-v2/vectors/single_qwen3_stock_bundle.bin \
-  zk-poe-wasm-v2/vectors/single_qwen3_stock_policy.bin
+cd zk-poe-wasm-v2
+sha256sum -c SHA256SUMS
+node verify_m55_wasm.mjs zk-agent vectors-v3/banking_4step.zagt vectors-v3/banking_policy.zagp ./idemcore_zk_poe_m5_wasm.wasm 1
+node verify_m55_wasm.mjs zk-recursive vectors-v4/ivc_n1024_128bit_zrec.bin vectors-v4/ivc_n1024_128bit_zrep.bin ./idemcore_zk_poe_m5_wasm.wasm 1
 ```
 
-## Honest Scope & Boundaries
-
-- Full 48-layer stock `Qwen3-30B-A3B` bundles (`v2_single` and `v2_batched`) currently use position-first commitment while zero-public-expert-index Private MoE Routing + Active-Only opening + 32,768-token Paged KV are proven end-to-end with 3-vendor 0-bit parity in `V2ExecutionProof`.
-- Crossing `< 1.0 s/step` on 48 layers awaits GPU-resident sumcheck execution.
-- Prover internals are proprietary and are not included in this repository.
-
-## License
-
-Apache License 2.0 (see `LICENSE`).
+Large stock-model proof bundles (including Peak #11 v4 `zprw_v4_101bit.bin` 27.4 MB and `zprw_v4_128bit.bin` 35.5 MB, 0-bit identical across NVIDIA H100 and AMD Instinct MI300X) are published as GitHub Release `v4.0.0` assets with `RELEASE_v4.0.0_SHA256SUMS.txt`.

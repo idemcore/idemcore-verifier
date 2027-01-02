@@ -20,11 +20,11 @@ DENSE_WEIGHT_ROOT = "376ff26e1c732c8ce294ecfb157a885941cb60ac6bb95367d60d082bd76
 
 
 class TestZkPoeV3AndAgent(unittest.TestCase):
-    def test_version_is_3_0_0(self):
-        self.assertEqual(__version__, "3.0.0")
+    def test_version_is_4_0_0(self):
+        self.assertEqual(__version__, "4.0.0")
 
     def test_wasm_binary_digest(self):
-        self.assertEqual(sha256_file(WASM_BIN), "b2626746e564dee54c74d6035a4e5000ca56452a0c065be577184e6ef4215a17")
+        self.assertEqual(sha256_file(WASM_BIN), "6edae6294402c588b605bb4de83bcdc24111c1117198fc818236bd8f6e6a3006")
 
     def test_parse_trusted_policy_synthetic(self):
         root_bytes = bytes.fromhex(STOCK_WEIGHT_ROOT)
@@ -165,6 +165,111 @@ class TestZkPoeV3AndAgent(unittest.TestCase):
         self.assertTrue(r_agent["ok"])
         self.assertEqual(r_agent["policy"]["magic"], "ZAGP")
 
+
+    def test_v4_all_new_peak_policy_envelopes(self):
+        # Peak #6 Recursive IVC (IDEMZREP, 154 B)
+        zrep = b"IDEMZREP" + bytes([1]) + bytes(145)
+        r_zrep = parse_trusted_policy(zrep)
+        self.assertEqual(r_zrep["magic"], "IDEMZREP")
+        self.assertEqual(r_zrep["layer"], "Layer4-ZK-Recursive-O1")
+
+        # Peak #7 ZK-PoT Training (IDEMZPOP, 248 B)
+        zpop = b"IDEMZPOP" + struct.pack("<I", 1) + bytes([0x11] * 224) + struct.pack("<III", 4, 68, 26)
+        r_zpop = parse_trusted_policy(zpop)
+        self.assertEqual(r_zpop["magic"], "IDEMZPOP")
+        self.assertEqual(r_zpop["soundness_profile"], "V3Soundness128Bit")
+        self.assertEqual(r_zpop["num_steps"], 4)
+
+        # Peak #7 v2 ZK-Compliance 28/28L (IDEMZUNP v2)
+        zunp = b"IDEMZUNP" + struct.pack("<II", 2, 28) + bytes(100) + struct.pack("<II", 68, 26)
+        r_zunp = parse_trusted_policy(zunp)
+        self.assertEqual(r_zunp["magic"], "IDEMZUNP")
+        self.assertEqual(r_zunp["version"], 2)
+        self.assertEqual(r_zunp["num_layers"], 28)
+        self.assertEqual(r_zunp["soundness_profile"], "V3Soundness128Bit")
+
+        # Peak #8 v2 ZK-Multimodal 27/27 ViT + 48/48 MoE (ZMUP v3, 225 B)
+        zmup = b"ZMUP" + struct.pack("<I", 3) + bytes(201) + struct.pack("<IIII", 50, 26, 16, 64)
+        self.assertEqual(len(zmup), 225)
+        r_zmup = parse_trusted_policy(zmup)
+        self.assertEqual(r_zmup["magic"], "ZMUP")
+        self.assertEqual(r_zmup["version"], 3)
+        self.assertEqual(r_zmup["soundness_profile"], "V2Soundness100Bit")
+
+        # Peak #10 v2 ZK-KV-Cache O(1) 310/310 tensors (IDEMZKVP v2, 103 B)
+        zkvp = (
+            b"IDEMZKVP" + bytes([2])
+            + struct.pack("<IIIII", 128, 28, 2048, 1024, 151936)
+            + bytes([10])
+            + struct.pack("<HHH", 68, 26, 1280)
+            + bytes([1])
+            + bytes([0x22] * 32)
+            + bytes([0x33] * 32)
+            + struct.pack("<H", 16)
+        )
+        self.assertEqual(len(zkvp), 103)
+        r_zkvp = parse_trusted_policy(zkvp)
+        self.assertEqual(r_zkvp["magic"], "IDEMZKVP")
+        self.assertEqual(r_zkvp["num_layers"], 28)
+        self.assertEqual(r_zkvp["vocab_size"], 151936)
+        self.assertEqual(r_zkvp["soundness_profile"], "V3Soundness128Bit")
+
+        # Peak #11 v4 ZK-PrivateWeights Zero-Gap 310/310 tensors (ZPRP v4, 160 B)
+        zprp = b"ZPRP" + struct.pack("<I", 4) + bytes([0x44] * 144) + struct.pack("<II", 68, 26)
+        self.assertEqual(len(zprp), 160)
+        r_zprp = parse_trusted_policy(zprp)
+        self.assertEqual(r_zprp["magic"], "ZPRP")
+        self.assertEqual(r_zprp["version"], 4)
+        self.assertTrue(r_zprp["zero_weight_leak"])
+        self.assertEqual(r_zprp["soundness_profile"], "V3Soundness128Bit")
+
+        # Peak #12 ZK-Video+Control (ZMVP v1, 273 B)
+        zmvp = b"ZMVP" + struct.pack("<I", 1) + bytes(128) + struct.pack("<I", 4) + bytes(117) + struct.pack("<IIII", 50, 26, 16, 64)
+        self.assertEqual(len(zmvp), 273)
+        r_zmvp = parse_trusted_policy(zmvp)
+        self.assertEqual(r_zmvp["magic"], "ZMVP")
+        self.assertEqual(r_zmvp["num_frames"], 4)
+        self.assertEqual(r_zmvp["soundness_profile"], "V2Soundness100Bit")
+
+    def test_v4_rejects_bad_policy_versions_and_lengths(self):
+        with self.assertRaises(ValueError):
+            parse_trusted_policy(b"ZPRP" + struct.pack("<I", 3) + bytes(152))
+        with self.assertRaises(ValueError):
+            parse_trusted_policy(b"IDEMZKVP" + bytes([2]) + bytes(50))
+        with self.assertRaises(ValueError):
+            parse_trusted_policy(b"ZMVP" + struct.pack("<I", 2) + bytes(270))
+
+    @unittest.skipUnless(
+        shutil.which("node")
+        and WASM_BIN.is_file()
+        and (REPO_ROOT / "zk-poe-wasm-v2" / "vectors-v4" / "ivc_n1024_128bit_zrec.bin").is_file()
+        and (V3_DIR / "banking_4step.zagt").is_file(),
+        "node or bundled v3/v4 vectors not present locally",
+    )
+    def test_v4_unified_wasm_verifies_bundled_zk_agent_and_zk_recursive(self):
+        v4_dir = REPO_ROOT / "zk-poe-wasm-v2" / "vectors-v4"
+        r_agent = verify_zk_poe_wasm(
+            "zk-agent",
+            str(V3_DIR / "banking_4step.zagt"),
+            str(V3_DIR / "banking_policy.zagp"),
+            str(WASM_BIN),
+            runs=1,
+        )
+        self.assertTrue(r_agent["ok"])
+        self.assertNotEqual(r_agent["wasm"]["tamper_bundle_rc"], 1)
+        self.assertNotEqual(r_agent["wasm"]["tamper_policy_rc"], 1)
+
+        r_rec = verify_zk_poe_wasm(
+            "zk-recursive",
+            str(v4_dir / "ivc_n1024_128bit_zrec.bin"),
+            str(v4_dir / "ivc_n1024_128bit_zrep.bin"),
+            str(WASM_BIN),
+            runs=1,
+        )
+        self.assertTrue(r_rec["ok"])
+        self.assertEqual(r_rec["policy"]["magic"], "IDEMZREP")
+        self.assertNotEqual(r_rec["wasm"]["tamper_bundle_rc"], 1)
+        self.assertNotEqual(r_rec["wasm"]["tamper_policy_rc"], 1)
 
 if __name__ == "__main__":
     unittest.main()

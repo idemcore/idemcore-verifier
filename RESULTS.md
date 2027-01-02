@@ -79,3 +79,15 @@ against another published log).
 
 These are bit-exactness
 results only; no speed is claimed.
+
+## 4. Verifiable ZK Proofs Across All 12 Peaks (v4.0.0, measured 2027-01-01 to 2027-01-02)
+
+All proofs below were generated on unmodified stock model weights and verified offline with the unified zero-GPU WebAssembly verifier (`zk-poe-wasm-v2/idemcore_zk_poe_m5_wasm.wasm`) and machine-checked Lean 4 specification (**132 theorems**, `0 sorry`):
+
+| Peak | Protocol / Wire Format | Stock Model | Cross-Silicon Parity | WASM Tamper Rejections | Lean 4 | DOI / Standard |
+|---|---|---|---|---|---|---|
+| Peak #7 v2 | ZK-Compliance 28/28L (`IDEMZUNC` v2 / `IDEMZUNP` v2) | `Qwen3-1.7B` (28/28L) | 4/4 0-bit `NVIDIA H100 == AMD Instinct MI300X` | 40/40 PASS | 22 (+4 PoT) | `10.5281/zenodo.25868158` / L2 `-01` |
+| Peak #8 v2 | ZK-Multimodal 27/27 ViT + 48/48 MoE (`ZMUL` v3 / `ZMUP` v3) | `Qwen3-VL-30B-A3B` | 0-bit `NVIDIA H100 == AMD Instinct MI300X` | 30/30 PASS | 19 | `10.5281/zenodo.25869619` / L6 `-00` |
+| Peak #10 v2 | ZK-KV-Cache O(1) 310/310 tensors (`IDEMZKV1` v2 / `IDEMZKVP` v2) | `Qwen3-1.7B` (310/310) | 12/12 0-bit `CPU == NVIDIA H100 == AMD Instinct MI300X` | 108/108 PASS | 20 (+12 Rec) | `10.5281/zenodo.25871214` / L4 `-03` |
+| Peak #11 v4 | ZK-PrivateWeights Zero-Gap 310/310 (`ZPRW` v4 / `ZPRP` v4) | `Qwen3-1.7B` (310/310) | 4/4 0-bit `NVIDIA H100 == AMD Instinct MI300X` | 38/38 PASS | 27 | `10.5281/zenodo.25885847` / L4 `-03` |
+| Peak #12 | ZK-Video+Control 4-frame + 6 safety gates (`ZMVC` v1 / `ZMVP` v1) | `Qwen3-VL-30B-A3B` | 4/4 0-bit `NVIDIA H100 == AMD Instinct MI300X` | 36/36 PASS | 7 | L6 `draft-wick-ai-multimodal-physical-proof-00` |

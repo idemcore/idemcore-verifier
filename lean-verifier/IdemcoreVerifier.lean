@@ -2,3 +2,10 @@ import IdemcoreVerifier.Types
 import IdemcoreVerifier.Policy
 import IdemcoreVerifier.Invariants
 import IdemcoreVerifier.ZkAgent
+import IdemcoreVerifier.ZkPot
+import IdemcoreVerifier.ZkCompliance
+import IdemcoreVerifier.ZkRecursive
+import IdemcoreVerifier.ZkKvCacheO1
+import IdemcoreVerifier.ZkMultimodal
+import IdemcoreVerifier.ZkPrivateWeights
+import IdemcoreVerifier.ZkVideoControl

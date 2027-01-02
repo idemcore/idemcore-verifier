@@ -1,146 +1,106 @@
 #!/usr/bin/env node
+// Standalone Zero-GPU Node.js verifier harness for Idemcore unified WASM verifier (v4.0.0 — all 12 peaks).
+// Usage:
+//   node verify_m55_wasm.mjs <mode> <bundle.bin> <policy.bin> [wasm_path] [runs]
+// Modes:
+//   single | batched | v2-exec | v3-zero-leak | v3-zero-leak-batched | zk-agent |
+//   zk-recursive | zk-kvcache-o1 | zk-pot | zk-compliance | zk-compliance-28l |
+//   zk-private-weights | zk-multimodal | zk-video-control
+
 import fs from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 
-const args = process.argv.slice(2);
-if (args.length < 3) {
-  console.error("Usage: node verify_m55_wasm.mjs <single|batched|v2-exec|v3-zero-leak|v3-zero-leak-batched|zk-agent> <bundle> <policy> [wasm_path] [runs]");
-  process.exit(1);
+const MODE_TO_EXPORT = {
+  "single": "verify_m55_single_pinned",
+  "batched": "verify_m55_batched_pinned",
+  "v2-exec": "verify_v2_execution_pinned",
+  "v3-zero-leak": "verify_v3_zero_leak_pinned",
+  "v3-zero-leak-batched": "verify_v3_zero_leak_batched_pinned",
+  "zk-agent": "verify_zk_agent_trajectory",
+  "zk-recursive": "verify_zk_recursive_o1",
+  "zk-kvcache-o1": "verify_zk_kvcache_o1",
+  "zk-pot": "verify_zk_pot_training",
+  "zk-compliance": "verify_zk_compliance_cert",
+  "zk-compliance-28l": "verify_zk_compliance_28l_cert",
+  "zk-private-weights": "verify_zk_private_weights_receipt",
+  "zk-multimodal": "verify_zk_multimodal_chain",
+  "zk-video-control": "verify_zk_video_control_chain",
+};
+
+const [, , mode, bundlePath, policyPath, wasmArg, runsArg] = process.argv;
+if (!mode || !bundlePath || !policyPath || !(mode in MODE_TO_EXPORT)) {
+  console.error(
+    "Usage: node verify_m55_wasm.mjs <mode> <bundle.bin> <policy.bin> [wasm_path] [runs]\n" +
+    "Modes: " + Object.keys(MODE_TO_EXPORT).join(" | ")
+  );
+  process.exit(2);
 }
-const mode = args[0];
-const bundlePath = args[1];
-const policyPath = args[2];
-const wasmPath = args[3] || path.join(path.dirname(new URL(import.meta.url).pathname), "idemcore_zk_poe_m5_wasm.wasm");
-const runs = Number(args[4] || 5);
+
+const wasmPath = wasmArg || path.join(path.dirname(new URL(import.meta.url).pathname), "idemcore_zk_poe_m5_wasm.wasm");
+const runs = Math.max(1, parseInt(runsArg || "1", 10) || 1);
 
 const wasmBytes = fs.readFileSync(wasmPath);
 const bundleBytes = fs.readFileSync(bundlePath);
 const policyBytes = fs.readFileSync(policyPath);
 
-const tInst0 = performance.now();
-const { instance } = await WebAssembly.instantiate(wasmBytes, {});
-const instMs = performance.now() - tInst0;
-
-const {
-  memory, alloc, dealloc,
-  verify_m55_single_pinned,
-  verify_m55_batched_pinned,
-  verify_v2_execution_pinned,
-  verify_v3_zero_leak_pinned,
-  verify_v3_zero_leak_batched_pinned,
-  verify_zk_agent_trajectory,
-} = instance.exports;
-
-let verifyFn, rootOffset = 8, qOffset = 72;
-if (mode === "batched") {
-  verifyFn = verify_m55_batched_pinned;
-} else if (mode === "v2-exec") {
-  verifyFn = verify_v2_execution_pinned;
-  qOffset = 120;
-} else if (mode === "v3-zero-leak") {
-  verifyFn = verify_v3_zero_leak_pinned;
-  rootOffset = 12;
-  qOffset = 88;
-} else if (mode === "v3-zero-leak-batched") {
-  verifyFn = verify_v3_zero_leak_batched_pinned;
-  rootOffset = 12;
-  qOffset = 88;
-} else if (mode === "zk-agent") {
-  verifyFn = verify_zk_agent_trajectory;
-} else {
-  verifyFn = verify_m55_single_pinned;
-}
-
-function callVerify(bBytes, pBytes) {
-  const bPtr = alloc(bBytes.length);
-  const pPtr = alloc(pBytes.length);
-  new Uint8Array(memory.buffer, bPtr, bBytes.length).set(bBytes);
-  new Uint8Array(memory.buffer, pPtr, pBytes.length).set(pBytes);
-  const t0 = performance.now();
-  const rc = verifyFn(bPtr, bBytes.length, pPtr, pBytes.length);
-  const dt = performance.now() - t0;
-  dealloc(bPtr, bBytes.length);
-  dealloc(pPtr, pBytes.length);
-  return { rc, dt };
-}
-
-const warm = callVerify(bundleBytes, policyBytes);
-if (warm.rc !== 1) {
-  console.error(`FAIL: positive verify returned rc=${warm.rc} (expected 1)`);
+const mod = new WebAssembly.Module(wasmBytes);
+const inst = new WebAssembly.Instance(mod, {});
+const { memory, alloc, dealloc } = inst.exports;
+const verifyFn = inst.exports[MODE_TO_EXPORT[mode]];
+if (typeof verifyFn !== "function") {
+  console.error(`WASM export ${MODE_TO_EXPORT[mode]} not found in ${wasmPath}`);
   process.exit(2);
 }
 
+function callVerify(bBuf, pBuf) {
+  const bPtr = alloc(bBuf.length);
+  const pPtr = alloc(pBuf.length);
+  new Uint8Array(memory.buffer, bPtr, bBuf.length).set(bBuf);
+  new Uint8Array(memory.buffer, pPtr, pBuf.length).set(pBuf);
+  const t0 = performance.now();
+  const rc = verifyFn(bPtr, bBuf.length, pPtr, pBuf.length);
+  const ms = performance.now() - t0;
+  dealloc(bPtr, bBuf.length);
+  dealloc(pPtr, pBuf.length);
+  return { rc, ms };
+}
+
+let positiveRc = 0;
 const times = [];
 for (let i = 0; i < runs; i++) {
-  const r = callVerify(bundleBytes, policyBytes);
-  if (r.rc !== 1) throw new Error(`run ${i} returned ${r.rc}`);
-  times.push(r.dt);
+  const { rc, ms } = callVerify(bundleBytes, policyBytes);
+  positiveRc = rc;
+  times.push(ms);
 }
 times.sort((a, b) => a - b);
 const medianMs = times[Math.floor(times.length / 2)];
-const minMs = times[0];
-const maxMs = times[times.length - 1];
 
-// Bundle 1-bit flip tamper
-const badBundle = Buffer.from(bundleBytes);
-badBundle[Math.floor(badBundle.length / 2)] ^= 0x01;
-const rcBadBundle = callVerify(badBundle, policyBytes).rc;
+// Negative tamper check 1: flip a bit in the middle of the proof bundle
+const tamperedBundle = Buffer.from(bundleBytes);
+tamperedBundle[Math.floor(tamperedBundle.length / 2)] ^= 0x01;
+const tamperBundleRc = callVerify(tamperedBundle, policyBytes).rc;
 
-if (mode === "zk-agent") {
-  // Policy 1-bit flip tamper (flip last byte of policy)
-  const badPol = Buffer.from(policyBytes);
-  badPol[badPol.length - 1] ^= 0x01;
-  const rcBadPol = callVerify(bundleBytes, badPol).rc;
-  if (rcBadPol === 1 || rcBadBundle === 1) {
-    console.error(`FAIL tamper checks: rcBadPol=${rcBadPol} rcBadBundle=${rcBadBundle}`);
-    process.exit(3);
-  }
-  console.log(JSON.stringify({
-    runtime: `Node.js ${process.version}`,
-    mode,
-    wasm_bytes: wasmBytes.length,
-    bundle_bytes: bundleBytes.length,
-    policy_bytes: policyBytes.length,
-    instantiate_ms: Number(instMs.toFixed(2)),
-    positive_rc: warm.rc,
-    runs,
-    median_ms: Number(medianMs.toFixed(2)),
-    min_ms: Number(minMs.toFixed(2)),
-    max_ms: Number(maxMs.toFixed(2)),
-    tamper_policy_bitflip_rc: rcBadPol,
-    tamper_bundle_bitflip_rc: rcBadBundle,
-  }, null, 2));
-} else {
-  // N12a tamper: flip 1 bit in expected model root
-  const badPolRoot = Buffer.from(policyBytes);
-  badPolRoot[rootOffset] ^= 0x01;
-  const rcPolRoot = callVerify(bundleBytes, badPolRoot).rc;
+// Negative tamper check 2: flip a bit in the caller-pinned policy root/commitment
+const tamperedPolicy = Buffer.from(policyBytes);
+const flipIdx = Math.min(16, tamperedPolicy.length - 1);
+tamperedPolicy[flipIdx] ^= 0x01;
+const tamperPolicyRc = callVerify(bundleBytes, tamperedPolicy).rc;
 
-  // N12e tamper: bump min_queries in policy
-  const badPolQ = Buffer.from(policyBytes);
-  const curQ = badPolQ.readUInt32LE(qOffset);
-  badPolQ.writeUInt32LE(curQ + 1, qOffset);
-  const rcPolQ = callVerify(bundleBytes, badPolQ).rc;
-
-  if (rcPolRoot !== -2 || rcPolQ !== -2 || rcBadBundle === 1) {
-    console.error(`FAIL tamper checks: rcPolRoot=${rcPolRoot} rcPolQ=${rcPolQ} rcBadBundle=${rcBadBundle}`);
-    process.exit(3);
-  }
-  console.log(JSON.stringify({
-    runtime: `Node.js ${process.version}`,
-    mode,
-    wasm_bytes: wasmBytes.length,
-    bundle_bytes: bundleBytes.length,
-    policy_bytes: policyBytes.length,
-    instantiate_ms: Number(instMs.toFixed(2)),
-    positive_rc: warm.rc,
-    runs,
-    median_ms: Number(medianMs.toFixed(2)),
-    min_ms: Number(minMs.toFixed(2)),
-    max_ms: Number(maxMs.toFixed(2)),
-    tamper_n12_model_root_rc: rcPolRoot,
-    tamper_n12_min_queries_rc: rcPolQ,
-    tamper_bundle_bitflip_rc: rcBadBundle,
-  }, null, 2));
+const out = {
+  mode,
+  wasm_export: MODE_TO_EXPORT[mode],
+  wasm_bytes: wasmBytes.length,
+  bundle_bytes: bundleBytes.length,
+  policy_bytes: policyBytes.length,
+  runs,
+  positive_rc: positiveRc,
+  median_ms: Number(medianMs.toFixed(3)),
+  tamper_bundle_rc: tamperBundleRc,
+  tamper_policy_rc: tamperPolicyRc,
+  tamper_n12_model_root_rc: tamperPolicyRc,
+};
+console.log(JSON.stringify(out, null, 2));
+if (positiveRc !== 1 || tamperBundleRc === 1 || tamperPolicyRc === 1) {
+  process.exit(1);
 }

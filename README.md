@@ -29,6 +29,34 @@ This repository is the **open half** of Idemcore:
 The inference engine itself is not in this repository and is not open source.
 You do not need it to check a claim: the verifier only needs two logs.
 
+## Unified 12-Peak Zero-GPU WASM Verifier & Lean 4 Spec (v4.0.0)
+
+`idemcore-verifier v4.0.0` unifies offline verification across **all 12 Idemcore peaks**, **9/9 live Zenodo preprints**, and **6/6 live IETF Internet-Drafts** in a single zero-import WebAssembly verifier (`zk-poe-wasm-v2/idemcore_zk_poe_m5_wasm.wasm`, `825,137 B`, SHA-256 `6edae6294402c588b605bb4de83bcdc24111c1117198fc818236bd8f6e6a3006`) backed by **132 machine-checked Lean 4 theorems** (`0 sorry`, `0` custom axioms):
+
+- **Peak #7 v2 — ZK-Compliance 28/28L (`IDEMZUNC` v2 / `IDEMZUNP` v2):** all 28/28 layers of unmodified stock `Qwen3-1.7B`, 4/4 0-bit parity `NVIDIA H100 == AMD Instinct MI300X`, 40/40 WASM tamper rejections, 22 Lean 4 theorems ([Paper #7 v2.0](https://doi.org/10.5281/zenodo.25868158)).
+- **Peak #8 v2 — ZK-Multimodal 27/27 ViT + 48/48 MoE (`ZMUL` v3 / `ZMUP` v3):** unmodified stock `Qwen3-VL-30B-A3B`, 225 B policy, 3.69 MiB / 4.96 MiB proof bundles, 30/30 WASM tamper rejections, 19 Lean 4 theorems ([Paper #8 v2.0](https://doi.org/10.5281/zenodo.25869619)).
+- **Peak #10 v2 — ZK-KV-Cache O(1) 310/310 tensors (`IDEMZKV1` v2 / `IDEMZKVP` v2):** unmodified stock `Qwen3-1.7B`, 103 B policy, strict O(1) proof size `69,632 B` / `88,064 B` for `T=16==64==128`, 12/12 0-bit parity `CPU == NVIDIA H100 == AMD Instinct MI300X`, 3.4–4.8 ms browser WASM, 108/108 tamper rejections, 20 Lean 4 theorems ([Paper #6 v2.0](https://doi.org/10.5281/zenodo.25871214)).
+- **Peak #11 v4 — ZK-PrivateWeights Zero-Gap 310/310 tensors (`ZPRW` v4 / `ZPRP` v4):** unmodified stock `Qwen3-1.7B`, 160 B policy, `27,436,047 B` / `35,548,051 B` receipts, `zero_weight_leak = true`, 4/4 0-bit parity `NVIDIA H100 == AMD Instinct MI300X`, 38/38 WASM rejections, 27 Lean 4 theorems ([Paper #9 v1.0](https://doi.org/10.5281/zenodo.25885847)).
+- **Peak #12 — ZK-Video+Control (`ZMVC` v1 / `ZMVP` v1):** 4 frames x 27 ViT + 48/48 MoE + 6 safety gates on stock `Qwen3-VL-30B-A3B`, `4,820,129 B` / `6,410,543 B` bundles, 4/4 0-bit parity `NVIDIA H100 == AMD Instinct MI300X`, 36/36 WASM rejections, 7 Lean 4 theorems.
+
+### Live IETF Internet-Drafts (6 Layers) & Zenodo Preprints (9 Papers)
+
+| Layer | IETF Internet-Draft | Companion Zenodo DOI(s) |
+|---|---|---|
+| Layer 1 | [draft-wick-ai-cross-silicon-handoff-00](https://datatracker.ietf.org/doc/draft-wick-ai-cross-silicon-handoff/00/) | Paper #3: [10.5281/zenodo.25834406](https://doi.org/10.5281/zenodo.25834406) |
+| Layer 2 | [draft-wick-ai-training-receipt-01](https://datatracker.ietf.org/doc/draft-wick-ai-training-receipt/01/) | Paper #2: [10.5281/zenodo.25773216](https://doi.org/10.5281/zenodo.25773216), Paper #7 v2.0: [10.5281/zenodo.25868158](https://doi.org/10.5281/zenodo.25868158) |
+| Layer 3 | [draft-wick-ai-inference-receipt-03](https://datatracker.ietf.org/doc/draft-wick-ai-inference-receipt/03/) | Paper #1 v1.5: [10.5281/zenodo.25206867](https://doi.org/10.5281/zenodo.25206867) (concept [23851128](https://doi.org/10.5281/zenodo.23851128)) |
+| Layer 4 | [draft-wick-ai-zk-execution-proof-03](https://datatracker.ietf.org/doc/draft-wick-ai-zk-execution-proof/03/) | Paper #4 v3.0: [10.5281/zenodo.25864657](https://doi.org/10.5281/zenodo.25864657), Paper #6 v2.0: [10.5281/zenodo.25871214](https://doi.org/10.5281/zenodo.25871214), Paper #9 v1.0: [10.5281/zenodo.25885847](https://doi.org/10.5281/zenodo.25885847) |
+| Layer 5 | [draft-wick-ai-agent-trajectory-proof-00](https://datatracker.ietf.org/doc/draft-wick-ai-agent-trajectory-proof/00/) | Paper #5 v1.0: [10.5281/zenodo.25864690](https://doi.org/10.5281/zenodo.25864690) |
+| Layer 6 | [draft-wick-ai-multimodal-physical-proof-00](https://datatracker.ietf.org/doc/draft-wick-ai-multimodal-physical-proof/00/) | Paper #8 v2.0: [10.5281/zenodo.25869619](https://doi.org/10.5281/zenodo.25869619) |
+
+```sh
+cd zk-poe-wasm-v2
+sha256sum -c SHA256SUMS
+node verify_m55_wasm.mjs zk-recursive vectors-v4/ivc_n1024_128bit_zrec.bin vectors-v4/ivc_n1024_128bit_zrep.bin ./idemcore_zk_poe_m5_wasm.wasm 1
+node verify_m55_wasm.mjs zk-agent vectors-v3/banking_4step.zagt vectors-v3/banking_policy.zagp ./idemcore_zk_poe_m5_wasm.wasm 1
+```
+
 ## Layer-4 ZK-PoE v3 & Layer-5 ZK-Agent Unified WASM Verifier (v3.0.0)
 
 Verify Layer-4 execution proofs ([draft-wick-ai-zk-execution-proof-02](https://datatracker.ietf.org/doc/draft-wick-ai-zk-execution-proof/02/)) and Layer-5 agent trajectories ([draft-wick-ai-agent-trajectory-proof-00](https://datatracker.ietf.org/doc/draft-wick-ai-agent-trajectory-proof/00/)) offline with **zero GPU** using the unified zero-import WebAssembly verifier (`408.8 KiB`, SHA-256 `b2626746e564dee54c74d6035a4e5000ca56452a0c065be577184e6ef4215a17`) and Lean 4 formal specification (**21 theorems**, `0 sorry`):

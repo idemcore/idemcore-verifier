@@ -91,3 +91,13 @@ Qwen2.5-7B (b)4) is withdrawn from the published evidence: its model
 file is no longer available, so it cannot be re-issued in format v2.
 Until a run is re-issued, its result stays documented in
 [RESULTS.md](RESULTS.md) but cannot be checked with this verifier.
+
+### Added in v4.0.0 (2027-01-02) — Unified All-12-Peaks WASM Verifier, Lean 4 (132 Theorems) & Release Vectors
+
+| Artifact | Location | Verification Status |
+|---|---|---|
+| Unified standalone WASM verifier (`825,137 B`) | `zk-poe-wasm-v2/idemcore_zk_poe_m5_wasm.wasm` | SHA-256 `6edae6294402c588b605bb4de83bcdc24111c1117198fc818236bd8f6e6a3006`, 14 verification modes PASS |
+| Lean 4 formal specification (11 modules, 132 theorems) | `lean-verifier/IdemcoreVerifier/*.lean` | `lake build` PASS, 0 `sorry`, 0 custom axioms |
+| Layer-5 ZK-Agent 4-step trajectory (`1,071,621 B`) + policy (`272 B`) | `zk-poe-wasm-v2/vectors-v3/banking_4step.zagt` | WASM PASS + tamper REJECT |
+| Peak #6 Recursive IVC O(1) (`83,754 B`) + policy (`154 B`) | `zk-poe-wasm-v2/vectors-v4/ivc_n1024_128bit_zrec.bin` | WASM PASS + tamper REJECT |
+| Peak #11 v4 Zero-Gap 310/310 receipts (`27,436,047 B` & `35,548,051 B`) + `160 B` policies | GitHub Release `v4.0.0` assets (`zprw_v4_101bit.bin`, `zprw_v4_128bit.bin`) & `vectors-v4/zprp_v4_*.bin` | 0-bit `NVIDIA H100 == AMD Instinct MI300X`, WASM PASS + tamper REJECT |

@@ -18,7 +18,7 @@ from .receipt_r6 import check_receipt, load_receipt_document, input_error_code
 from .disclosure import check_disclosure
 from .trust import check_trust_file, check_key_trust
 from .receipt_set import load_set, check_set, SetFormatError
-from .zk_poe import parse_trusted_policy, verify_zk_poe_wasm
+from .zk_poe import SUPPORTED_MODES, parse_trusted_policy, verify_zk_poe_wasm
 
 
 def _print_check(path, res, as_json):
@@ -212,9 +212,9 @@ def main(argv=None) -> int:
     ap_cmd.add_argument("--json", action="store_true", help="emit JSON output")
     sub.add_parser("cross-silicon", help="offline check of an idemcore-cross-silicon-handoff/v1 receipt")
     zp = sub.add_parser("zk-poe", help="inspect a Layer-4 ZK-PoE TrustedPolicy or verify a bundle via standalone WASM")
-    zp.add_argument("--mode", choices=("single", "batched", "v2-exec", "v3-zero-leak", "v3-zero-leak-batched", "zk-agent"), default="single", help="proof mode (default: single)")
+    zp.add_argument("--mode", choices=SUPPORTED_MODES, default="single", help="proof mode (default: single)")
     zp.add_argument("--bundle", help="path to binary ZK-PoE proof bundle (omit to inspect policy only)")
-    zp.add_argument("--policy", required=True, help="path to binary caller-pinned policy (IDEMPOL1, IDZKV2P1, IDEMV3PL, or ZAGP v1)")
+    zp.add_argument("--policy", required=True, help="path to binary caller-pinned policy (IDEMPOL1, IDZKV2P1, IDEMV3PL, ZAGP, IDEMZREP, IDEMZKVP, IDEMZPOP, IDEMZUNP, ZMUP, ZPRP, or ZMVP)")
     zp.add_argument("--wasm", help="path to standalone idemcore_zk_poe_m5_wasm.wasm")
     zp.add_argument("--json", action="store_true", help="emit JSON output")
     a = ap.parse_args(argv)
@@ -231,8 +231,8 @@ def main(argv=None) -> int:
                         print(f"OK   {a.policy}: ZAGP v{info['version']} layer={info['layer']} policy_root={info['policy_root']}")
                     else:
                         print(f"OK   {a.policy}: {info['magic']} profile={info['soundness_profile']} "
-                              f"min_queries={info['min_queries']} min_pow_bits={info['min_pow_bits']} "
-                              f"root={info['model_weight_root']}")
+                              f"min_queries={info.get('min_queries', '-')} min_pow_bits={info.get('min_pow_bits', '-')} "
+                              f"root={info.get('model_weight_root', info.get('policy_root', '-'))}")
                 return 0
             res = verify_zk_poe_wasm(a.mode, a.bundle, a.policy, wasm_path=a.wasm, runs=1)
         except Exception as e:
